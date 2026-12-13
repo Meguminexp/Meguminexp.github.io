@@ -2048,6 +2048,24 @@
         #page-christmas .xmas-orn:nth-child(8){ --d:5.6; left:63.9%; top:82.9%; --r:7deg; }
 
 
+
+        /* 五种挂饰形态 */
+        .tou-orn{ background:#F3EBDD; }
+        .tou-orn.shape-bauble{ border-radius:50%; border:2px solid #C7A66A;
+            box-shadow:0 10px 20px rgba(0,0,0,.55), inset 0 -6px 12px rgba(90,70,40,.25); }
+        .tou-orn.shape-locket{ border-radius:50% / 58%; border:3px solid #C7A66A;
+            box-shadow:0 10px 20px rgba(0,0,0,.5), inset 0 0 0 2px rgba(243,235,221,.55); }
+        .tou-orn.shape-star{ border:0; background:#C7A66A;
+            clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+            filter:drop-shadow(0 8px 12px rgba(0,0,0,.5)); }
+        .tou-orn.shape-star img{ clip-path:inherit; }
+        .tou-orn.shape-polaroid{ background:#FBF6EC; padding:4px 4px 13px; border-radius:2px;
+            border:1px solid rgba(120,96,70,.35); box-shadow:0 10px 20px rgba(0,0,0,.5); }
+        .tou-orn.shape-polaroid img{ height:calc(100% - 9px); }
+        .tou-orn.shape-tag{ background:#FBF6EC; padding:4px; border:1px solid rgba(120,96,70,.4);
+            border-radius:2px; clip-path:polygon(0 0,100% 0,100% 86%,86% 100%,0 100%);
+            box-shadow:0 8px 16px rgba(0,0,0,.45); }
+
         /* ===== The Tree of Us 主舞台 ===== */
         .tou-stage{ display:grid; grid-template-columns:minmax(300px,380px) 1fr; gap:48px;
             align-items:center; padding:26px 0 10px; }
@@ -3942,11 +3960,12 @@
             const tou = document.getElementById('touOrns');
             if (tou) {
                 const HP = [[37.7, 30.6], [64.3, 34.8], [30.6, 45.6], [71.3, 49.8], [23.7, 60.7], [78.2, 64.9]];
-                const size = [52,44,48,40,50,42];
+                const SHAPES = ['bauble','locket','polaroid','star','tag','bauble'];
+                const size = [56,50,54,52,46,44];
                 tou.innerHTML = photos.slice(0, 6).map((p, i) => {
-                    const h = HP[i], d = size[i];
-                    return `<figure class="tou-orn" data-idx="${idxOf(p)}" title="${esc(p.caption || '回忆')}"
-                        style="left:${h[0]}%;top:${h[1]}%;width:${d}px;height:${d}px">
+                    const h = HP[i], d = size[i], sh = SHAPES[i % SHAPES.length];
+                    return `<figure class="tou-orn shape-${sh}" data-idx="${idxOf(p)}" title="${esc(p.caption || '回忆')}"
+                        style="left:${h[0]}%;top:${h[1]}%;width:${d}px;height:${sh==='polaroid'?d+10:d}px">
                         <img src="${p.src}" alt=""></figure>`;
                 }).join('');
                 tou.querySelectorAll('.tou-orn').forEach(el => {
