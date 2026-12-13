@@ -2100,8 +2100,10 @@
             filter:drop-shadow(0 6px 8px rgba(0,0,0,.45));
             background:#F3EBDD; }
         .tou-orn img{ width:100%; height:100%; object-fit:cover; display:block; }
-        .tou-orn::before{ content:''; position:absolute; left:50%; bottom:100%; width:1.5px; height:16px;
-            background:linear-gradient(#C7A66A,rgba(199,166,106,.3)); transform:translateX(-50%); }
+        .tou-str{ position:absolute; width:1.5px; transform:translate(-50%,-100%);
+            background:linear-gradient(#C7A66A,rgba(199,166,106,.25)); pointer-events:none; z-index:5; }
+        .tou-str::after{ content:''; position:absolute; left:50%; bottom:-3px; width:5px; height:5px;
+            border-radius:50%; background:#C7A66A; transform:translateX(-50%); }
         @media (max-width:899px){
             .tou-stage{ grid-template-columns:1fr; gap:14px; }
             .tou-scene{ max-width:420px; }
@@ -3964,8 +3966,11 @@
                 const size = [56,50,54,52,46,44];
                 tou.innerHTML = photos.slice(0, 6).map((p, i) => {
                     const h = HP[i], d = size[i], sh = SHAPES[i % SHAPES.length];
-                    return `<figure class="tou-orn shape-${sh}" data-idx="${idxOf(p)}" title="${esc(p.caption || '回忆')}"
-                        style="left:${h[0]}%;top:${h[1]}%;width:${d}px;height:${sh==='polaroid'?d+10:d}px">
+                    const hh = sh === 'polaroid' ? d + 10 : d;
+                    const str = Math.max(14, Math.round(d * 0.42) + 14);
+                    return `<span class="tou-str" style="left:${h[0]}%;top:${h[1]}%;height:${str}px"></span>
+                        <figure class="tou-orn shape-${sh}" data-idx="${idxOf(p)}" title="${esc(p.caption || '回忆')}"
+                        style="left:${h[0]}%;top:${h[1]}%;width:${d}px;height:${hh}px">
                         <img src="${p.src}" alt=""></figure>`;
                 }).join('');
                 tou.querySelectorAll('.tou-orn').forEach(el => {
