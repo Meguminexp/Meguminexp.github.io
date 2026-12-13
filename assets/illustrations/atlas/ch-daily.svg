@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" fill="none">
+  <rect x="60" y="40" width="290" height="202" fill="#302C28" opacity=".045"/>
+  <path d="M60 242H350L400 300H8Z" fill="#302C28" opacity=".075"/>
+  <path d="M8 62L60 40V242L8 300Z" fill="#302C28" opacity=".06"/>
+  <!-- 书架：外框 + 四层板 -->
+  <path d="M92 52h180v190H92Z" fill="#F7F1E7" stroke="#302C28" stroke-width="1.5"/>
+  <path d="M92 100h180M92 148h180M92 196h180" stroke="#302C28" stroke-width="1.2"/>
+  <path d="M92 242h180" stroke="#302C28" stroke-width="2"/>
+  <!-- 第一层：书 -->
+  <g fill="#FBF6EC" stroke="#536A55" stroke-width=".9">
+    <rect x="100" y="72" width="10" height="28"/><rect x="114" y="76" width="8" height="24"/>
+    <rect x="126" y="68" width="12" height="32"/><rect x="142" y="78" width="8" height="22"/>
+    <rect x="154" y="70" width="10" height="30"/>
+  </g>
+  <path d="M172 68h24v32h-24Z" fill="#F7F1E7" stroke="#B3945B" stroke-width=".9"/>
+  <path d="M178 76h12M178 84h8" stroke="#302C28" stroke-width=".6" opacity=".5"/>
+  <!-- 第二层：罐子 + 杯子 -->
+  <path d="M100 120h22v28h-22Z" fill="#FBF6EC" stroke="#B3945B" stroke-width="1"/><path d="M100 126h22" stroke="#B3945B" stroke-width=".8"/>
+  <path d="M130 128c0-10 20-10 20 0v20h-20Z" fill="#F7F1E7" stroke="#536A55" stroke-width="1.1"/>
+  <path d="M150 136c5 0 5 6 0 6" stroke="#536A55" stroke-width=".9"/>
+  <path d="M164 124c0-6 12-6 12 0v24h-12Z" fill="#FBF6EC" stroke="#536A55" stroke-width="1"/>
+  <path d="M186 120h52v28h-52Z" fill="#F7F1E7" stroke="#302C28" stroke-width="1"/><path d="M192 128h40M192 136h28" stroke="#302C28" stroke-width=".6" opacity=".5"/>
+  <!-- 第三层：藤篮 + 面包 -->
+  <path d="M100 172h34v24h-34Z" fill="#FBF6EC" stroke="#B3945B" stroke-width="1.1"/>
+  <path d="M100 180h34M100 188h34" stroke="#B3945B" stroke-width=".6" opacity=".6"/>
+  <path d="M142 196c-2-14 10-22 20-16 8 4 8 12 4 16Z" fill="#F7F1E7" stroke="#536A55" stroke-width="1.1"/>
+  <path d="M172 196h30v-16h-30Z" fill="#F7F1E7" stroke="#302C28" stroke-width="1"/>
+  <path d="M178 186h18" stroke="#302C28" stroke-width=".6" opacity=".5"/>
+  <!-- 第四层：小植物 + 日历 -->
+  <path d="M104 216h20v26h-20Z" fill="#FBF6EC" stroke="#536A55" stroke-width="1"/>
+  <path d="M114 216v-10" stroke="#536A55" stroke-width="1.2"/>
+  <path d="M114 208c-6-2-8-6-7-11 6 1 8 5 7 11ZM114 212c6-2 8-6 7-11-6 1-8 5-7 11Z" stroke="#536A55" stroke-width=".9"/>
+  <rect x="140" y="212" width="30" height="30" fill="#F7F1E7" stroke="#B3945B" stroke-width="1"/>
+  <path d="M140 222h30M150 212v30" stroke="#B3945B" stroke-width=".6"/>
+  <!-- 地面前景：小板凳 + 阴影 -->
+  <path d="M300 220c2-3 34-3 36 0l-3 10h-30Z" fill="#F7F1E7" stroke="#302C28" stroke-width="1.2"/>
+  <path d="M304 230v20M332 230v20" stroke="#536A55" stroke-width="1.6"/>
+  <ellipse cx="182" cy="266" rx="100" ry="7" fill="#302C28" opacity=".12"/>
+  <ellipse cx="318" cy="252" rx="22" ry="5" fill="#302C28" opacity=".10"/>
+  <g stroke="#302C28" stroke-width=".4" opacity=".08"><path d="M66 52h20M66 64h14M320 52h18M66 200h18"/></g>
+</svg>

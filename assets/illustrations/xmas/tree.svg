@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 520" width="360" height="520" fill="none">
+  <ellipse cx="180" cy="498" rx="140" ry="16" fill="#9BAFAD" opacity=".22"/>
+  <path d="M40 498c46-10 234-10 280 0" stroke="#9BAFAD" stroke-width="1.4" opacity=".8"/>
+  <!-- 树干 -->
+  <path d="M164 420h32v68h-32Z" fill="#7A5A3A" stroke="#4A3524" stroke-width="1.4"/>
+  <path d="M170 430v46M182 430v46M190 432v42" stroke="#4A3524" stroke-width=".7" opacity=".6"/>
+  <!-- 四层枝（有填充与锯齿边） -->
+  <path d="M180 56l96 152c-20 6-42 4-60-4 10 12 6 20-12 20-18 0-40-8-60-20-6 10-16 12-26 8Z" fill="#2F5A45" stroke="#1F3E2F" stroke-width="1.6"/>
+  <path d="M180 56l60 96c-12 2-26 0-38-6 6 10 2 16-14 16-14 0-30-6-44-16Z" fill="#3C6E54" opacity=".8"/>
+  <path d="M180 128l112 168c-24 8-50 6-72-4 12 14 6 24-16 24-22 0-48-10-72-24-8 12-20 14-32 8Z" fill="#2F5A45" stroke="#1F3E2F" stroke-width="1.6"/>
+  <path d="M180 128l74 112c-16 2-32 0-46-6 8 12 2 18-16 18-16 0-36-8-52-18Z" fill="#3C6E54" opacity=".8"/>
+  <path d="M180 204l128 186c-28 8-58 6-82-4 14 16 6 26-18 26-24 0-54-12-82-28-8 14-22 16-36 10Z" fill="#2F5A45" stroke="#1F3E2F" stroke-width="1.6"/>
+  <path d="M180 204l86 126c-18 4-38 2-54-6 10 14 2 20-18 20-20 0-42-10-60-22Z" fill="#3C6E54" opacity=".8"/>
+  <path d="M180 284l140 206c-32 10-66 8-94-4 16 18 6 30-20 30-26 0-60-14-90-32-10 16-26 18-42 12Z" fill="#2F5A45" stroke="#1F3E2F" stroke-width="1.6"/>
+  <path d="M180 284l96 142c-22 4-44 2-62-8 12 16 2 24-22 24-24 0-50-12-72-26Z" fill="#3C6E54" opacity=".8"/>
+  <!-- 针叶纹理 -->
+  <g stroke="#1F3E2F" stroke-width=".7" opacity=".35">
+    <path d="M150 120l14 8M166 132l-12 8M210 120l-14 8M196 132l12 8"/>
+    <path d="M136 200l16 8M154 214l-14 8M226 200l-16 8M208 214l14 8"/>
+    <path d="M120 300l18 8M140 316l-16 8M242 300l-18 8M220 316l16 8"/>
+  </g>
+  <!-- 挂饰：红 / 金 / 奶油 三色 -->
+  <g stroke-width="1.2">
+    <path d="M140 150v-12M226 168v-12M120 250v-14M250 268v-12M100 350v-14M268 372v-12M150 420v-14M230 440v-14" stroke="#E9D8A6"/>
+    <circle cx="140" cy="152" r="9" fill="#B8453F" stroke="#7E2A26"/>
+    <circle cx="226" cy="170" r="8" fill="#D9A93C" stroke="#9C7423"/>
+    <circle cx="120" cy="252" r="9" fill="#F3EAD7" stroke="#B3945B"/>
+    <circle cx="250" cy="270" r="8" fill="#B8453F" stroke="#7E2A26"/>
+    <circle cx="100" cy="352" r="10" fill="#D9A93C" stroke="#9C7423"/>
+    <circle cx="268" cy="374" r="9" fill="#F3EAD7" stroke="#B3945B"/>
+    <circle cx="150" cy="422" r="8" fill="#B8453F" stroke="#7E2A26"/>
+    <circle cx="230" cy="442" r="9" fill="#D9A93C" stroke="#9C7423"/>
+  </g>
+  <g fill="#FBF6EC" opacity=".85">
+    <circle cx="144" cy="146" r="2"/><circle cx="230" cy="164" r="1.8"/><circle cx="124" cy="246" r="2"/>
+    <circle cx="254" cy="264" r="1.8"/><circle cx="104" cy="346" r="2.2"/><circle cx="272" cy="368" r="2"/>
+  </g>
+  <!-- 灯串 -->
+  <path d="M108 220c24 18 62 18 86 0s58-16 82 0" stroke="#E9C46A" stroke-width="1" stroke-dasharray="1 9" opacity=".9"/>
+  <path d="M92 320c32 22 82 22 116 0s64-20 96 0" stroke="#E9C46A" stroke-width="1" stroke-dasharray="1 9" opacity=".9"/>
+  <!-- 顶部星 -->
+  <path d="M180 20l8 18 19 2-14 13 4 19-17-9-17 9 4-19-14-13 19-2Z" fill="#E9C46A" stroke="#B3945B" stroke-width="1.2"/>
+</svg>

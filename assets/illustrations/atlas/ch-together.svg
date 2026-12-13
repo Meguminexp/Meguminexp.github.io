@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" fill="none">
+  <!-- 一点透视 VP(205,150) · 后墙 60..350 / 40..242 -->
+  <rect x="60" y="40" width="290" height="202" fill="#302C28" opacity=".045"/>
+  <path d="M60 242H350L400 300H8Z" fill="#302C28" opacity=".075"/>
+  <g stroke="#302C28" stroke-width=".55" opacity=".16">
+    <path d="M60 242L205 150"/><path d="M96 242L205 150"/><path d="M132 242L205 150"/>
+    <path d="M168 242L205 150"/><path d="M242 242L205 150"/><path d="M278 242L205 150"/>
+    <path d="M314 242L205 150"/><path d="M350 242L205 150"/>
+  </g>
+  <path d="M8 62L60 40V242L8 300Z" fill="#302C28" opacity=".06"/>
+
+  <!-- 窗：88×72，位于墙面中上 -->
+  <g stroke="#302C28" stroke-width="1.5">
+    <rect x="96" y="70" width="88" height="72"/>
+    <rect x="103" y="77" width="74" height="58" stroke-width=".9"/>
+    <path d="M140 77v58M103 106h74" stroke-width=".9"/>
+    <path d="M96 142h88" stroke-width="2.2"/>
+    <path d="M90 142h100" stroke-width="1" opacity=".55"/>
+  </g>
+  <rect x="103" y="77" width="74" height="58" fill="#C9A227" opacity=".10"/>
+  <path d="M96 70l-6-6M184 70l6-6M96 142l-6 6M184 142l6 6" stroke="#C9A227" stroke-width=".8" opacity=".45"/>
+
+  <!-- 桌子（前左）：桌面梯形 + 10px 边 + 四条腿 -->
+  <path d="M116 204H224L232 214H108Z" fill="#F7F1E7" stroke="#302C28" stroke-width="1.4"/>
+  <path d="M108 214h124l-2 8H110Z" fill="#EADCC4" stroke="#302C28" stroke-width="1.1"/>
+  <path d="M114 222v34M226 222v34" stroke="#536A55" stroke-width="2.4"/>
+  <path d="M124 222v28M216 222v28" stroke="#536A55" stroke-width="1.4" opacity=".55"/>
+  <path d="M114 256l-4 8M226 256l4 8" stroke="#536A55" stroke-width="1.2"/>
+
+  <!-- 桌上：两杯（椭圆底贴桌面） + 一本书 -->
+  <g>
+    <ellipse cx="140" cy="207" rx="9" ry="2.6" fill="#302C28" opacity=".10"/>
+    <path d="M131 207c0-9 18-9 18 0v-9h-18Z" fill="#F7F1E7" stroke="#536A55" stroke-width="1.1"/>
+    <path d="M159 200c3.5 0 3.5 5 0 5" stroke="#536A55" stroke-width=".9"/>
+  </g>
+  <g>
+    <ellipse cx="196" cy="205" rx="9" ry="2.6" fill="#302C28" opacity=".10"/>
+    <path d="M187 205c0-9 18-9 18 0v-9h-18Z" fill="#F7F1E7" stroke="#536A55" stroke-width="1.1"/>
+    <path d="M205 198c3.5 0 3.5 5 0 5" stroke="#536A55" stroke-width=".9"/>
+  </g>
+  <rect x="204" y="203" width="20" height="7" fill="#FBF6EC" stroke="#B3945B" stroke-width="1"/>
+
+  <!-- 左椅（侧后视角）：椅面 + 靠背 + 四腿 -->
+  <g>
+    <path d="M60 210c2-2 26-2 28 0l-2 10H62Z" fill="#F7F1E7" stroke="#302C28" stroke-width="1.3"/>
+    <path d="M64 186h20v24H64Z" fill="#F7F1E7" stroke="#302C28" stroke-width="1.3"/>
+    <path d="M68 190v16M80 190v16" stroke="#302C28" stroke-width=".8" opacity=".6"/>
+    <path d="M64 220v-10M82 220v-10" stroke="#302C28" stroke-width="1.3"/>
+    <path d="M62 220v16M84 220v16" stroke="#536A55" stroke-width="1.8"/>
+  </g>
+  <!-- 右椅（正面略侧）：椅面 + 靠背 + 四腿 -->
+  <g>
+    <path d="M284 208c3-3 34-3 37 0l-3 11h-31Z" fill="#F7F1E7" stroke="#302C28" stroke-width="1.3"/>
+    <path d="M292 184h24v24h-24Z" fill="#F7F1E7" stroke="#302C28" stroke-width="1.3"/>
+    <path d="M297 190v16M311 190v16" stroke="#302C28" stroke-width=".8" opacity=".6"/>
+    <path d="M288 219v-11M318 219v-11" stroke="#302C28" stroke-width="1.3"/>
+    <path d="M286 219v17M320 219v17" stroke="#536A55" stroke-width="1.8"/>
+  </g>
+
+  <!-- 吊灯：右上，锥不压主体 -->
+  <path d="M318 40v30" stroke="#B3945B" stroke-width="1.1"/>
+  <path d="M306 70h24l-5 12h-14Z" fill="#F7F1E7" stroke="#B3945B" stroke-width="1.2"/>
+  <path d="M306 82l-14 34h62l-14-34Z" fill="#C9A227" opacity=".07"/>
+  <circle cx="318" cy="86" r="2.2" fill="#984A4A"/>
+
+  <!-- 右侧盆栽 -->
+  <path d="M336 244h30l-4 24h-22Z" fill="#FBF6EC" stroke="#536A55" stroke-width="1.3"/>
+  <path d="M351 244v-22" stroke="#536A55" stroke-width="1.5"/>
+  <path d="M351 228c-9-4-12-11-10-18 9 2 12 9 10 18Z" fill="#F7F1E7" stroke="#536A55" stroke-width="1.1"/>
+  <path d="M351 234c9-4 12-11 10-18-9 2-12 9-10 18Z" fill="#F7F1E7" stroke="#536A55" stroke-width="1.1"/>
+
+  <!-- 接触阴影 -->
+  <ellipse cx="170" cy="262" rx="62" ry="7" fill="#302C28" opacity=".13"/>
+  <ellipse cx="74" cy="236" rx="16" ry="4" fill="#302C28" opacity=".12"/>
+  <ellipse cx="303" cy="236" rx="20" ry="4" fill="#302C28" opacity=".12"/>
+  <ellipse cx="351" cy="270" rx="20" ry="4.5" fill="#302C28" opacity=".12"/>
+
+  <!-- 墙面排线 -->
+  <g stroke="#302C28" stroke-width=".4" opacity=".09">
+    <path d="M66 50h50M66 62h34M66 74h20M320 50h24M320 62h16"/>
+    <path d="M66 196h30M66 208h20M320 190h24M320 202h14"/>
+  </g>
+  <g fill="#B3945B" opacity=".45"><circle cx="150" cy="118" r="1"/><circle cx="238" cy="96" r=".9"/><circle cx="262" cy="146" r="1.1"/></g>
+</svg>

@@ -10,3 +10,6 @@ td-game/yajin/_*.html
 
 # 压缩包/临时
 *.zip
+
+# 视觉精修本地基线（含私人截图，不进仓库）
+.refine-backup/

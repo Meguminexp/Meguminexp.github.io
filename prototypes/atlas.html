@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keepsake Atlas · Prototype</title>
+<link rel="preload" href="../assets/fonts/cormorant-1.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face{font-family:'Cormorant Garamond';src:url('../assets/fonts/cormorant-1.woff2') format('woff2');font-weight:400;font-display:swap}
+  @font-face{font-family:'Cormorant Garamond';src:url('../assets/fonts/cormorant-2.woff2') format('woff2');font-weight:600;font-display:swap}
+
+  :root{
+    --paper:#F7F1E7; --cream:#EADCC4; --ink:#302C28; --ink2:#6F6455;
+    --moss:#536A55; --ever:#263D31; --berry:#984A4A; --brass:#B3945B; --mist:#9BAFAD;
+    --rule:rgba(120,96,70,.20);
+    --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+    --sans:"Noto Sans SC","PingFang SC","Hiragino Sans GB",sans-serif;
+    --hand:"Kaiti SC","STKaiti","KaiTi",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.8;
+    background-image:
+      repeating-linear-gradient(180deg,rgba(120,96,70,.035) 0 1px,transparent 1px 26px),
+      radial-gradient(1px 1px at 12% 18%, rgba(120,96,70,.10), transparent 60%),
+      radial-gradient(1px 1px at 62% 44%, rgba(120,96,70,.08), transparent 60%),
+      radial-gradient(1.4px 1.4px at 38% 72%, rgba(120,96,70,.07), transparent 60%);
+    background-size:auto, 220px 180px, 260px 240px, 300px 260px;}
+  .wrap{max-width:1180px;margin:0 auto;padding:56px 40px 120px}
+
+  /* ---------- 撕纸导航（原型左脊） ---------- */
+  .spine{position:fixed;left:0;top:0;bottom:0;width:212px;background:#1B1714;color:#EADCC8;
+    padding:28px 22px;display:flex;flex-direction:column;gap:0;z-index:20}
+  .spine .logo{font-family:var(--serif);font-size:1.25rem;letter-spacing:.16em;padding-bottom:16px;border-bottom:1px solid rgba(179,148,91,.28)}
+  .spine nav{margin-top:16px;display:flex;flex-direction:column}
+  .spine a{color:rgba(234,220,200,.62);text-decoration:none;font-size:.86rem;letter-spacing:.06em;
+    padding:9px 8px;border-bottom:1px solid rgba(179,148,91,.12)}
+  .spine a.on{color:#F4E7D4;background:rgba(152,74,74,.22);box-shadow:inset 3px 0 0 var(--berry)}
+  .spine .foot{margin-top:auto;font-family:var(--hand);font-size:.72rem;color:rgba(234,220,200,.4)}
+  .stage{margin-left:212px}
+
+  /* ---------- 铭牌 ---------- */
+  .plate{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;
+    padding-bottom:22px;border-bottom:1px solid var(--rule)}
+  .plate h1{font-family:var(--serif);font-size:clamp(2rem,3.2vw,2.7rem);font-weight:600;letter-spacing:.04em;
+    display:flex;align-items:center;gap:14px}
+  .plate h1::before{content:'';width:5px;height:1em;background:var(--berry);border-radius:1px}
+  .plate .sub{font-family:var(--hand);font-size:.92rem;color:var(--ink2);margin-top:8px;padding-left:19px}
+  .plate .folio{font-family:'Cormorant Garamond',serif;font-size:.86rem;letter-spacing:.22em;color:var(--brass);white-space:nowrap}
+
+  /* ---------- 封面：进度 ---------- */
+  .cover{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center;padding:44px 0 50px}
+  .cover .big{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:clamp(2.6rem,5vw,3.8rem);line-height:1;letter-spacing:.01em;display:flex;align-items:baseline;gap:14px}
+  .cover .big em{font-style:normal;font-size:.32em;letter-spacing:.2em;color:var(--ink2);text-transform:uppercase}
+  .cover .lead{font-family:var(--hand);font-size:1rem;color:var(--ink2);margin-top:18px;max-width:30em;line-height:2}
+  .slots{display:grid;grid-template-columns:repeat(20,10px);gap:4px;margin-top:22px}
+  .slots i{display:block;width:10px;height:14px;border:1px solid var(--rule);border-radius:1px;background:rgba(239,229,213,.55)}
+  .slots i.on{background:linear-gradient(180deg,#C9A227,#A9873F);border-color:#A9873F}
+  .stats{display:flex;gap:34px;margin-top:26px;align-items:baseline;flex-wrap:wrap}
+  .stats b{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:600;line-height:1}
+  .stats span{display:block;font-size:.72rem;letter-spacing:.12em;color:var(--ink2);margin-top:4px}
+  .stats .div{width:1px;height:30px;background:var(--rule)}
+
+
+  .idx{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+  .idx a{display:block;text-decoration:none;color:inherit;border:1px solid var(--rule);border-radius:2px;
+    background:var(--cream);overflow:hidden;transition:transform .3s ease}
+  .idx a:hover{transform:translateY(-3px)}
+  .idx .art{aspect-ratio:11/8;background:var(--paper);border-bottom:1px solid var(--rule)}
+  .idx .art svg{width:100%;height:100%;display:block}
+  .idx .nm{font-family:var(--serif);font-size:.84rem;padding:8px 9px 2px}
+  .idx .ct{font-family:'Cormorant Garamond',serif;font-size:.6rem;letter-spacing:.14em;color:var(--brass);padding:0 9px 8px}
+  @media (max-width:899px){ .idx{grid-template-columns:repeat(3,1fr)} }
+  @media (max-width:520px){ .idx{grid-template-columns:repeat(2,1fr)} }
+  /* ---------- 章节 ---------- */
+  .chapter{padding:46px 0 8px;border-top:1px solid var(--rule)}
+  .ch-head{display:grid;grid-template-columns:132px 1fr auto;gap:26px;align-items:center;margin-bottom:26px}
+  .ch-art{width:132px;height:96px;border:1px solid var(--rule);border-radius:2px;background:var(--cream);
+    display:grid;place-items:center;overflow:hidden}
+  .ch-art svg{width:100%;height:100%}
+  .ch-name{font-family:var(--serif);font-size:1.42rem;letter-spacing:.03em}
+  .ch-desc{font-family:var(--hand);font-size:.86rem;color:var(--ink2);margin-top:4px}
+  .ch-count{font-family:'Cormorant Garamond',serif;font-size:.9rem;letter-spacing:.16em;color:var(--brass);text-align:right}
+
+  /* ---------- 藏品 ---------- */
+  .shelf{display:grid;grid-template-columns:repeat(12,1fr);gap:22px 18px;align-items:stretch}
+  .item{position:relative;cursor:pointer;transition:transform .28s cubic-bezier(.34,1.4,.64,1);display:flex;flex-direction:column;height:100%}
+  .item:hover{transform:translateY(-4px)}
+
+  /* 标本卡 4:5 */
+  .specimen{grid-column:span 3;background:var(--cream);border:1px solid var(--rule);border-radius:2px;
+    padding:10px 10px 12px;box-shadow:0 8px 18px rgba(60,45,30,.10);display:flex;flex-direction:column;height:100%}
+  .specimen .art{aspect-ratio:4/5;background:var(--paper);border:1px solid rgba(120,96,70,.14);
+    display:grid;place-items:center;overflow:hidden}
+  .specimen .art svg{width:100%;height:100%}
+  .specimen .cap{padding-top:8px;border-top:1px solid var(--rule);margin-top:8px}
+  .specimen .t{font-family:var(--serif);font-size:.9rem;line-height:1.4}
+  .specimen .latin{font-family:'Cormorant Garamond',serif;font-size:.66rem;letter-spacing:.14em;color:var(--ink2);margin-top:2px}
+
+  /* 邮票 3:4 */
+  .stamp{grid-column:span 2;background:var(--paper);border:1px dashed rgba(120,96,70,.38);
+    padding:7px;box-shadow:0 6px 14px rgba(60,45,30,.08);display:flex;flex-direction:column;height:100%}
+  .stamp .art{aspect-ratio:3/4;display:grid;place-items:center;background:var(--cream);overflow:hidden}
+  .stamp .art svg{width:100%;height:100%}
+  .stamp .t{font-family:var(--sans);font-size:.64rem;letter-spacing:.04em;color:var(--ink2);
+    text-align:center;padding-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* 票根：横向 */
+  .ticket{grid-column:span 4;display:flex;background:var(--cream);border:1px solid var(--rule);border-radius:2px;
+    box-shadow:0 8px 18px rgba(60,45,30,.10);overflow:hidden;min-height:118px;position:relative}
+  .ticket::after{content:'';position:absolute;left:0;right:0;bottom:0;height:6px;
+    background:radial-gradient(4px 4px at 4px 6px, var(--paper) 99%, transparent 100%) repeat-x;
+    background-size:8px 6px;opacity:.9;pointer-events:none}
+  .ticket .vdate{width:26px;display:flex;align-items:center;justify-content:center;
+    writing-mode:vertical-rl;letter-spacing:.18em;font-family:'Cormorant Garamond',serif;font-size:.6rem;
+    color:var(--ink2);border-left:1px dashed rgba(120,96,70,.4);background:rgba(179,148,91,.06)}
+  .ticket .num{width:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    border-right:1px dashed rgba(120,96,70,.42);background:rgba(179,148,91,.10)}
+  .ticket .num b{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;color:var(--brass);line-height:1}
+  .ticket .num i{width:9px;height:9px;border:1px solid rgba(120,96,70,.45);border-radius:50%;display:block}
+  .ticket .body{flex:1;padding:12px 14px 12px;display:flex;flex-direction:column;gap:4px}
+  .ticket .art{width:40px;height:40px;position:absolute;right:14px;top:34px}
+  .ticket .t{font-family:var(--serif);font-size:.92rem;line-height:1.4;padding-right:48px}
+  .ticket .m{font-family:var(--sans);font-size:.64rem;color:var(--ink2);letter-spacing:.04em}
+  .ticket .date{font-family:'Cormorant Garamond',serif;font-size:.64rem;letter-spacing:.16em;color:var(--ink2);margin-top:6px}
+  .ticket .notes{margin-top:8px;border-top:1px dashed rgba(120,96,70,.35);padding-top:6px;display:flex;flex-direction:column;gap:3px}
+  .ticket .notes span{font-family:var(--hand);font-size:.68rem;color:var(--ink2);line-height:1.4}
+  .ticket .notes b{color:var(--berry);font-weight:400;margin-right:4px}
+  .ticket{position:relative}
+  /* 编号铭牌 */
+  .catalog{font-family:'Cormorant Garamond',serif;font-size:.6rem;letter-spacing:.18em;color:var(--brass);opacity:.9}
+  .specimen .catalog{margin-bottom:6px}
+  .stamp .catalog{text-align:center;padding-top:5px}
+  /* 盖章 */
+  .stampmark{position:absolute;right:10px;bottom:10px;width:52px;height:52px;border-radius:50%;
+    border:2px solid rgba(152,74,74,.75);color:var(--berry);display:grid;place-items:center;
+    font-family:var(--serif);font-size:1.15rem;letter-spacing:0;text-align:center;line-height:1;
+    transform:scale(1.6) rotate(-14deg);opacity:0;pointer-events:none;background:rgba(247,241,231,.55)}
+  .item.stamped .stampmark{animation:stampIn .42s cubic-bezier(.2,1.5,.4,1) forwards}
+  @keyframes stampIn{0%{opacity:0;transform:scale(1.7) rotate(-16deg)}55%{opacity:1;transform:scale(.94) rotate(-11deg)}
+    75%{transform:scale(1.04) rotate(-13deg)}100%{opacity:1;transform:scale(1) rotate(-12deg)}}
+
+  /* 未解锁：线稿 + 低对比 */
+  .locked .art svg{opacity:.22;filter:grayscale(1)}
+  .locked .specimen,.locked .stamp{background:rgba(239,229,213,.45)}
+  .seal{position:absolute;right:8px;top:8px;font-size:.58rem;letter-spacing:.1em;padding:1px 5px;border-radius:1px;
+    border:1px solid var(--rule);background:var(--paper);color:var(--ink2)}
+  .item.done .seal{color:var(--berry);border-color:rgba(152,74,74,.45)}
+  .ticket .seal{top:8px;right:8px}
+
+  /* ---------- 抽屉 ---------- */
+  .drawer{position:fixed;right:0;top:0;bottom:0;width:420px;max-width:92vw;background:var(--paper);
+    border-left:1px solid var(--rule);box-shadow:-18px 0 40px rgba(40,30,20,.18);z-index:40;
+    transform:translateX(102%);transition:transform .32s ease;padding:34px 32px;overflow-y:auto}
+  .drawer.open{transform:none}
+  .drawer .x{position:absolute;right:20px;top:16px;background:none;border:0;font-size:1.4rem;color:var(--ink2);cursor:pointer}
+  .drawer h3{font-family:var(--serif);font-size:1.5rem;line-height:1.4;margin:10px 0 6px}
+  .drawer .cat{font-size:.72rem;letter-spacing:.1em;color:var(--brass)}
+  .drawer .hint{font-family:var(--hand);font-size:1rem;color:var(--ink);margin-top:16px;line-height:1.9}
+  .drawer .detail{font-size:.86rem;color:var(--ink2);margin-top:12px;line-height:1.9;border-top:1px solid var(--rule);padding-top:12px}
+  .drawer .row{display:flex;gap:10px;margin-top:22px}
+  .drawer button.act{flex:1;padding:10px;border:1px solid var(--ink);background:var(--ink);color:var(--cream);
+    font-family:var(--sans);font-size:.84rem;letter-spacing:.06em;cursor:pointer;border-radius:2px}
+  .drawer button.ghost{background:none;color:var(--ink2);border-color:var(--rule)}
+
+  /* ---------- 新增表单 ---------- */
+  .form{display:none;position:fixed;inset:0;background:rgba(30,24,18,.45);z-index:50;place-items:center;padding:24px}
+  .form.open{display:grid}
+  .form .sheet{width:min(560px,100%);background:var(--paper);border:1px solid var(--rule);border-radius:3px;
+    padding:30px 30px 24px;box-shadow:0 30px 70px rgba(30,20,12,.35)}
+  .form h3{font-family:var(--serif);font-size:1.3rem;margin-bottom:4px}
+  .form p.s{font-size:.78rem;color:var(--ink2);margin-bottom:18px}
+  .form label{display:block;font-size:.74rem;letter-spacing:.08em;color:var(--ink2);margin:12px 0 4px}
+  .form input,.form textarea,.form select{width:100%;padding:9px 10px;border:1px solid var(--rule);border-radius:2px;
+    background:#fffdf8;font-family:var(--sans);font-size:.9rem;color:var(--ink)}
+  .form textarea{min-height:70px;resize:vertical}
+  .form .btns{display:flex;gap:10px;margin-top:22px}
+  .form .btns button{flex:1;padding:10px;border-radius:2px;font-size:.86rem;cursor:pointer;letter-spacing:.05em}
+  .form .save{background:var(--berry);color:#fff;border:1px solid var(--berry)}
+  .form .cancel{background:none;border:1px solid var(--rule);color:var(--ink2)}
+  .addbtn{position:fixed;right:26px;bottom:26px;z-index:30;background:var(--ink);color:var(--cream);
+    border:0;padding:12px 18px;border-radius:2px;font-family:var(--sans);font-size:.84rem;letter-spacing:.08em;cursor:pointer;
+    box-shadow:0 10px 24px rgba(40,30,20,.28)}
+
+  @media (max-width:899px){
+    .spine{display:none} .stage{margin-left:0}
+    .wrap{padding:32px 18px 140px}
+    .cover{grid-template-columns:1fr;gap:24px;padding:26px 0 32px}
+    .shelf{grid-template-columns:repeat(6,1fr)}
+    .specimen{grid-column:span 3} .stamp{grid-column:span 2} .ticket{grid-column:span 6}
+    .ch-head{grid-template-columns:96px 1fr;gap:16px}
+    .ch-count{grid-column:2;text-align:left}
+    .drawer{width:100%;max-width:none}
+  }
+  @media (max-width:520px){
+    .shelf{grid-template-columns:repeat(2,1fr)}
+    .specimen,.stamp,.ticket{grid-column:span 1}
+    .ticket{grid-column:span 2;min-height:0}
+    .ticket .num{width:36px}
+    .ticket .art{position:static;float:right;margin:0 0 4px 8px}
+    .ticket .notes span{font-size:.64rem}
+    .ch-head{grid-template-columns:72px 1fr;gap:12px}
+    .ch-art{width:72px;height:56px}
+    .cover .big{font-size:2.2rem}
+    .slots{grid-template-columns:repeat(14,8px);gap:3px}
+    .slots i{width:8px;height:11px}
+    .drawer{padding:26px 20px}
+    .idx .nm{font-size:.78rem;padding:6px 7px 2px}
+    .idx .ct{padding:0 7px 6px}
+  }
+</style>
+</head>
+<body>
+<aside class="spine">
+  <div class="logo">Love Diary</div>
+  <nav>
+    <a href="#">情绪星空</a><a href="#">光影相册</a><a href="#">星空许愿</a>
+    <a class="on" href="#">成就花园</a><a href="#">便签角落</a><a href="#">奶茶日志</a><a href="#">圣诞小屋</a>
+  </nav>
+  <div class="foot">The Keepsake Atlas · 原型</div>
+</aside>
+
+<main class="stage">
+<div class="wrap">
+  <header class="plate">
+    <div>
+      <h1>收藏图鉴</h1>
+      <div class="sub">An Illustrated Catalogue of Everything We Have Shared</div>
+    </div>
+    <div class="folio">FOLIO 01 · 2025—2026</div>
+  </header>
+
+  <!-- 封面 -->
+  <section class="cover" style="padding:34px 0 38px">
+    <div>
+      <div class="big">121<em>keepsakes</em></div>
+      <p class="lead">每一件都是从我们一起走过的日子里捡回来的：一张票、一只杯子、一段路。<br>收进来的会被上色，盖上日期。</p>
+      <div class="slots" id="slots"></div>
+      <div class="stats">
+        <div><b>37</b><span>已收录</span></div>
+        <div class="div"></div>
+        <div><b>84</b><span>待收集</span></div>
+        <div class="div"></div>
+        <div><b>30%</b><span>册页完成</span></div>
+      </div>
+    </div>
+    <div class="ch-art" style="height:auto;aspect-ratio:1/1">
+      <svg viewBox="0 0 200 200" fill="none" stroke="#302C28" stroke-width="1.2">
+        <rect x="34" y="52" width="132" height="104" fill="#EFE5D5" stroke="#B3945B"/>
+        <path d="M34 52h132M100 52v104" stroke="#B3945B" opacity=".7"/>
+        <path d="M48 74c8-8 18-8 26 0M48 90c8-8 18-8 26 0M48 106c8-8 18-8 26 0" stroke="#984A4A" opacity=".55"/>
+        <circle cx="146" cy="92" r="18" fill="#F7F1E7" stroke="#536A55"/>
+        <path d="M146 80v24M134 92h24" stroke="#536A55"/>
+        <path d="M60 132h80" stroke="#B3945B" stroke-dasharray="3 4"/>
+      </svg>
+    </div>
+  </section>
+
+
+  <!-- 章节索引：六张插画 -->
+  <section style="padding:6px 0 10px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px">
+      <div style="font-family:var(--serif);font-size:1.1rem;letter-spacing:.04em">六 章</div>
+      <div class="catalog">SIX CHAPTERS · ATLAS</div>
+    </div>
+    <div class="idx" id="idx"></div>
+  </section>
+  <!-- 章节：together -->
+  <section class="chapter" id="ch-together">
+    <header class="ch-head">
+      <div class="ch-art" id="ch-art-together"></div>
+      <div>
+        <div class="ch-name">我们一起经历的</div>
+        <div class="ch-desc">两件东西并排出现的时候，才算数。</div>
+      </div>
+      <div class="ch-count">20 · 已收录 7</div>
+    </header>
+
+    <div class="shelf">
+      <article class="item specimen done" data-t="一起看一场日出" data-no="TOG-01" data-h="找一个清晨，两个人裹着毯子等太阳升起" data-d="看到了吗？那个瞬间只属于我们。" data-c="together" data-date="2025.06.14">
+        <div class="art"><svg viewBox="0 0 200 250" fill="none" stroke="#302C28" stroke-width="1.2">
+          <path d="M0 176c26-22 44-28 62-20 16 7 26 6 40-2 20-11 34-8 48 2 14 9 30 12 50 6v88H0Z" fill="#EFE5D5" stroke="none"/>
+          <path d="M0 150c22-16 38-18 54-10 14 7 26 6 40 0 18-8 34-6 48 4 14 9 32 12 58 6" stroke="#536A55" stroke-width="1"/>
+          <circle cx="104" cy="96" r="30" fill="#C9A227" stroke="none" opacity=".9"/>
+          <g stroke="#B3945B" stroke-width="1" opacity=".65">
+            <path d="M104 52v10M104 130v10M60 96h10M138 96h10M73 65l7 7M128 120l7 7M135 65l-7 7M80 120l-7 7"/>
+          </g>
+          <path d="M0 176h200" stroke="#536A55"/>
+          <path d="M54 172c3-6 7-6 10 0M70 172c3-6 7-6 10 0M118 172c3-6 7-6 10 0M136 172c3-6 7-6 10 0" stroke="#536A55" stroke-width="1" opacity=".7"/>
+          <path d="M88 140c4-4 8-4 12 0M96 136l4-8M112 140c4-4 8-4 12 0M118 136l4-8" stroke="#984A4A" stroke-width="1.1"/>
+          <path d="M60 200c60-6 120-6 140 0" stroke="#B3945B" stroke-width=".8" opacity=".5" stroke-dasharray="2 4"/></svg></div>
+        <span class="seal">已收录</span><div class="cap"><div class="catalog">TOG-01</div><div class="t">一起看一场日出</div><div class="latin">SUNRISE · TOGETHER</div></div>
+      <span class="stampmark">藏</span></article>
+
+      <article class="item stamp done" data-t="一起做一顿完整的晚餐" data-h="从买菜到洗碗，两个人一起完成" data-d="厨艺不重要，重要的是你在旁边帮我尝味道。" data-c="together" data-date="2025.07.02">
+        <div class="art"><svg viewBox="0 0 150 200" fill="none" stroke="#302C28" stroke-width="1.2">
+          <path d="M10 150h130" stroke="#B3945B"/>
+          <path d="M18 150v-10h114v10" stroke="#536A55"/>
+          <path d="M38 118h74v22a10 10 0 0 1-10 10H48a10 10 0 0 1-10-10v-22Z" fill="#EFE5D5" stroke="#536A55"/>
+          <path d="M30 118h90" stroke="#536A55"/>
+          <path d="M56 108c4-6 12-6 16 0M78 108c4-6 12-6 16 0" stroke="#984A4A" stroke-width="1" opacity=".7"/>
+          <path d="M56 100c2-6 6-8 10-8M84 100c-2-6-6-8-10-8" stroke="#9BAFAD" stroke-width="1" opacity=".8"/>
+          <path d="M112 112l12-18" stroke="#B3945B"/><ellipse cx="126" cy="90" rx="6" ry="8" stroke="#B3945B"/>
+          <path d="M22 150v-8M128 150v-8" stroke="#536A55"/>
+          <circle cx="128" cy="62" r="3" fill="#536A55" opacity=".5"/><circle cx="20" cy="74" r="2" fill="#536A55" opacity=".4"/></svg></div>
+        <span class="seal">已收录</span><div class="catalog">TOG-02</div><div class="t">一起做一顿完整的晚餐</div>
+      <span class="stampmark">藏</span></article>
+
+      <article class="item ticket done" data-t="一起看一部催泪电影" data-h="准备好纸巾，窝在一起看" data-d="哭也没关系，我的肩膀借你。" data-c="together" data-date="2025.08.11">
+        <div class="num">07</div>
+        <div class="body">
+          <svg class="art" viewBox="0 0 64 64" fill="none" stroke="#302C28" stroke-width="1.3">
+            <rect x="8" y="14" width="48" height="36" stroke="#536A55"/>
+            <path d="M14 20h12v24H14ZM38 20h12v24H38Z" stroke="#B3945B" stroke-dasharray="2 3"/></svg>
+          <span class="seal">已收录</span><div class="catalog">TOG-07</div><div class="t">一起看一部催泪电影</div>
+          <div class="m">CINEMA · TWO SEATS</div>
+          <div class="notes"><span><b>他</b>纸巾用掉半包</span><span><b>她</b>后半程睡着了</span></div>
+        </div>
+        <div class="vdate">2025.08.11</div>
+      <span class="stampmark">藏</span></article>
+
+      <article class="item specimen locked" data-t="一起搭帐篷露营" data-h="不擅长也没关系，先学会在户外煮一杯热水" data-d="" data-c="together" data-date="">
+        <div class="art"><svg viewBox="0 0 200 250" fill="none" stroke="#302C28" stroke-width="1.1" opacity=".9">
+          <path d="M0 208c40-10 60-6 80 2s50 8 120-4" stroke="#536A55"/>
+          <path d="M56 206l44-74 44 74H56Z" fill="#EFE5D5" stroke="#536A55"/>
+          <path d="M100 132v74" stroke="#536A55" stroke-dasharray="3 4"/><path d="M84 206l16-40 16 40" stroke="#536A55"/>
+          <path d="M28 208l-6-40 16 18M176 208l6-44-16 20" stroke="#5B6E4A" stroke-width="1.2"/>
+          <path d="M20 96l-4-24 10 14M60 70l2-18 8 12M146 80l6-16 4 14" stroke="#5B6E4A" opacity=".7"/>
+          <circle cx="100" cy="86" r="4" fill="#B3945B"/><circle cx="70" cy="106" r="2" fill="#B3945B" opacity=".7"/>
+          <circle cx="136" cy="100" r="2.5" fill="#B3945B" opacity=".6"/>
+          <path d="M0 208h200" stroke="#302C28" opacity=".35"/></svg></div>
+        <span class="seal">未收录</span><div class="cap"><div class="catalog">TOG-14</div><div class="t">一起搭帐篷露营</div><div class="latin">TENT · FIELD</div></div>
+      <span class="stampmark">藏</span></article>
+    </div>
+  </section>
+
+  <!-- 章节：adventure -->
+  <section class="chapter" id="ch-adventure">
+    <header class="ch-head">
+      <div class="ch-art" id="ch-art-adventure"></div>
+      <div><div class="ch-name">一起去过的地方</div><div class="ch-desc">地图上被折过一次的地方。</div></div>
+      <div class="ch-count">15 · 已收录 5</div>
+    </header>
+    <div class="shelf">
+      <article class="item ticket done" data-t="一起去海边踩浪花" data-h="脱掉鞋子，让海浪冲过脚踝" data-d="你在沙滩上写的字，海浪带走了，但我的心记住了。" data-c="adventure" data-date="2025.09.06">
+        <div class="num">12</div>
+        <div class="body">
+          <svg class="art" viewBox="0 0 64 64" fill="none" stroke="#302C28" stroke-width="1.3">
+            <path d="M4 44c10-8 18-8 28 0s18 8 28 0" stroke="#536A55"/>
+            <path d="M4 52c10-8 18-8 28 0s18 8 28 0" stroke="#536A55" opacity=".6"/>
+            <circle cx="46" cy="22" r="10" stroke="#B3945B"/></svg>
+          <div class="catalog">ADV-03</div><div class="t">一起去海边踩浪花</div>
+          <div class="m">SEASIDE · SUMMER</div>
+          <div class="notes"><span><b>他</b>鞋里全是沙</span><span><b>她</b>捡了三颗贝壳</span></div>
+        </div>
+        <div class="vdate">2025.09.06</div>
+      <span class="stampmark">藏</span></article>
+      <article class="item stamp done" data-t="一起去动物园" data-h="看熊猫吃竹子，看长颈鹿伸脖子" data-d="你学动物叫的样子比真的动物还可爱。" data-c="adventure" data-date="2025.10.01">
+        <div class="art"><svg viewBox="0 0 150 200" fill="none" stroke="#302C28" stroke-width="1.3">
+          <rect x="34" y="60" width="82" height="86" fill="#EFE5D5" stroke="#536A55"/>
+          <path d="M34 92h82" stroke="#536A55" stroke-dasharray="3 3"/>
+          <circle cx="60" cy="120" r="9" stroke="#984A4A"/><circle cx="90" cy="120" r="9" stroke="#984A4A"/></svg></div>
+        <div class="catalog">ADV-05</div><div class="t">一起去动物园</div>
+      <span class="stampmark">藏</span></article>
+      <article class="item specimen done" data-t="一起坐一次长途火车" data-h="窗外的风景一直在换" data-d="不做什么攻略，走到哪算哪。" data-c="adventure" data-date="2025.11.02">
+        <div class="art"><svg viewBox="0 0 200 250" fill="none" stroke="#302C28" stroke-width="1.3">
+          <rect x="26" y="150" width="148" height="56" fill="#EFE5D5" stroke="#536A55"/>
+          <rect x="42" y="162" width="30" height="22" stroke="#B3945B"/><rect x="84" y="162" width="30" height="22" stroke="#B3945B"/>
+          <path d="M26 206h148" stroke="#302C28" opacity=".4"/><path d="M120 150V96" stroke="#536A55" stroke-dasharray="4 4"/></svg></div>
+        <div class="cap"><div class="catalog">ADV-09</div><div class="t">一起坐一次长途火车</div><div class="latin">RAIL · WINDOW</div></div>
+      <span class="stampmark">藏</span></article>
+    </div>
+  </section>
+</div>
+</main>
+
+<!-- 详情抽屉 -->
+<div class="drawer" id="drawer">
+  <button class="x" onclick="document.getElementById('drawer').classList.remove('open')">×</button>
+  <div class="cat" id="dCat">TOGETHER</div>
+  <h3 id="dTitle">—</h3>
+  <div class="hint" id="dHint">—</div>
+  <div class="detail" id="dDetail">—</div>
+  <div class="row"><button class="act" id="dDone">标记为已收录</button><button class="act ghost">移除</button></div>
+</div>
+
+<!-- 新增表单 -->
+<button class="addbtn" onclick="document.getElementById('form').classList.add('open')">＋ 收录一件新藏品</button>
+<div class="form" id="form">
+  <div class="sheet">
+    <h3>收录一件新藏品</h3><p class="s">名称、提示、故事、章节；原逻辑不变，这里只做外观。</p>
+    <label>名称</label><input placeholder="一起……">
+    <label>一句话提示</label><input placeholder="做什么、在哪里">
+    <label>详情</label><textarea placeholder="想留下的一句话"></textarea>
+    <label>章节</label><select><option>我们一起经历的</option><option>羊羊金的收藏</option><option>狗狗雅的收藏</option><option>一起完成的挑战</option><option>日常里的小幸福</option><option>一起去过的地方</option></select>
+    <div class="btns"><button class="cancel" onclick="document.getElementById('form').classList.remove('open')">取消</button><button class="save">收录</button></div>
+  </div>
+</div>
+
+<script>
+const SVG = {"together": "<svg viewBox=\"0 0 132 96\" fill=\"none\" stroke=\"#302C28\" stroke-width=\"1.1\">\n<path d=\"M12 84V24l20-8h80v68\" stroke=\"#536A55\"/>\n<path d=\"M12 24l20 8M32 16v68M92 16v68\" stroke=\"#536A55\" opacity=\".5\"/>\n<path d=\"M12 84l20-68M112 16l-20 68\" stroke=\"#536A55\" opacity=\".35\"/>\n<path d=\"M44 70V44h22v26M78 70V52h18v18\" stroke=\"#302C28\"/>\n<path d=\"M44 50h22M78 58h18\" stroke=\"#B3945B\"/>\n<circle cx=\"55\" cy=\"38\" r=\"4\" stroke=\"#984A4A\"/><circle cx=\"87\" cy=\"46\" r=\"3.5\" stroke=\"#984A4A\"/>\n<path d=\"M55 42v8M87 49v9\" stroke=\"#984A4A\" stroke-dasharray=\"2 2\"/>\n<path d=\"M20 88h92\" stroke=\"#B3945B\" stroke-dasharray=\"2 4\" opacity=\".5\"/></svg>", "daily": "<svg viewBox=\"0 0 132 96\" fill=\"none\" stroke=\"#302C28\" stroke-width=\"1.1\">\n<path d=\"M18 84V28l14-12h72l10 12v56\" stroke=\"#536A55\"/>\n<path d=\"M18 46h96M18 64h96M18 80h96\" stroke=\"#536A55\" opacity=\".55\"/>\n<path d=\"M32 46V28h18v18M32 64V54h12v10\" stroke=\"#B3945B\" opacity=\".8\"/>\n<path d=\"M62 42c0-8 10-8 10 0v-16H62Z\" stroke=\"#984A4A\"/>\n<path d=\"M84 64v-8h10v8M84 80v-8h16v8\" stroke=\"#536A55\"/>\n<path d=\"M104 28l-6 20\" stroke=\"#9BAFAD\" opacity=\".7\"/>\n<path d=\"M10 84h112\" stroke=\"#536A55\"/><path d=\"M40 88h52\" stroke=\"#B3945B\" stroke-dasharray=\"2 4\" opacity=\".5\"/></svg>", "adventure": "<svg viewBox=\"0 0 132 96\" fill=\"none\" stroke=\"#302C28\" stroke-width=\"1.1\">\n<path d=\"M10 84L26 44h80l16 40Z\" fill=\"#EFE5D5\" stroke=\"#536A55\"/>\n<path d=\"M20 74l30-22 34 8 24 16\" stroke=\"#984A4A\" stroke-dasharray=\"3 4\"/>\n<circle cx=\"52\" cy=\"52\" r=\"2.5\" fill=\"#984A4A\"/><circle cx=\"84\" cy=\"60\" r=\"2.5\" fill=\"#984A4A\"/>\n<circle cx=\"96\" cy=\"34\" r=\"12\" stroke=\"#B3945B\"/><path d=\"M96 22v24M84 34h24\" stroke=\"#B3945B\" opacity=\".55\"/>\n<path d=\"M96 26l5 10-5-2-5 2Z\" fill=\"#B3945B\" stroke=\"none\" opacity=\".85\"/>\n<path d=\"M26 44l8-10M34 44l8-10M58 78l6 8M70 80l6 8\" stroke=\"#536A55\" opacity=\".45\"/></svg>", "his": "<svg viewBox=\"0 0 132 96\" fill=\"none\" stroke=\"#302C28\" stroke-width=\"1.1\">\n<path d=\"M8 84h116\" stroke=\"#536A55\"/><path d=\"M18 84V62h96v22\" stroke=\"#536A55\"/>\n<path d=\"M18 62l14-12h68l14 12\" stroke=\"#536A55\"/>\n<rect x=\"30\" y=\"46\" width=\"30\" height=\"20\" fill=\"#F7F1E7\" stroke=\"#B3945B\" transform=\"rotate(-4 45 56)\"/>\n<path d=\"M34 52h22M34 57h22M34 61h14\" stroke=\"#302C28\" opacity=\".5\" transform=\"rotate(-4 45 56)\"/>\n<rect x=\"66\" y=\"44\" width=\"22\" height=\"22\" fill=\"#F7F1E7\" stroke=\"#B3945B\" transform=\"rotate(3 77 55)\"/>\n<path d=\"M92 58l16-20\" stroke=\"#984A4A\"/><path d=\"M108 38l4 4-3 3-4-4Z\" fill=\"#984A4A\"/>\n<circle cx=\"100\" cy=\"30\" r=\"6\" stroke=\"#B3945B\"/><path d=\"M100 26v4l3 2\" stroke=\"#B3945B\"/>\n<path d=\"M22 70h20M66 70h16\" stroke=\"#302C28\" opacity=\".35\"/></svg>", "her": "<svg viewBox=\"0 0 132 96\" fill=\"none\" stroke=\"#302C28\" stroke-width=\"1.1\">\n<path d=\"M8 84h116\" stroke=\"#536A55\"/><path d=\"M40 84V58h52v26\" stroke=\"#536A55\"/>\n<ellipse cx=\"66\" cy=\"34\" rx=\"18\" ry=\"22\" stroke=\"#B3945B\"/><path d=\"M66 12v44\" stroke=\"#B3945B\" stroke-dasharray=\"2 3\" opacity=\".6\"/>\n<path d=\"M48 34c6 6 30 6 36 0\" stroke=\"#9BAFAD\"/>\n<path d=\"M84 60c10-6 18-4 24 4-9 2-17 0-24-4Z\" stroke=\"#536A55\"/>\n<path d=\"M86 70c8-4 14-3 19 3-7 2-13 1-19-3Z\" stroke=\"#536A55\"/>\n<circle cx=\"96\" cy=\"52\" r=\"3\" stroke=\"#984A4A\"/><circle cx=\"106\" cy=\"58\" r=\"2.5\" stroke=\"#984A4A\"/>\n<path d=\"M30 64h8v20M28 64h12\" stroke=\"#B3945B\"/>\n<path d=\"M52 84v-8M66 84v-8M80 84v-8\" stroke=\"#302C28\" opacity=\".3\"/></svg>", "challenge": "<svg viewBox=\"0 0 132 96\" fill=\"none\" stroke=\"#302C28\" stroke-width=\"1.1\">\n<path d=\"M8 84h116\" stroke=\"#536A55\"/>\n<path d=\"M52 84l-4-26h28l-4 26Z\" stroke=\"#536A55\"/><path d=\"M56 58h16\" stroke=\"#B3945B\"/>\n<circle cx=\"64\" cy=\"40\" r=\"16\" stroke=\"#B3945B\"/><path d=\"M64 26l4 8 8 2-6 6 2 9-8-4-8 4 2-9-6-6 8-2Z\" stroke=\"#984A4A\"/>\n<path d=\"M30 40l10 4-10 4Z\" fill=\"#984A4A\" stroke=\"none\"/>\n<rect x=\"88\" y=\"52\" width=\"24\" height=\"14\" stroke=\"#536A55\"/><path d=\"M88 58h24\" stroke=\"#B3945B\" stroke-dasharray=\"2 2\"/>\n<path d=\"M96 68v14M108 68v14\" stroke=\"#536A55\"/>\n<circle cx=\"20\" cy=\"72\" r=\"5\" stroke=\"#B3945B\"/><path d=\"M20 68v4l3 2\" stroke=\"#B3945B\"/>\n<path d=\"M40 84h52\" stroke=\"#B3945B\" stroke-dasharray=\"2 4\" opacity=\".6\"/></svg>"};
+
+const CH = [{"id": "together", "name": "我们一起经历的", "count": "20"}, {"id": "his", "name": "羊羊金的收藏", "count": "24"}, {"id": "her", "name": "狗狗雅的收藏", "count": "25"}, {"id": "challenge", "name": "一起完成的挑战", "count": "22"}, {"id": "daily", "name": "日常里的小幸福", "count": "15"}, {"id": "adventure", "name": "一起去过的地方", "count": "15"}];
+
+  document.getElementById('ch-art-together').innerHTML = '<img src="../assets/illustrations/atlas/ch-together.svg" alt="" style="width:100%;height:100%;object-fit:cover">';
+  document.getElementById('ch-art-adventure').innerHTML = '<img src="../assets/illustrations/atlas/ch-adventure.svg" alt="" style="width:100%;height:100%;object-fit:cover">';
+  (function(){
+    var el = document.getElementById('idx');
+    CH.forEach(function(c){
+      var a = document.createElement('a');
+      a.href = '#ch-' + c.id;
+      a.innerHTML = '<div class="art"><img src="../assets/illustrations/atlas/ch-' + c.id + '.svg" alt="" style="width:100%;height:100%;object-fit:cover"></div><div class="nm">' + c.name + '</div><div class="ct">' + c.count + ' ITEMS</div>';
+      el.appendChild(a);
+    });
+  })();
+
+  (function(){const n=121,done=37,el=document.getElementById('slots');
+    for(let i=0;i<n;i++){const i2=document.createElement('i'); if(i<done) i2.className='on'; el.appendChild(i2);} })();
+
+  var MOTIF = [
+    [/日出|日落|清晨|夜|星空/, 'sunrise'],
+    [/做饭|晚餐|烘焙|吃|早餐/, 'kitchen'],
+    [/电影|动漫|剧|影院/, 'film'],
+    [/书|读|诗|写|信/, 'book'],
+    [/火车|飞机|旅途|车站/, 'train'],
+    [/海|浪|沙滩|岛/, 'sea'],
+    [/山|徒步|露营|帐篷/, 'mountain'],
+    [/音乐|唱|弹|歌/, 'music'],
+    [/猫|狗|兔|动物|熊猫/, 'animal'],
+    [/奶茶|咖啡|喝|杯/, 'cup'],
+    [/生日|蛋糕|纪念|周年/, 'cake'],
+    [/花|春|植物|草/, 'flower'],
+    [/雨|伞/, 'umbrella'],
+    [/星|许愿|愿望/, 'star'],
+    [/游戏|挑战|比赛|挑战/, 'game'],
+    [/信|明信片|邮票|邮/, 'letter']
+  ];
+  function motifFor(t){
+    for (var i=0;i<MOTIF.length;i++) if (MOTIF[i][0].test(t||'')) return MOTIF[i][1];
+    return 'letter';
+  }
+  document.querySelectorAll('.item').forEach(function(el){
+    var art = el.querySelector('.art');
+    if (art && !art.querySelector('img')) {
+      var m = motifFor(el.dataset.t || '');
+      art.innerHTML = '<img src="../assets/illustrations/atlas/motif-' + m + '.svg" alt="" style="width:100%;height:100%;object-fit:contain;padding:6px">';
+    }
+  });
+
+  document.querySelectorAll('.item').forEach(el=>{
+    el.addEventListener('click',(ev)=>{
+      if (!el.classList.contains('done')) {
+        el.classList.add('done');
+        el.classList.add('stamped');
+        const seal = el.querySelector('.seal');
+        if (seal) seal.textContent = '已收录';
+        return;
+      }
+      document.getElementById('dTitle').textContent = el.dataset.t;
+      document.getElementById('dHint').textContent = el.dataset.h || '';
+      document.getElementById('dDetail').textContent = el.dataset.d || '还没有写下这一件的故事。';
+      document.getElementById('dCat').textContent = (el.dataset.c || '').toUpperCase() + (el.dataset.date ? ' · ' + el.dataset.date : '');
+      window._curItem = el;
+      document.getElementById('dDone').textContent = el.classList.contains('done') ? '已收录' : '标记为已收录';
+      document.getElementById('drawer').classList.add('open');
+    });
+  });
+  document.getElementById('dDone').addEventListener('click', function(){
+    const el = window._curItem; if (!el) return;
+    const done = el.classList.toggle('done');
+    el.classList.toggle('stamped', done);
+    this.textContent = done ? '已收录' : '标记为已收录';
+  });
+</script>
+</body>
+</html>

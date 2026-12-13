@@ -1212,7 +1212,1089 @@
             display: flex; align-items: center; justify-content: center;
         }
         .whisper-send:hover { transform: scale(1.1); box-shadow: 0 4px 15px rgba(200,130,90,0.4); }
+
+        /* ==========================================================
+           视觉精修 v1 · 地基（追加覆盖，不删除任何既有规则）
+           ========================================================== */
+        :root{
+            /* 真实字体栈：系统衬线 / 楷体，无需联网加载 webfont */
+            --font-display: "Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;
+            --font-playfair: "Songti SC","Noto Serif SC","STSong","SimSun",serif;
+            --font-handwriting: "Kaiti SC","STKaiti","KaiTi","Songti SC",serif;
+            --font-dancing: "Kaiti SC","STKaiti","KaiTi",serif;
+            --font-main: "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+
+            /* 纸感色板 */
+            --r-ink:#2f2a24; --r-ink-2:#6f6455; --r-rule:rgba(122,98,72,.22);
+            --r-paper:#f8f2e7; --r-paper-2:#efe5d3;
+            --r-gold:#b08a4f; --r-gold-soft:#d9c5a0;
+            --r-green:#3f5647; --r-wine:#7c3b3a;
+            --r-serif-shadow:0 1px 0 rgba(255,255,255,.35);
+        }
+        .page-title{ font-family:var(--font-display); font-size:clamp(1.9rem,3.3vw,2.8rem);
+            letter-spacing:.08em; font-weight:600; text-shadow:var(--r-serif-shadow); }
+        .page-title::after{ width:56px; height:2px; margin-top:.85rem; opacity:.85;
+            background:linear-gradient(90deg,transparent,var(--r-gold),transparent); }
+        .page-subtitle{ font-family:var(--font-main); font-size:.95rem; letter-spacing:.05em; opacity:.92; }
+
+        .nav-container{ padding:.85rem 2rem; border-bottom:1px solid var(--r-rule); }
+        .nav-logo{ font-family:var(--font-display); font-size:1.32rem; letter-spacing:.22em; text-shadow:none; }
+        .nav-item{ border-radius:8px; padding:.5rem .85rem; letter-spacing:.03em; }
+        .nav-item:hover,.nav-item.active{ background:transparent; box-shadow:none;
+            text-decoration:underline; text-decoration-color:var(--r-gold);
+            text-underline-offset:6px; text-decoration-thickness:1.5px; }
+
+        /* 天数卡：缩小、贴边，不再压住页面标题与内容 */
+        .together-counter{ top:4.5rem; left:1.1rem; padding:.5rem .8rem .45rem; border-radius:12px;
+            min-width:92px; background:rgba(18,14,24,.6); border-color:rgba(255,255,255,.10); }
+        .counter-days-num{ font-family:var(--font-display); font-style:normal; font-size:1.85rem; letter-spacing:.01em; }
+        .counter-label{ font-family:var(--font-handwriting); font-size:.72rem; }
+
+        /* 暗角只保留给深色页，浅色页不再发灰 */
+        body::after{ opacity:0; transition:opacity 1s ease; }
+        body[data-active-page="home"]::after,
+        body[data-active-page="wishes"]::after,
+        body[data-active-page="milktea"]::after{ opacity:1; }
+        body[data-active-page="achievements"]::after{ opacity:0; }
+
+        /* 首页 hero：把"一块空画布"变成有层级的开场 */
+        .home-hero{ text-align:center; margin-top:.4rem; }
+        .home-eyebrow{ font-family:var(--font-main); font-size:.72rem; letter-spacing:.34em;
+            text-transform:uppercase; color:var(--r-gold-soft); opacity:.85; margin-bottom:.9rem; }
+        .home-rule{ width:1px; height:34px; margin:.2rem auto 1.1rem;
+            background:linear-gradient(180deg,transparent,rgba(217,197,160,.65),transparent); }
+        .home-caption{ display:flex; justify-content:center; align-items:center; gap:.55rem;
+            font-family:var(--font-handwriting); font-size:.92rem; color:rgba(255,255,255,.62);
+            margin:-.6rem 0 1.4rem; letter-spacing:.06em; }
+        .home-caption .dot{ opacity:.5; }
+
+
+        /* 移动端修正：天数卡不再固定覆盖内容，改为流式小标签 */
+        @media (max-width: 820px){
+            .together-counter{ position:fixed; top:auto; bottom:1.1rem; left:1.1rem;
+                display:inline-flex; align-items:baseline; gap:.4rem; margin:0;
+                transform:none; padding:.34rem .68rem; min-width:0; border-radius:999px;
+                background:rgba(18,14,24,.72); }
+            .together-counter .counter-days-num{ font-size:1.05rem; line-height:1; }
+            .together-counter .counter-label{ font-size:.66rem; margin-top:0; }
+            .together-counter .counter-sparkles{ display:none; }
+            .home-hero{ padding-top:.2rem; }
+            .page-title{ letter-spacing:.06em; }
+        }
+
+
+        /* ==========================================================
+           相册精修：不裁照片 + 卡纸装裱 + 明确的"看大图"提示
+           ========================================================== */
+        .photo-gallery{ gap:2.4rem 2.2rem; padding:2rem 2.8rem 4.5rem; }
+        .photo-card{ width:272px; padding:14px 14px 44px; border-radius:3px;
+            box-shadow:0 14px 28px rgba(96,76,56,.13), inset 0 1px 0 rgba(255,255,255,.85);
+            transition:transform .45s cubic-bezier(.34,1.4,.64,1), box-shadow .45s ease; }
+        .photo-card:hover{ box-shadow:0 26px 52px rgba(96,76,56,.2); }
+        /* 卡纸内衬：完整照片显示在纸面上，而不是被裁满 */
+        .photo-img-wrap{ background:#f6efe3; padding:7px; border-radius:1px;
+            box-shadow:inset 0 0 0 1px rgba(150,125,95,.14); }
+        .photo-img-wrap img{ height:246px; width:100%; object-fit:contain;
+            background:#f6efe3; display:block;
+            filter:sepia(3%) contrast(.98) saturate(.99); }
+        /* 悬停提示：这张可以看完整原图 */
+        .photo-img-wrap .pm-hint{ position:absolute; left:50%; bottom:8px; transform:translateX(-50%) translateY(6px);
+            font-family:var(--font-handwriting); font-size:.82rem; letter-spacing:.08em;
+            color:#4b3c2c; background:rgba(255,252,245,.92); border:1px solid rgba(150,125,95,.25);
+            padding:.18rem .6rem; border-radius:999px; opacity:0; transition:opacity .3s ease, transform .3s ease;
+            pointer-events:none; z-index:4; white-space:nowrap; }
+        .photo-card:hover .pm-hint{ opacity:1; transform:translateX(-50%) translateY(0); }
+        .photo-caption{ font-size:1.18rem; margin-top:.7rem; letter-spacing:.02em; }
+        /* 手机：卡片铺满、不做旋转，避免边缘被裁 */
+        @media (max-width: 640px){
+            .photo-gallery{ gap:1.6rem; padding:1.2rem 1.1rem 3.5rem; }
+            .photo-card{ width:100%; max-width:340px; padding:12px 12px 40px; }
+            .photo-card{ transform:none !important; }
+            .photo-img-wrap img{ height:220px; }
+        }
+
+        @media (max-width: 820px){
+            /* 移动端导航是两行（logo+身份+菜单），页面顶部必须让出它的高度 */
+            .page{ padding-top:11.6rem; }
+        }
+
+        /* ==========================================================
+           许愿页精修：月亮退到氛围层 + 卡片可读 + 按钮改松绿
+           ========================================================== */
+        /* 月亮：缩小、上移、降亮度，只在空白处发光，不再透过卡片 */
+        .wish-scene .scene-moon{ top:-7%; left:auto; right:9%; transform:none; width:118px; height:118px; opacity:.45;
+            box-shadow:0 0 38px rgba(244,227,142,.55), 0 0 90px rgba(244,227,142,.22); }
+        .wish-scene .scene-bg{ background:rgba(8,12,14,.35); }
+        /* 输入区：一张压暗的纸 + 细金线，而不是玻璃药丸 */
+        .wish-input-container{ background:rgba(14,20,24,.62); border:1px solid rgba(217,197,160,.26);
+            border-radius:14px; padding:10px 10px 10px 6px; backdrop-filter:blur(8px);
+            box-shadow:0 10px 30px rgba(0,0,0,.22); }
+        .wish-input{ color:#f3ecdf; font-family:var(--font-main); font-size:1.02rem; letter-spacing:.02em; }
+        .wish-input::placeholder{ color:rgba(243,236,223,.45); }
+        .wish-submit{ background:#3f5647; color:#f6efe2; border-radius:10px; font-weight:600;
+            letter-spacing:.06em; font-family:var(--font-main); box-shadow:0 6px 18px rgba(0,0,0,.25); }
+        .wish-submit:hover{ background:#4a6453; transform:translateY(-1px);
+            box-shadow:0 10px 24px rgba(0,0,0,.3), 0 0 0 1px rgba(217,197,160,.35); }
+        /* 愿望卡：更实的纸面，文字清晰，勾选圈改金 */
+        .wish-item{ background:rgba(14,20,24,.6); border:1px solid rgba(217,197,160,.22);
+            border-radius:12px; padding:1.25rem 3.2rem 1.25rem 1.5rem; color:#f4eee2;
+            font-size:1.04rem; letter-spacing:.02em; }
+        .wish-item:hover{ background:rgba(20,28,32,.72); border-color:rgba(217,197,160,.4);
+            transform:translateY(-2px); box-shadow:0 10px 26px rgba(0,0,0,.28); }
+        .wish-item::before{ background:linear-gradient(135deg, rgba(217,197,160,.10), transparent 60%); }
+        .wish-checkbox{ border-color:rgba(217,197,160,.55); }
+        .wish-checkbox.checked{ background:#b08a4f; border-color:#b08a4f; }
+        .wish-item.completed{ background:rgba(176,138,79,.10); border-color:rgba(176,138,79,.3); }
+        .wish-item.completed .wish-checkbox.checked{ background:#b08a4f; box-shadow:0 0 12px rgba(176,138,79,.45); }
+        .wish-item .delete-btn{ background:rgba(255,255,255,.12); }
+        .wish-list{ gap:1rem; }
+
+
+        /* ==========================================================
+           成就花园精修：分类分组 + 已点亮/未解锁的视觉层级
+           ========================================================== */
+        .achievement-grid{ grid-template-columns:1fr; gap:2.2rem; max-width:1080px; padding:0 1.2rem 4rem; }
+        .ach-group{ display:block; }
+        .ach-group-head{ display:flex; align-items:baseline; justify-content:space-between; gap:1rem;
+            padding:0 .2rem .55rem; margin-bottom:.9rem; border-bottom:1px solid rgba(217,197,160,.22); }
+        .ach-group-name{ font-family:var(--font-display); font-size:1.18rem; letter-spacing:.06em; color:#f0e6d8; }
+        .ach-group-count{ font-family:var(--font-main); font-size:.78rem; letter-spacing:.05em; color:rgba(217,197,160,.72); }
+        .ach-group-count b{ color:#e8c98a; font-weight:600; }
+        .ach-group-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:.85rem; }
+        /* 卡片：已点亮更实、未解锁更退后 */
+        .achievement-card{ border-radius:12px; }
+        .achievement-card.completed{ background:rgba(46,32,40,.82); border-color:rgba(217,197,160,.38); }
+        .achievement-card.locked{ opacity:.62; background:rgba(28,20,32,.6); border-color:rgba(200,170,140,.12); }
+        .achievement-card.locked .ach-sticker-icon{ filter:grayscale(.65); opacity:.8; }
+        .achievement-card.locked .ach-sticker-title{ color:rgba(240,230,216,.66); }
+        .ach-sticker-title{ font-size:.92rem; line-height:1.4; }
+        .ach-sticker-hint{ font-size:.72rem; line-height:1.35; opacity:.75; }
+        /* 月亮不再压住卡片 */
+        .magic-moon{ opacity:.5; }
+        @media (max-width: 640px){
+            .ach-group-grid{ grid-template-columns:repeat(2,1fr); gap:.65rem; }
+            .ach-sticker-title{ font-size:.86rem; }
+            .ach-sticker-hint{ display:none; }
+            .achievement-grid{ padding:0 .8rem 3rem; gap:1.6rem; }
+            /* 手机无 hover：删除键默认压暗，避免每张卡都顶着红叉 */
+            .achievement-card .delete-btn{ opacity:.28; transform:scale(.82); }
+            .achievement-card .delete-btn:active{ opacity:1; transform:scale(1); }
+        }
+
+
+        /* 装饰层退到内容之后；藤蔓 SVG 显式定尺寸（原本无规则，被放大成白带） */
+        .garden-decorations{ position:absolute; inset:0; overflow:hidden; z-index:0; pointer-events:none; }
+        .garden-vine{ position:absolute; bottom:-40px; width:170px; height:340px;
+            color:rgba(150,125,175,.30); opacity:.7; }
+        .garden-vine.left{ left:-14px; }
+        .garden-vine.right{ right:-14px; transform:scaleX(-1); }
+        .magic-moon{ top:7vh; right:8vw; width:104px; height:104px; opacity:.42; }
+        .ach-filter-bar{ position:relative; z-index:3; }
+        .achievement-grid{ position:relative; z-index:2; }
+
+
+        /* ==========================================================
+           便签墙精修：输入区=一张便签；墙面瀑布流；纸纹与印签
+           ========================================================== */
+        .message-input-container{ gap:.9rem; margin-bottom:4rem; max-width:680px; margin-left:auto; margin-right:auto;
+            background:#fdf8ee; padding:1.6rem 1.6rem 1.3rem; border-radius:6px;
+            box-shadow:0 14px 34px rgba(90,70,52,.14), inset 0 1px 0 rgba(255,255,255,.9);
+            position:relative; }
+        /* 便签顶部的和纸胶带 */
+        .message-input-container::before{ content:''; position:absolute; top:-11px; left:50%; transform:translateX(-50%) rotate(-2deg);
+            width:120px; height:24px; background:rgba(217,203,178,.55); border-radius:2px;
+            box-shadow:0 1px 3px rgba(0,0,0,.08); }
+        .message-input{ background:transparent; box-shadow:none; border-radius:0; padding:.2rem .2rem 1rem;
+            border-bottom:1px dashed rgba(150,125,95,.35); font-family:var(--font-handwriting);
+            font-size:1.18rem; line-height:1.75; color:#3a3128; min-height:120px; }
+        .message-input::placeholder{ color:rgba(120,100,80,.42); }
+        .message-remark-input{ background:transparent; border:none; border-bottom:1px solid rgba(150,125,95,.22);
+            border-radius:0; padding:.55rem .2rem; font-size:.92rem; color:#4a4034; }
+        .message-remark-input:focus{ border-bottom-color:var(--r-gold); }
+        .message-input-container .wish-submit{ background:#3f5647 !important; color:#f6efe2; border-radius:8px;
+            padding:.62rem 1.6rem; font-size:.94rem; letter-spacing:.06em; align-self:flex-end; }
+        .message-input-container .wish-submit:hover{ background:#4a6453 !important; transform:translateY(-1px); }
+
+        /* 便签墙：瀑布流，卡片高度随文字 */
+        .message-cards{ display:block; column-count:3; column-gap:1.5rem; }
+        .message-card{ width:100%; min-height:0; break-inside:avoid; margin:0 0 1.5rem;
+            padding:1.9rem 1.4rem 1.1rem; border-radius:3px; font-size:1.08rem; line-height:1.72;
+            font-family:var(--font-handwriting); color:#37302a;
+            box-shadow:0 8px 20px rgba(90,70,50,.14), inset 0 1px 0 rgba(255,255,255,.6);
+            background-image:repeating-linear-gradient(180deg, rgba(255,255,255,.28) 0 1px, transparent 1px 28px);
+            background-blend-mode:soft-light; }
+        .message-card:hover{ transform:scale(1.03) rotate(0deg) !important; box-shadow:0 20px 40px rgba(90,70,50,.22); }
+        .message-card .message-time{ font-family:var(--font-main); font-size:.72rem; color:rgba(60,45,30,.45);
+            margin-top:.9rem; letter-spacing:.04em; }
+        .message-label{ background:rgba(255,255,255,.55); color:#5b4a35; border:1px solid rgba(120,95,70,.18);
+            font-size:.74rem; padding:.16rem .55rem; border-radius:4px; }
+        @media (max-width: 1100px){ .message-cards{ column-count:2; } }
+        @media (max-width: 640px){
+            .message-cards{ column-count:1; column-gap:0; }
+            .message-input-container{ padding:1.3rem 1.1rem 1rem; }
+            .message-card{ margin-bottom:1.2rem; }
+            .message-card .delete-btn{ opacity:.3; transform:scale(.8); }
+        }
+
+
+        /* ==========================================================
+           奶茶日志精修：暖褐底 + 可读行高 + 收小统计环
+           ========================================================== */
+        #page-milktea{ background:linear-gradient(160deg,#241b17 0%,#3a2a22 42%,#4a3327 78%,#3d2a22 100%); }
+        #page-milktea .page-title{ background:none !important; -webkit-text-fill-color:#f6e7d6 !important;
+            color:#f6e7d6 !important; font-family:var(--font-display); letter-spacing:.08em; }
+        #page-milktea .page-subtitle{ color:rgba(240,225,205,.66); }
+        /* 统计环：从"主角"降为"注脚" */
+        .mt-ring{ width:138px; height:138px; filter:drop-shadow(0 0 18px rgba(217,197,160,.25)); }
+        .mt-ring-num{ font-size:2.15rem; color:#f7e8d5; text-shadow:none; font-family:var(--font-display); }
+        .mt-ring-denom{ font-size:.86rem; color:rgba(240,225,205,.6); font-family:var(--font-main); }
+        .mt-ring-bg{ stroke:rgba(255,255,255,.09); stroke-width:10; }
+        .mt-ring-fill{ stroke-width:10; }
+        /* 列表：一张压在深色桌面的"小票" */
+        .mt-list{ background:rgba(18,13,10,.5); border:1px solid rgba(217,197,160,.16);
+            border-radius:14px; overflow:hidden; box-shadow:0 18px 40px rgba(0,0,0,.28); }
+        .mt-list-header span{ font-size:.72rem; color:rgba(217,197,160,.62); letter-spacing:.1em;
+            text-transform:none; font-family:var(--font-main); }
+        .mt-row{ padding:.9rem 1.15rem; font-size:.95rem; border-bottom:1px solid rgba(217,197,160,.10); }
+        .mt-row:hover{ background:rgba(217,197,160,.08); }
+        .mt-row-num{ font-family:var(--font-main); font-size:.78rem; color:rgba(217,197,160,.7); }
+        .mt-row-name{ font-family:var(--font-main); font-size:.98rem; color:#f4ece0; letter-spacing:.02em; }
+        .mt-row-stars{ font-size:.82rem; color:#e2bd78; letter-spacing:.06em; }
+        .mt-row-date{ font-family:var(--font-main); font-size:.78rem; color:rgba(240,225,205,.5); }
+        .mt-tag{ background:rgba(217,197,160,.12) !important; color:rgba(244,236,224,.82) !important;
+            border:1px solid rgba(217,197,160,.16); font-size:.7rem; }
+        .mt-stat-card, .mt-stats-grid > *{ background:rgba(18,13,10,.45) !important;
+            border:1px solid rgba(217,197,160,.14) !important; }
+        @media (max-width: 820px){
+            .mt-row{ padding:.8rem .9rem; font-size:.9rem; }
+            .mt-ring{ width:118px; height:118px; }
+            .mt-ring-num{ font-size:1.9rem; }
+        }
+
+
+        /* 奶茶页：导航与按钮随页面换到暖褐/香槟金，不再残留粉紫 */
+        body[data-active-page="milktea"]{ --nav-bg:rgba(28,20,16,.86); --accent:#d9b877; }
+        .mt-add-btn{ background:linear-gradient(135deg,#8a6a45,#b08a4f) !important; color:#fbf3e6 !important;
+            border:1px solid rgba(217,197,160,.35); border-radius:10px; font-weight:600; letter-spacing:.05em;
+            box-shadow:0 8px 20px rgba(0,0,0,.28) !important; }
+        .mt-add-btn:hover{ background:linear-gradient(135deg,#96744c,#c09a5c) !important;
+            transform:translateY(-2px); box-shadow:0 12px 26px rgba(0,0,0,.32) !important; }
+        .mt-bubble{ opacity:.35; }
+        .mt-pearl{ opacity:.5; }
+
+
+        /* ==========================================================
+           登录页精修：夜雪里的一张纸 —— 卡片化、暖纸、金线
+           ========================================================== */
+        .login-overlay{ background:radial-gradient(ellipse at bottom, #131a24 0%, #08090b 100%); }
+        .login-box{ max-width:404px; width:92%; background:#fbf5ea; padding:2.5rem 2.1rem 1.9rem;
+            border-radius:8px; box-shadow:0 30px 70px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06);
+            animation:loginFadeIn .8s ease; }
+        /* 纸上的金线 */
+        .login-box::before{ content:''; position:absolute; left:2.1rem; right:2.1rem; top:1.15rem; height:1px;
+            background:linear-gradient(90deg,transparent,rgba(176,138,79,.5),transparent); }
+        .login-title{ font-family:var(--font-display); font-size:1.72rem; color:#2f2a24; text-shadow:none;
+            letter-spacing:.06em; margin-bottom:.45rem; }
+        .login-subtitle{ font-family:var(--font-handwriting); color:#7b6a55; font-size:.92rem; letter-spacing:.06em; }
+        .login-identity-cards{ gap:1rem; margin:1.6rem 0 1.2rem; }
+        .login-id-card{ width:auto; flex:1; padding:1.15rem .6rem; border-radius:10px;
+            background:#f4ebdb; border:1px solid rgba(150,125,95,.22); }
+        .login-id-card:hover{ background:#f7efe0; transform:translateY(-3px); box-shadow:0 8px 18px rgba(90,70,50,.12); }
+        .login-id-card.selected{ background:#f9f1e2; border-color:#b08a4f;
+            box-shadow:0 0 0 3px rgba(176,138,79,.16); transform:translateY(-2px); }
+        .login-id-emoji{ color:#3a3128; font-size:1.4rem; }
+        .login-id-name{ color:#4a3f32; font-size:1.05rem; }
+        .login-pw-wrap{ background:#f2e8d7; border:1px solid rgba(150,125,95,.25); border-radius:9px; }
+        .login-pw-wrap:focus-within{ border-color:#b08a4f; box-shadow:0 0 0 3px rgba(176,138,79,.14); }
+        .login-pw-input{ color:#2f2a24; font-family:var(--font-main); letter-spacing:.28em; font-size:1.05rem; }
+        .login-pw-input::placeholder{ color:rgba(120,100,80,.42); letter-spacing:.12em; font-size:.9rem; }
+        .login-pw-btn{ background:#3f5647; border-radius:7px; padding:.55rem 1.2rem; font-size:.88rem;
+            letter-spacing:.06em; }
+        .login-pw-btn:hover{ background:#4a6453; box-shadow:0 6px 16px rgba(0,0,0,.2); transform:none; }
+        .login-error-msg{ color:#a33a2c; font-family:var(--font-main); }
+        .login-footer{ color:rgba(120,100,80,.55); font-family:var(--font-handwriting); letter-spacing:.06em; }
+        /* 冬日层：登录纸上的一枚小松枝与雪线 */
+        html[data-season="winter"] .login-box::after{ content:''; position:absolute; left:50%; bottom:-14px;
+            transform:translateX(-50%); width:64px; height:1px; background:rgba(176,138,79,.45); }
+
+        /* 季节切换按钮（导航内） */
+        .season-toggle{ background:transparent; border:1px solid rgba(217,197,160,.28); color:inherit;
+            border-radius:999px; width:30px; height:30px; line-height:1; cursor:pointer; opacity:.6;
+            transition:.3s; font-size:.9rem; }
+        .season-toggle:hover{ opacity:1; border-color:rgba(217,197,160,.6); }
+        .season-toggle.active{ opacity:1; border-color:#d9c5a0; color:#e8c98a; }
+
+
+        /* ==========================================================
+           v2 · 档案柜布局：左侧账本脊 + 右侧内容，印章式标题
+           ========================================================== */
+        @media (min-width: 900px){
+            .nav-container{
+                position:fixed; left:0; top:0; bottom:0; width:244px; height:100vh;
+                padding:30px 24px 22px; flex-direction:column; align-items:stretch; justify-content:flex-start;
+                gap:0; background:#17130f; border-right:1px solid rgba(200,176,140,.16);
+                border-bottom:none; box-shadow:none; backdrop-filter:none; z-index:1000;
+            }
+            .nav-logo{ font-family:var(--font-handwriting); font-size:1.5rem; letter-spacing:.06em;
+                color:#f1e7d6; text-align:left; padding:0 0 18px; border-bottom:1px solid rgba(200,176,140,.22); }
+            #navIdentity{ padding:14px 0 4px; font-size:1.15rem !important; opacity:.75 !important; }
+            .nav-menu{ flex-direction:column; align-items:stretch; gap:0; margin-top:14px; width:100%; }
+            .nav-item{ width:100%; text-align:left; padding:10px 10px 10px 12px; border-radius:2px;
+                border-bottom:1px solid rgba(200,176,140,.10); font-size:.92rem; letter-spacing:.06em;
+                color:#cdbfa8; opacity:1; }
+            .nav-item:hover{ background:rgba(241,231,214,.06); }
+            .nav-item.active{ background:rgba(180,67,47,.18); color:#f7ece0;
+                box-shadow:inset 3px 0 0 #B4432F; text-decoration:none; }
+            .season-toggle{ align-self:flex-start; margin-top:auto; }
+            .page{ margin-left:244px; padding:68px 60px 110px; min-height:100vh; }
+            .page-title{ text-align:left; }
+            .together-counter{ left:auto; right:26px; top:22px; }
+        }
+        /* 印章式页头：楷体 + 左侧印章红竖线，不再居中 */
+        .page-title{ font-family:var(--font-handwriting); font-weight:400; letter-spacing:.04em;
+            display:flex; align-items:center; gap:14px; font-size:clamp(2rem,3vw,2.6rem); }
+        .page-title::before{ content:''; width:5px; height:1.05em; background:#B4432F; flex:0 0 auto;
+            border-radius:1px; }
+        .page-title::after{ display:none; }
+        .page-subtitle{ text-align:left; margin-top:.6rem; padding-left:19px;
+            font-family:var(--font-main); font-size:.92rem; color:var(--text-secondary); }
+        /* 页面左对齐：正文区不再居中堆叠 */
+        .photo-gallery, .wish-scene, .board-container, .mt-list, .ach-group{ margin-left:0; margin-right:0; }
+        .ach-group{ width:100%; }
+
+
+        /* v2 · 首页：画布即主角 */
+        @media (max-width: 899px){ .star-container{ aspect-ratio:auto; height:46vh; } }
+        .star-container{ height:auto; min-height:0; aspect-ratio:16/9; max-width:none; border-radius:3px;
+            box-shadow:none; border:1px solid rgba(255,255,255,.10); margin-bottom:1.1rem;
+            background:radial-gradient(ellipse at 50% 120%, #1a2430 0%, #0a0c11 62%); }
+        .star-container::before{ animation:none; opacity:.55; }
+        .home-hero{ margin-bottom:1.5rem; }
+        .home-hint{ font-family:var(--font-handwriting); font-size:.95rem; color:rgba(255,255,255,.55);
+            letter-spacing:.04em; padding-left:19px; }
+        .home-eyebrow, .home-rule, .home-caption{ display:none !important; }
+
+
+        /* ===== 冬日开关：一行明确可见的 switch ===== */
+        .season-row{ display:flex; align-items:center; justify-content:space-between; gap:12px;
+            margin:14px 0 4px; padding:10px 10px 10px 12px; border:1px solid rgba(200,176,140,.18);
+            border-radius:3px; background:rgba(241,231,214,.03); }
+        .season-label{ font-family:var(--font-handwriting); font-size:.92rem; color:#cbbda6; letter-spacing:.06em; }
+        .season-switch{ position:relative; width:42px; height:22px; padding:0; border-radius:999px;
+            border:1px solid rgba(200,176,140,.38); background:rgba(0,0,0,.35); cursor:pointer; transition:.25s; }
+        .season-knob{ position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%;
+            background:#8d7f6a; transition:.25s; }
+        .season-switch[aria-checked="true"]{ background:rgba(180,67,47,.85); border-color:#d98b6f; }
+        .season-switch[aria-checked="true"] .season-knob{ left:22px; background:#fff4e6; }
+        .season-switch:focus-visible{ outline:2px solid #d9c5a0; outline-offset:2px; }
+        /* 冬日开启时的可见变化：松枝灯串贴在账本脊右缘 + 页边雪 */
+        html[data-season="winter"] .nav-container::after{
+            content:''; position:absolute; top:0; right:-1px; bottom:0; width:6px; pointer-events:none;
+            background-image:
+                radial-gradient(3px 3px at 50% 3%, #ffd9a0, transparent 70%),
+                radial-gradient(3px 3px at 50% 11%, #ffb87a, transparent 70%),
+                radial-gradient(3px 3px at 50% 19%, #ffe6b8, transparent 70%),
+                radial-gradient(3px 3px at 50% 27%, #ffc78a, transparent 70%),
+                radial-gradient(3px 3px at 50% 35%, #ffd9a0, transparent 70%),
+                radial-gradient(3px 3px at 50% 43%, #ffb87a, transparent 70%),
+                radial-gradient(3px 3px at 50% 51%, #ffe6b8, transparent 70%),
+                radial-gradient(3px 3px at 50% 59%, #ffc78a, transparent 70%),
+                radial-gradient(3px 3px at 50% 67%, #ffd9a0, transparent 70%),
+                radial-gradient(3px 3px at 50% 75%, #ffb87a, transparent 70%),
+                radial-gradient(3px 3px at 50% 83%, #ffe6b8, transparent 70%),
+                radial-gradient(3px 3px at 50% 91%, #ffc78a, transparent 70%);
+            box-shadow:0 0 22px rgba(255,190,120,.25);
+        }
+
+        @media (max-width: 899px){
+            .season-row{ position:fixed; right:14px; top:14px; z-index:1200; margin:0; padding:6px 8px;
+                background:rgba(20,16,12,.72); border-radius:999px; }
+            .season-label{ display:none; }
+        }
+
+
+        /* ==========================================================
+           v3 · 成就：收藏印章册（圆形邮戳 + 虚线齿孔，不是卡片格子）
+           ========================================================== */
+        .achievement-grid{ gap:2.6rem; }
+        .ach-group-head{ border-bottom:1px solid rgba(217,197,160,.28); padding-bottom:.5rem; margin-bottom:1.3rem; }
+        .ach-group-name{ font-family:var(--font-handwriting); font-size:1.32rem; letter-spacing:.06em; }
+        .ach-group-count{ font-size:.74rem; letter-spacing:.1em; color:rgba(217,197,160,.7); }
+        .ach-group-grid{ grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:1.6rem 1.1rem; }
+        .achievement-card{ background:none !important; border:none !important; box-shadow:none !important;
+            overflow:visible !important; padding:0; display:flex; flex-direction:column; align-items:center;
+            gap:.5rem; min-height:0; }
+        .ach-sticker-bar, .ach-sticker-stamp{ display:none !important; }
+        /* 印章本体 */
+        .ach-sticker-icon{ width:104px; height:104px; border-radius:50%; display:grid; place-items:center;
+            font-size:1.85rem; line-height:1; position:relative;
+            border:2px dashed rgba(200,176,140,.42); color:rgba(238,228,212,.7);
+            background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.06), transparent 62%);
+            transform:rotate(-3deg); transition:transform .35s cubic-bezier(.34,1.3,.64,1); }
+        .ach-sticker-icon::after{ content:''; position:absolute; inset:9px; border-radius:50%;
+            border:1px solid rgba(200,176,140,.22); }
+        .achievement-card.completed .ach-sticker-icon{
+            border:2px solid rgba(217,132,96,.85); color:#f6e3d2;
+            background:radial-gradient(circle at 35% 30%, rgba(180,67,47,.55), rgba(120,40,28,.35) 70%);
+            box-shadow:0 0 18px rgba(180,67,47,.28), inset 0 0 18px rgba(255,180,150,.12);
+            transform:rotate(-6deg); }
+        .achievement-card.completed:nth-child(2n) .ach-sticker-icon{ transform:rotate(4deg); }
+        .achievement-card:hover .ach-sticker-icon{ transform:rotate(0) scale(1.06) !important; }
+        .ach-sticker-title{ font-family:var(--font-handwriting); font-size:.94rem; line-height:1.35;
+            text-align:center; color:#efe4d3; letter-spacing:.02em; }
+        .achievement-card.locked .ach-sticker-title{ color:rgba(239,228,211,.55); }
+        .ach-sticker-hint{ font-family:var(--font-main); font-size:.7rem; line-height:1.5; text-align:center;
+            color:rgba(217,197,160,.62); max-width:15em; }
+        .achievement-card.locked .ach-sticker-hint{ color:rgba(217,197,160,.35); }
+        .achievement-card .delete-btn{ top:auto; bottom:-6px; right:calc(50% - 58px); }
+
+        /* ==========================================================
+           v3 · 许愿：悬挂祈愿签（纸签 + 挂绳 + 红印），不是玻璃条
+           ========================================================== */
+        .wish-list{ position:relative; flex-direction:row; flex-wrap:wrap; gap:2rem 1.6rem; max-width:none;
+            align-items:flex-start; padding-top:26px; }
+        .wish-list::before{ content:''; position:absolute; top:0; left:2%; right:2%; height:1px;
+            background:linear-gradient(90deg, transparent, rgba(217,197,160,.55) 12%, rgba(217,197,160,.55) 88%, transparent); }
+        .wish-item{ width:196px; min-height:178px; flex-direction:column; align-items:flex-start;
+            gap:.55rem; padding:2rem 1.05rem 2.9rem; border-radius:2px; background:#f7efe1 !important;
+            color:#332b22 !important; border:1px solid rgba(150,120,90,.28) !important; backdrop-filter:none;
+            box-shadow:0 12px 24px rgba(0,0,0,.28); transform:rotate(-1.6deg); overflow:visible; }
+        .wish-item:nth-child(3n){ transform:rotate(1.4deg); }
+        .wish-item:nth-child(4n){ transform:rotate(-.6deg); }
+        .wish-item::before{ content:''; position:absolute; top:11px; left:50%; transform:translateX(-50%);
+            width:9px; height:9px; border-radius:50%; background:#241d16; box-shadow:0 0 0 2px rgba(150,120,90,.3); }
+        .wish-item::after{ content:''; position:absolute; top:-26px; left:50%; width:1px; height:26px;
+            background:linear-gradient(180deg, rgba(217,197,160,.15), rgba(217,197,160,.6)); }
+        .wish-item:hover{ transform:rotate(0deg) translateY(-4px); background:#fbf4e8 !important;
+            box-shadow:0 20px 34px rgba(0,0,0,.34); }
+        .wish-item > span{ font-family:var(--font-handwriting); font-size:1.02rem; line-height:1.7;
+            color:#332b22 !important; }
+        .wish-item.completed > span{ color:rgba(51,43,34,.5) !important; }
+        .wish-item .wish-checkbox{ order:2; width:20px; height:20px; margin-top:auto;
+            border:1px solid rgba(180,67,47,.55); border-radius:2px; }
+        .wish-item .wish-checkbox.checked{ background:#B4432F; border-color:#B4432F; }
+        .wish-item .delete-btn{ top:auto; bottom:10px; right:10px; background:rgba(0,0,0,.12); color:#5a4a38; }
+        .wish-item:hover .delete-btn{ opacity:1; }
+        .wish-input-container{ background:#f7efe1; border:1px solid rgba(150,120,90,.3); border-radius:3px;
+            box-shadow:0 16px 34px rgba(0,0,0,.3); }
+        .wish-input{ color:#332b22; font-family:var(--font-handwriting); }
+        .wish-input::placeholder{ color:rgba(80,64,48,.45); }
+        .wish-submit{ background:#B4432F; color:#fbefe4; border-radius:2px; }
+        .wish-submit:hover{ background:#c2503a; }
+        @media (max-width: 899px){
+            .wish-item{ width:calc(50% - .8rem); min-width:150px; }
+            .ach-group-grid{ grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:1.2rem .8rem; }
+            .ach-sticker-icon{ width:88px; height:88px; font-size:1.6rem; }
+        }
+
+
+        /* 停用自动弹窗类装饰 */
+        #achCelebrateOverlay, #easterEggModal, .cat-bubble, #starMessage{ display:none !important; }
+        #achCelebrateOverlay.show, #easterEggModal.show, .cat-bubble.show{ display:none !important; }
+
+
+
+        /* 图鉴：整页改为纸面（与原型一致），文字转墨色 */
+        #page-achievements{
+            background:#F7F1E7 !important;
+            background-image:
+                repeating-linear-gradient(180deg, rgba(120,96,70,.035) 0 1px, transparent 1px 26px),
+                radial-gradient(1px 1px at 12% 18%, rgba(120,96,70,.10), transparent 60%),
+                radial-gradient(1px 1px at 62% 44%, rgba(120,96,70,.08), transparent 60%) !important;
+        }
+        #page-achievements .page-title,
+        #page-achievements .page-subtitle{ color:#302C28 !important; }
+        #page-achievements .garden-decorations{ display:none !important; }
+        #page-achievements .ach-filters,
+        #page-achievements .ach-filter-bar{ background:transparent !important; }
+        #page-achievements .ach-filter-chip{ color:#6F6455 !important; border-color:rgba(120,96,70,.3) !important; }
+        #page-achievements .ach-filter-chip.active{ color:#984A4A !important; border-color:#984A4A !important; background:rgba(152,74,74,.08) !important; }
+        #page-achievements .ach-group-name{ color:#302C28 !important; }
+        #page-achievements .ach-group-count{ color:#6F6455 !important; }
+        #page-achievements .ach-group-head{ border-bottom-color:rgba(120,96,70,.3) !important; }
+        #page-achievements .ach-lit-count, #page-achievements #achLitCount{ color:#984A4A !important; }
+
+        #page-achievements .achievement-card{ min-height:0; }
+        #page-achievements .achievement-card{ break-inside:avoid; margin:0 0 18px; width:100%; }
+        #page-achievements .achievement-card.locked{ background:rgba(234,220,196,.9) !important; }
+
+
+        /* ===== 图鉴页面层：封面 + 六章索引 + 章节头 ===== */
+        #page-achievements .page-title{ color:#302C28 !important; -webkit-text-fill-color:#302C28 !important;
+            background:none !important; }
+        #page-achievements .page-title::before{ background:#984A4A; }
+        #page-achievements .legacy-counter{ display:none !important; }
+        .atlas-cover{ display:grid; grid-template-columns:1.15fr .85fr; gap:44px; align-items:center;
+            padding:26px 0 34px; border-bottom:1px solid rgba(120,96,70,.24); }
+        .atlas-big{ display:flex; align-items:baseline; gap:14px;
+            font-family:'Cormorant Garamond',serif; font-weight:600; font-size:clamp(2.6rem,5vw,3.6rem);
+            line-height:1; color:#302C28; }
+        .atlas-big em{ font-style:normal; font-size:.3em; letter-spacing:.2em; color:#6F6455; text-transform:uppercase; }
+        .atlas-lead{ font-family:var(--font-handwriting); font-size:.96rem; line-height:2; color:#5f5445;
+            margin-top:14px; max-width:32em; }
+        .atlas-slots{ display:grid; grid-template-columns:repeat(20,10px); gap:4px; margin-top:18px; }
+        .atlas-slots i{ width:10px; height:14px; border:1px solid rgba(120,96,70,.28); border-radius:1px;
+            background:rgba(234,220,196,.5); }
+        .atlas-slots i.on{ background:linear-gradient(180deg,#C9A227,#A9873F); border-color:#A9873F; }
+        .atlas-stats{ display:flex; align-items:baseline; gap:26px; margin-top:22px; }
+        .atlas-stats b{ font-family:'Cormorant Garamond',serif; font-size:2rem; font-weight:600; color:#302C28; }
+        .atlas-stats span{ display:block; font-size:.7rem; letter-spacing:.12em; color:#6F6455; margin-top:2px; }
+        .atlas-stats i{ width:1px; height:28px; background:rgba(120,96,70,.24); }
+        .atlas-cover-art{ background:#EFE5D5; border:1px solid rgba(120,96,70,.24); border-radius:2px;
+            aspect-ratio:4/3; overflow:hidden; box-shadow:0 14px 30px rgba(60,45,30,.14); }
+        .atlas-cover-art img{ width:100%; height:100%; object-fit:cover; display:block; }
+        .atlas-chapters{ display:grid; grid-template-columns:repeat(6,1fr); gap:14px; padding:26px 0 6px; }
+        .atlas-chapter{ display:block; text-align:left; background:#EFE5D5; border:1px solid rgba(120,96,70,.24);
+            border-radius:2px; padding:0; overflow:hidden; cursor:pointer; transition:transform .28s ease; }
+        .atlas-chapter:hover{ transform:translateY(-3px); }
+        .atlas-chapter img{ width:100%; aspect-ratio:11/8; object-fit:cover; display:block;
+            border-bottom:1px solid rgba(120,96,70,.2); }
+        .atlas-chapter-name{ display:block; font-family:var(--font-handwriting); font-size:.84rem;
+            color:#302C28; padding:8px 9px 0; }
+        .atlas-chapter-count{ display:block; font-family:'Cormorant Garamond',serif; font-size:.6rem;
+            letter-spacing:.14em; color:#B3945B; padding:2px 9px 9px; }
+        .ach-chapter-art{ width:64px; height:48px; object-fit:cover; border:1px solid rgba(120,96,70,.24);
+            border-radius:2px; flex:0 0 auto; }
+        #page-achievements .ach-group-head{ display:flex; align-items:center; gap:14px; }
+        /* 筛选胶囊：去玻璃感，改纸签 */
+        #page-achievements .ach-filter-chip{ background:#EFE5D5 !important; border:1px solid rgba(120,96,70,.3) !important;
+            color:#5f5445 !important; border-radius:2px !important; padding:.4rem .85rem !important;
+            font-size:.78rem !important; }
+        #page-achievements .ach-filter-chip.active{ background:#984A4A !important; color:#FBF6EC !important;
+            border-color:#984A4A !important; }
+        @media (max-width:1100px){ .atlas-chapters{ grid-template-columns:repeat(3,1fr); } }
+        @media (max-width:899px){
+            .atlas-cover{ grid-template-columns:1fr; gap:20px; padding:12px 0 22px; }
+            .atlas-cover-art{ aspect-ratio:16/9; }
+            .atlas-slots{ grid-template-columns:repeat(14,8px); gap:3px; }
+            .atlas-slots i{ width:8px; height:11px; }
+            .atlas-chapters{ grid-template-columns:repeat(2,1fr); gap:10px; }
+            .ach-chapter-art{ display:none; }
+        }
+
+        /* ==========================================================
+           图鉴 v1：藏品网格（标本卡 / 邮票 / 票根）+ 目录号 + 印鉴
+           仅作用于 #page-achievements，避免影响其它页
+           ========================================================== */
+        #page-achievements .ach-group-grid{
+            display:block; column-count:4; column-gap:16px;
+        }
+        @media (max-width:1200px){ #page-achievements .ach-group-grid{ column-count:3; } }
+        #page-achievements .achievement-card{
+            position:relative; display:flex; flex-direction:column; overflow:hidden;
+            background:#EADCC4; border:1px solid rgba(120,96,70,.24); border-radius:2px;
+            padding:8px 8px 10px; box-shadow:0 8px 18px rgba(60,45,30,.12);
+            cursor:pointer; transition:transform .28s cubic-bezier(.34,1.4,.64,1), box-shadow .28s ease;
+            backdrop-filter:none; min-height:0;
+        }
+        #page-achievements .achievement-card:hover{ transform:translateY(-4px); box-shadow:0 16px 30px rgba(60,45,30,.2); }
+
+        /* 未解锁：线稿 + 低对比 */
+        #page-achievements .achievement-card.locked{ background:rgba(234,220,196,.55); }
+        #page-achievements .achievement-card.locked .ach-art img{ opacity:.5; filter:grayscale(.55) contrast(1.1); }
+        #page-achievements .achievement-card.locked .ach-title{ color:rgba(48,44,40,.62); }
+        /* 已收录：上色 + 朱红印 */
+        #page-achievements .achievement-card.completed .ach-art img{ opacity:1; }
+        #page-achievements .achievement-card.completed .ach-seal{ color:#984A4A; border-color:rgba(152,74,74,.5); }
+        /* 画面 */
+        #page-achievements .ach-art{ background:#FBF6EC; border:1px solid rgba(120,96,70,.22);
+            display:grid; place-items:center; overflow:hidden; }
+        #page-achievements .frame-specimen .ach-art{ aspect-ratio:3/4; }
+        #page-achievements .frame-stamp .ach-art{ aspect-ratio:3/4; }
+        #page-achievements .frame-ticket{ flex-direction:row; align-items:stretch; }
+        #page-achievements .frame-ticket .ach-art{ width:42%; flex:0 0 42%; aspect-ratio:auto; }
+        #page-achievements .ach-art img{ width:100%; height:100%; object-fit:contain; display:block; padding:4px; }
+        /* 文本 */
+        #page-achievements .ach-body{ padding:8px 4px 2px; display:flex; flex-direction:column; gap:3px; flex:1; }
+        #page-achievements .frame-ticket .ach-body{ padding:10px 10px 8px; }
+        #page-achievements .ach-cat{ font-family:'Cormorant Garamond',serif; font-size:.6rem;
+            letter-spacing:.18em; color:#B3945B; }
+        #page-achievements .ach-title{ font-family:var(--font-handwriting); font-size:.9rem;
+            line-height:1.4; color:#2f2a24; }
+        #page-achievements .ach-hint{ font-family:var(--font-main); font-size:.66rem; line-height:1.5;
+            color:rgba(111,100,85,.8); max-height:2.9em; overflow:hidden; }
+        #page-achievements .ach-date{ font-family:'Cormorant Garamond',serif; font-size:.62rem;
+            letter-spacing:.12em; color:rgba(111,100,85,.75); margin-top:auto; }
+        /* 印鉴 */
+        #page-achievements .ach-seal{ position:absolute; right:6px; top:6px; z-index:2;
+            font-family:var(--font-main); font-size:.56rem; letter-spacing:.06em; padding:1px 5px;
+            border:1px solid rgba(120,96,70,.32); border-radius:1px; background:#F7F1E7; color:rgba(111,100,85,.85); }
+        #page-achievements .achievement-card .delete-btn{ top:auto; bottom:6px; right:6px; opacity:0;
+            transition:opacity .2s ease; }
+        #page-achievements .achievement-card:hover .delete-btn{ opacity:1; }
+        @media (max-width:899px){
+            #page-achievements .ach-group-grid{ column-count:2; column-gap:12px; }
+            #page-achievements .achievement-card{ margin-bottom:12px; }
+            #page-achievements .frame-ticket{ flex-direction:column; }
+            #page-achievements .frame-ticket .ach-art{ width:auto; flex:none; aspect-ratio:4/3; }
+            #page-achievements .ach-hint{ display:none; }
+            #page-achievements .achievement-card .delete-btn{ opacity:.35; }
+        }
+
+
+        /* ===== 许愿页：温室（纸面）===== */
+        #page-wishes{ background:#F7F1E7 !important; }
+        #page-wishes .page-title{ color:#302C28 !important; -webkit-text-fill-color:#302C28 !important; }
+        #page-wishes .page-subtitle{ color:#6F6455 !important; }
+        #page-wishes .scene-bg, #page-wishes .scene-moon, #page-wishes .scene-hill,
+        #page-wishes .scene-water, #page-wishes .scene-girl{ display:none !important; }
+        .wish-cover{ display:grid; grid-template-columns:1.1fr .9fr; gap:36px; align-items:center;
+            padding:24px 0 30px; border-bottom:1px solid rgba(120,96,70,.24); }
+        .wish-big{ display:flex; align-items:baseline; gap:12px; font-family:'Cormorant Garamond',serif;
+            font-weight:600; font-size:clamp(2.4rem,4.6vw,3.4rem); line-height:1; color:#302C28; }
+        .wish-big em{ font-style:normal; font-size:.3em; letter-spacing:.2em; color:#6F6455; text-transform:uppercase; }
+        .wish-lead{ font-family:var(--font-handwriting); font-size:.96rem; line-height:2; color:#5f5445; margin-top:12px; }
+        .wish-stats{ display:flex; align-items:baseline; gap:24px; margin-top:18px; }
+        .wish-stats b{ font-family:'Cormorant Garamond',serif; font-size:1.9rem; font-weight:600; color:#302C28; }
+        .wish-stats span{ display:block; font-size:.7rem; letter-spacing:.12em; color:#6F6455; margin-top:2px; }
+        .wish-stats i{ width:1px; height:26px; background:rgba(120,96,70,.24); }
+        .wish-cover-art{ background:#EFE5D5; border:1px solid rgba(120,96,70,.24); border-radius:2px;
+            aspect-ratio:14/9; overflow:hidden; box-shadow:0 14px 30px rgba(60,45,30,.14); }
+        .wish-cover-art img{ width:100%; height:100%; object-fit:cover; display:block; }
+        #page-wishes .wish-scene{ padding:26px 0 40px; min-height:0; }
+        .wish-band{ margin:0 0 34px; }
+        .wish-band-title{ display:flex; align-items:baseline; gap:10px; font-family:var(--font-handwriting);
+            font-size:1.16rem; color:#302C28; margin-bottom:14px;
+            border-bottom:1px solid rgba(120,96,70,.22); padding-bottom:8px; }
+        .wish-band-title span{ font-family:'Cormorant Garamond',serif; font-size:.8rem; letter-spacing:.14em; color:#B3945B; }
+        .wish-tags{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:16px; }
+        .wish-flowers{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:16px; }
+        .wish-seed{ position:relative; background:#EFE5D5; border:1px solid rgba(120,96,70,.26);
+            border-radius:2px; padding:16px 14px 10px; display:flex; flex-direction:column; gap:8px;
+            box-shadow:0 8px 18px rgba(60,45,30,.10); }
+        .wish-seed::before{ content:''; position:absolute; top:0; left:0; right:0; height:6px;
+            background:repeating-linear-gradient(90deg, rgba(120,96,70,.28) 0 6px, transparent 6px 12px); opacity:.5; }
+        .wish-bloom{ position:relative; background:#FBF6EC; border:1px solid rgba(120,96,70,.26);
+            border-radius:2px; padding:12px 14px 10px; display:flex; flex-direction:column; gap:6px;
+            box-shadow:0 8px 18px rgba(60,45,30,.08); }
+        .wish-bloom img{ position:absolute; right:8px; top:8px; width:34px; height:34px; opacity:.35; }
+        .wish-no{ font-family:'Cormorant Garamond',serif; font-size:.6rem; letter-spacing:.16em; color:#B3945B; }
+        .wish-text{ font-family:var(--font-handwriting); font-size:1rem; line-height:1.75; color:#332b22;
+            flex:1; word-break:break-word; }
+        .wish-foot{ display:flex; align-items:center; gap:8px; border-top:1px dashed rgba(120,96,70,.28); padding-top:8px; }
+        .wish-foot > span{ flex:1; font-size:.66rem; color:#6F6455; }
+        .wish-check{ background:none; border:1px solid rgba(120,96,70,.4); color:#5f5445; border-radius:2px;
+            font-size:.66rem; letter-spacing:.06em; padding:2px 8px; cursor:pointer; }
+        .wish-check.on{ background:#984A4A; border-color:#984A4A; color:#FBF6EC; }
+        .wish-del{ background:none; border:0; color:rgba(120,96,70,.6); font-size:.9rem; cursor:pointer; padding:0 4px; }
+        .wish-empty{ font-family:var(--font-handwriting); font-size:.9rem; color:#8a7a64; grid-column:1/-1; }
+        #page-wishes .wish-input-container{ background:#EFE5D5; border:1px solid rgba(120,96,70,.28);
+            border-radius:2px; box-shadow:0 10px 24px rgba(60,45,30,.12); }
+        #page-wishes .wish-input{ color:#332b22; font-family:var(--font-handwriting); }
+        #page-wishes .wish-input::placeholder{ color:rgba(80,64,48,.45); }
+        #page-wishes .wish-submit{ background:#984A4A; border-radius:2px; }
+        @media (max-width:899px){
+            .wish-cover{ grid-template-columns:1fr; gap:18px; padding:10px 0 20px; }
+            .wish-cover-art{ aspect-ratio:16/9; }
+            .wish-tags, .wish-flowers{ grid-template-columns:repeat(2,1fr); gap:10px; }
+        }
+        @media (max-width:520px){ .wish-tags, .wish-flowers{ grid-template-columns:1fr; } }
+
+
+        /* ===== 奶茶页：品鉴手账（纸面）===== */
+        #page-milktea{ background:#F7F1E7 !important; background-image:
+            repeating-linear-gradient(180deg, rgba(120,96,70,.035) 0 1px, transparent 1px 26px) !important; }
+        #page-milktea .page-title{ color:#302C28 !important; -webkit-text-fill-color:#302C28 !important; background:none !important; }
+        #page-milktea .page-subtitle{ color:#6F6455 !important; }
+        #page-milktea #mtBgDecorations{ display:none !important; }
+        .mt-hero{ display:grid; grid-template-columns:1.1fr .55fr; gap:30px; align-items:center;
+            padding:18px 0 26px; border-bottom:1px solid rgba(120,96,70,.24); }
+        .mt-big{ display:flex; align-items:baseline; gap:12px; font-family:'Cormorant Garamond',serif;
+            font-weight:600; font-size:clamp(2.4rem,4.6vw,3.4rem); line-height:1; color:#302C28; }
+        .mt-big em{ font-style:normal; font-size:.3em; letter-spacing:.16em; color:#6F6455; }
+        .mt-lead{ font-family:var(--font-handwriting); font-size:.94rem; line-height:2; color:#5f5445; margin-top:10px; }
+        .mt-stats{ display:flex; align-items:baseline; gap:24px; margin-top:16px; }
+        .mt-stats b{ font-family:'Cormorant Garamond',serif; font-size:1.9rem; font-weight:600; color:#302C28; }
+        .mt-stats span{ display:block; font-size:.7rem; letter-spacing:.12em; color:#6F6455; margin-top:2px; }
+        .mt-stats i{ width:1px; height:26px; background:rgba(120,96,70,.24); }
+        .mt-cup{ width:min(190px,100%); justify-self:center; }
+        .mt-cup svg{ width:100%; height:auto; display:block; }
+        #mtList{ display:grid !important; grid-template-columns:repeat(2,1fr); gap:14px;
+            background:none !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; padding:0 !important; }
+        .mt-card{ position:relative; background:#EFE5D5; border:1px solid rgba(120,96,70,.24);
+            border-radius:2px; padding:12px 14px 10px; cursor:pointer; box-shadow:0 8px 18px rgba(60,45,30,.10);
+            transition:transform .26s ease, box-shadow .26s ease; display:flex; flex-direction:column; gap:7px; }
+        .mt-card:hover{ transform:translateY(-3px); box-shadow:0 14px 26px rgba(60,45,30,.16); }
+        .mt-card-top{ display:flex; justify-content:space-between; align-items:baseline; }
+        .mt-num{ font-family:'Cormorant Garamond',serif; font-size:.66rem; letter-spacing:.16em; color:#B3945B; }
+        .mt-card-stars{ font-size:.78rem; color:#B3945B; letter-spacing:.06em; }
+        .mt-card-name{ font-family:var(--font-handwriting); font-size:1.02rem; line-height:1.4; color:#302C28; }
+        .mt-card-tags{ display:flex; gap:5px; flex-wrap:wrap; }
+        .mt-card .mt-tag{ background:rgba(120,96,70,.10) !important; color:#5f5445 !important;
+            border:1px solid rgba(120,96,70,.2) !important; font-size:.64rem; padding:1px 6px; border-radius:1px; }
+        .mt-card-foot{ display:flex; justify-content:space-between; align-items:center;
+            border-top:1px dashed rgba(120,96,70,.26); padding-top:7px; margin-top:2px;
+            font-size:.64rem; color:#6F6455; }
+        .mt-card-date{ font-family:'Cormorant Garamond',serif; letter-spacing:.1em; }
+        .mt-card-del{ position:absolute; right:6px; bottom:6px; background:none; border:0; cursor:pointer;
+            color:rgba(120,96,70,.55); font-size:.9rem; opacity:0; transition:opacity .2s; }
+        .mt-card:hover .mt-card-del{ opacity:1; }
+        #page-milktea .mt-add-btn{ background:#984A4A !important; border-radius:2px; color:#FBF6EC !important; }
+        #page-milktea .mt-list-header{ display:none; }
+        .mt-empty{ grid-column:1/-1; text-align:center; padding:40px 20px; font-family:var(--font-handwriting); color:#8a7a64; }
+        @media (max-width:899px){
+            .mt-hero{ grid-template-columns:1fr; gap:14px; }
+            .mt-cup{ width:120px; }
+            #mtList{ grid-template-columns:1fr; }
+            .mt-card-del{ opacity:.35; }
+        }
+
+
+        /* 奶茶页收拾旧布局：隐藏旧环/统计卡，英雄区回归顶部 */
+        #page-milktea .mt-ring-wrap, #page-milktea .mt-stats-grid{ display:none !important; }
+        #page-milktea .mt-hero{ position:relative; z-index:3; margin-top:4px; }
+        #page-milktea .mt-cup{ width:150px; max-height:210px; overflow:hidden; }
+        #page-milktea .mt-cup svg{ max-height:210px; }
+        #page-milktea .mt-add-btn{ position:relative; margin:6px 0 14px; }
+
+
+        #page-milktea .mt-ring,
+        #page-milktea .mt-dashboard,
+        #page-milktea .mt-ring-wrap,
+        #page-milktea .mt-stats-grid{ display:none !important; }
+        #page-milktea .mt-hero{ display:grid; grid-template-columns:1.1fr 190px; align-items:center; }
+        #page-milktea .mt-cup{ width:170px; height:250px; justify-self:end; }
+        #page-milktea .mt-cup svg{ width:100%; height:100%; }
+        #page-achievements .ach-group-name{ letter-spacing:.04em; }
+
+
+        /* 奶茶页：用 flex 顺序收口，彻底摆脱旧布局残留 */
+        #page-milktea.page.active{ display:flex; flex-direction:column; }
+        #page-milktea .mt-hero{ order:1; margin-top:2px; }
+        #page-milktea .mt-add-btn{ order:2; align-self:flex-end; margin:2px 0 16px; }
+        #page-milktea #mtList{ order:3; }
+        #page-milktea .mt-ring-wrap,
+        #page-milktea .mt-stats-grid,
+        #page-milktea .mt-ring,
+        #page-milktea .mt-dashboard,
+        #page-milktea .mt-ring-wrap,
+        #page-milktea .mt-stats-grid{ display:none !important; }
+        #page-milktea .mt-hero{ border-bottom:1px solid rgba(120,96,70,.24); padding-bottom:20px; }
+        #page-milktea .mt-cup{ align-self:center; justify-self:end; }
+
+
+        #page-milktea .mt-hero .mt-add-btn{ grid-column:2; justify-self:end; align-self:end;
+            margin:10px 0 0; }
+        #page-milktea .mt-hero{ grid-template-rows:auto auto; }
+
+
+        /* ===== 圣诞小屋：深色窗景封面 + 纸面展区 ===== */
+        #page-christmas{ background:#F7F1E7 !important; }
+        #page-christmas .xmas-cover{
+            background:radial-gradient(120% 100% at 20% 0%, #1b3428 0%, #14261d 58%, #0f1d17 100%);
+            margin:0 -60px 0; padding:40px 60px 48px; border-bottom:1px solid rgba(201,162,39,.28);
+        }
+        #page-christmas .xmas-title{ color:#F7EFDF; }
+        #page-christmas .xmas-lead{ color:rgba(244,236,220,.72); }
+        #page-christmas .xmas-kicker{ color:rgba(201,162,39,.85); }
+        #page-christmas .xmas-block{ padding:40px 0 6px; }
+        #page-christmas .xmas-block-head h2{ color:#302C28; }
+        #page-christmas .xmas-rule{ background:linear-gradient(90deg, rgba(120,96,70,.45), transparent); }
+        #page-christmas .xmas-closing{ border-top-color:rgba(120,96,70,.24); }
+        #page-christmas .xmas-closing p{ color:#6F6455; }
+        #page-christmas .xmas-back{ color:#984A4A; border-color:rgba(152,74,74,.5); }
+        #page-christmas .xmas-tree-sprig{ opacity:.16; }
+        #page-christmas .xmas-strip{ padding-bottom:10px; }
+        @media (max-width:899px){
+            #page-christmas .xmas-cover{ margin:0 -16px; padding:26px 18px 30px; }
+        }
+
+
+        /* 许愿：两栏同宽 */
+        #page-wishes .wish-tags,
+        #page-wishes .wish-flowers{ grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); }
+        /* 奶茶：hero 上移，收掉标题下空白 */
+        #page-milktea .mt-hero{ margin-top:-28px; padding-top:6px; }
+        #page-milktea .mt-cup{ width:150px; height:220px; }
+
+
+        #page-christmas .xmas-tree{ min-height:500px; }
+        #page-christmas .xmas-tree-art{ position:absolute; left:50%; bottom:-6px; transform:translateX(-50%);
+            width:min(340px,86%); height:auto; display:block; pointer-events:none; }
+        #page-christmas .xmas-ornaments{ position:absolute; inset:0; }
+
+        /* ==========================================================
+           季节外观系统 v4：original / winter / christmas
+           ========================================================== */
+        @font-face{ font-family:'Cormorant Garamond'; src:url('assets/fonts/cormorant-1.woff2') format('woff2');
+            font-weight:400; font-style:normal; font-display:swap; }
+        @font-face{ font-family:'Cormorant Garamond'; src:url('assets/fonts/cormorant-2.woff2') format('woff2');
+            font-weight:600; font-style:normal; font-display:swap; }
+        @font-face{ font-family:'Cormorant Garamond'; src:url('assets/fonts/cormorant-3.woff2') format('woff2');
+            font-weight:400; font-style:italic; font-display:swap; }
+
+        :root{ --season-accent:#B4432F; --season-gold:#c9a227; --season-pine:#1e3a2f;
+               --season-paper:#f7f0e3; --season-ink:#22302a; }
+
+        /* ---- 控制条 ---- */
+        .season-row{ display:flex; align-items:center; justify-content:space-between; gap:10px;
+            margin:14px 0 6px; padding:9px 10px 9px 12px; border:1px solid rgba(200,176,140,.18);
+            border-radius:3px; background:rgba(241,231,214,.03); }
+        .season-label{ font-family:var(--font-handwriting); font-size:.9rem; color:#cbbda6; letter-spacing:.08em; white-space:nowrap; }
+        .season-seg{ display:flex; flex:0 0 auto; border:1px solid rgba(200,176,140,.28); border-radius:3px; overflow:hidden; }
+        .season-btn{ appearance:none; background:transparent; border:0; color:#bfae95; cursor:pointer;
+            font-family:var(--font-main); font-size:.74rem; letter-spacing:.04em; padding:5px 7px;
+            white-space:nowrap; flex:0 0 auto;
+            border-right:1px solid rgba(200,176,140,.18); transition:.2s; }
+        .season-btn:last-child{ border-right:0; }
+        .season-btn:hover{ color:#f0e4d0; background:rgba(241,231,214,.06); }
+        .season-btn.on{ background:#B4432F; color:#fff4e8; }
+        .season-btn:focus-visible{ outline:2px solid #d9c5a0; outline-offset:-2px; }
+
+        /* ---- 季节驱动的基础色 ---- */
+        .page-title::before{ background:var(--season-accent); }
+        .wish-submit, .message-input-container .wish-submit, .mt-add-btn{ background:var(--season-accent) !important; }
+        .wish-submit:hover, .message-input-container .wish-submit:hover{ filter:brightness(1.08); }
+        .nav-item.active{ background:color-mix(in srgb, var(--season-accent) 20%, transparent) !important;
+            box-shadow:inset 3px 0 0 var(--season-accent) !important; }
+
+        /* ---- WINTER：冷调雪白（浅页）/ 深蓝灰（深页）---- */
+        html[data-season="winter"] body[data-active-page="photos"],
+        html[data-season="winter"] body[data-active-page="messages"]{
+            background:linear-gradient(180deg,#f3f6f8 0%,#e9eef2 100%) !important;
+            --text-primary:#2c3a42; --text-secondary:#5e6f78; --accent:#6f8b9e; --nav-bg:rgba(243,246,248,.88); }
+        html[data-season="winter"] body[data-active-page="home"],
+        html[data-season="winter"] body[data-active-page="wishes"],
+        html[data-season="winter"] body[data-active-page="achievements"],
+        html[data-season="winter"] body[data-active-page="milktea"]{
+            background:linear-gradient(170deg,#141b22 0%,#1d2a33 48%,#22323c 100%) !important;
+            --text-primary:#eaf1f5; --text-secondary:#9fb2bd; --accent:#9ec3d8; --nav-bg:rgba(20,27,34,.9); }
+        html[data-season="winter"] #page-achievements,
+        html[data-season="winter"] #page-milktea,
+        html[data-season="winter"] #page-wishes{ background:transparent !important; }
+        html[data-season="winter"] body::before{
+            content:''; position:fixed; inset:0; pointer-events:none; z-index:900; opacity:.5;
+            background-image:radial-gradient(1.6px 1.6px at 12% 18%, #fff, transparent 62%),
+                radial-gradient(1.4px 1.4px at 68% 12%, #fff, transparent 62%),
+                radial-gradient(1.8px 1.8px at 38% 62%, #fff, transparent 62%),
+                radial-gradient(1.4px 1.4px at 82% 44%, #fff, transparent 62%);
+            background-size:520px 460px; animation:snowDrift 40s linear infinite; }
+
+        /* ---- CHRISTMAS：松绿纸感 + 酒红 + 金 ---- */
+        html[data-season="christmas"] body[data-active-page="photos"],
+        html[data-season="christmas"] body[data-active-page="messages"]{
+            background:linear-gradient(180deg,#faf4e8 0%,#f3e9d8 100%) !important;
+            --text-primary:#22302a; --text-secondary:#6d7a6f; --accent:#8f2f3d; --nav-bg:rgba(250,244,232,.9); }
+        html[data-season="christmas"] body[data-active-page="home"],
+        html[data-season="christmas"] body[data-active-page="wishes"],
+        html[data-season="christmas"] body[data-active-page="achievements"],
+        html[data-season="christmas"] body[data-active-page="milktea"]{
+            background:radial-gradient(120% 90% at 20% 0%, #1b3428 0%, #14261d 52%, #0f1d17 100%) !important;
+            --text-primary:#f4ecdc; --text-secondary:#a9c0ae; --accent:#c9a227; --nav-bg:rgba(20,38,29,.92); }
+        html[data-season="christmas"] #page-achievements,
+        html[data-season="christmas"] #page-milktea,
+        html[data-season="christmas"] #page-wishes{ background:transparent !important; }
+        /* 圣诞：深色页的印章改金/米白，浅色页的章改松绿 */
+        html[data-season="christmas"] body[data-active-page="achievements"] .ach-sticker-icon{
+            border-color:rgba(201,162,39,.45); color:rgba(244,236,220,.8); }
+        html[data-season="christmas"] .wish-item{ background:#fbf5e8 !important; }
+        html[data-season="christmas"] body::before{
+            content:''; position:fixed; inset:0; pointer-events:none; z-index:900; opacity:.5;
+            background-image:radial-gradient(2px 2px at 9% 14%, #e8d9b0, transparent 62%),
+                radial-gradient(1.6px 1.6px at 74% 22%, #e8d9b0, transparent 62%),
+                radial-gradient(1.8px 1.8px at 42% 70%, #e8d9b0, transparent 62%),
+                radial-gradient(1.4px 1.4px at 88% 58%, #e8d9b0, transparent 62%);
+            background-size:600px 500px; animation:snowDrift 46s linear infinite; }
+        /* 圣诞：账本脊挂松枝与金色灯串 */
+        html[data-season="christmas"] .nav-container::after{
+            content:''; position:absolute; top:0; right:-1px; bottom:0; width:8px; pointer-events:none;
+            background-image:radial-gradient(3px 3px at 50% 4%, #ffdca0, transparent 70%),
+                radial-gradient(3px 3px at 50% 14%, #e8c070, transparent 70%),
+                radial-gradient(3px 3px at 50% 24%, #ffdca0, transparent 70%),
+                radial-gradient(3px 3px at 50% 34%, #e8c070, transparent 70%),
+                radial-gradient(3px 3px at 50% 44%, #ffdca0, transparent 70%),
+                radial-gradient(3px 3px at 50% 54%, #e8c070, transparent 70%),
+                radial-gradient(3px 3px at 50% 64%, #ffdca0, transparent 70%),
+                radial-gradient(3px 3px at 50% 74%, #e8c070, transparent 70%),
+                radial-gradient(3px 3px at 50% 84%, #ffdca0, transparent 70%),
+                radial-gradient(3px 3px at 50% 94%, #e8c070, transparent 70%); }
+        html[data-season="christmas"] .nav-container{ background:#12211a !important; }
+        html[data-season="winter"] .nav-container{ background:#131a20 !important; }
+        html[data-season="christmas"] .nav-logo,
+        html[data-season="winter"] .nav-logo{ color:#f3e9d6; }
+        /* 圣诞：标题旁的邮戳 */
+        html[data-season="christmas"] .page-title::after{
+            content:''; display:inline-block; width:34px; height:34px; margin-left:6px;
+            background:url('assets/seasonal/christmas/vintage-postmark.svg') center/contain no-repeat;
+            opacity:.55; }
+        @media (max-width: 899px){
+            .season-row{ position:fixed; right:14px; top:14px; z-index:1200; margin:0; padding:6px 8px;
+                background:rgba(20,16,12,.74); border-radius:999px; }
+            .season-label{ display:none; }
+            html[data-season="christmas"] .page-title::after{ display:none; }
+        }
+
+
+        /* ==========================================================
+           Christmas Room · 十二月邮局
+           ========================================================== */
+        #page-christmas{ background:radial-gradient(120% 90% at 15% 0%, #1b3428 0%, #14261d 55%, #0f1d17 100%);
+            min-height:100vh; }
+        .xmas-cover{ display:grid; grid-template-columns:1.05fr .95fr; gap:56px; align-items:center;
+            padding:22px 0 64px; border-bottom:1px solid rgba(201,162,39,.22); }
+        .xmas-kicker{ font-family:'Cormorant Garamond',serif; font-size:.9rem; letter-spacing:.34em;
+            color:rgba(201,162,39,.85); text-transform:uppercase; margin-bottom:18px; }
+        .xmas-title{ font-family:'Cormorant Garamond',serif; font-weight:600; font-size:clamp(2.4rem,4.6vw,4rem);
+            line-height:1.04; color:#f7efdf; letter-spacing:.01em; margin-bottom:20px; }
+        .xmas-lead{ font-family:var(--font-handwriting); font-size:1.02rem; line-height:2; color:rgba(244,236,220,.72);
+            max-width:34em; }
+        .xmas-seal{ width:64px; height:64px; margin-top:26px; opacity:.9; }
+        .xmas-seal img{ width:100%; height:100%; display:block; }
+        /* 明信片：真实照片 + 邮戳 + 邮票角 */
+        .xmas-postcard{ position:relative; margin:0; background:#f8f2e6; padding:16px 16px 40px;
+            border-radius:2px; box-shadow:0 30px 60px rgba(0,0,0,.45); transform:rotate(-1.2deg); }
+        .xmas-postcard img{ display:block; width:100%; aspect-ratio:4/3; object-fit:contain; background:#efe6d6; }
+        .xmas-postcard figcaption{ font-family:var(--font-handwriting); font-size:.9rem; color:#4a3f32;
+            margin-top:12px; text-align:center; letter-spacing:.04em; }
+        .xmas-postcard .pm{ position:absolute; top:-26px; right:-22px; width:92px; height:92px;
+            transform:rotate(-12deg); opacity:.9; }
+        .xmas-postcard .stamp{ position:absolute; top:10px; right:10px; width:44px; height:54px;
+            border:1px dashed rgba(143,47,61,.55); background:rgba(143,47,61,.06); }
+        .xmas-postcard .stamp::after{ content:''; position:absolute; inset:6px;
+            background:url('assets/seasonal/christmas/golden-star.svg') center/contain no-repeat; opacity:.65; }
+
+        .xmas-block{ padding:52px 0 8px; }
+        .xmas-block-head{ display:flex; align-items:center; gap:18px; margin-bottom:26px; }
+        .xmas-block-head h2{ font-family:var(--font-handwriting); font-size:1.34rem; color:#f2e8d6;
+            letter-spacing:.08em; white-space:nowrap; }
+        .xmas-rule{ flex:1; height:1px; background:linear-gradient(90deg, rgba(201,162,39,.5), transparent); }
+
+        /* 邮戳时间轴 */
+        .xmas-timeline{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:20px; }
+        .xmas-post{ position:relative; background:#f7efe1; color:#2f2a22; padding:18px 18px 16px;
+            border-radius:2px; box-shadow:0 12px 26px rgba(0,0,0,.28); cursor:pointer;
+            transition:transform .25s ease, box-shadow .25s ease; }
+        .xmas-post:hover{ transform:translateY(-4px); box-shadow:0 20px 36px rgba(0,0,0,.36); }
+        .xmas-post .x-date{ font-family:'Cormorant Garamond',serif; font-size:.86rem; letter-spacing:.14em;
+            color:#8f2f3d; margin-bottom:8px; }
+        .xmas-post .x-cap{ font-family:var(--font-handwriting); font-size:.98rem; line-height:1.6; }
+        .xmas-post .x-loc{ font-family:var(--font-main); font-size:.72rem; color:#7b6a55; margin-top:8px; }
+        .xmas-post .x-pm{ position:absolute; right:-8px; bottom:-10px; width:54px; height:54px; opacity:.5; }
+
+        /* 树与挂饰 */
+        .xmas-tree{ position:relative; min-height:340px; display:flex; align-items:flex-end; justify-content:center;
+            padding-top:10px; }
+        .xmas-tree-sprig{ position:absolute; left:50%; bottom:-10px; transform:translateX(-50%);
+            width:min(420px,72%); opacity:.22; }
+        .xmas-ornaments{ position:relative; display:flex; flex-wrap:wrap; gap:22px 30px;
+            justify-content:center; padding:26px 4px 40px; }
+        .xmas-orn{ position:relative; width:88px; height:88px; border-radius:50%; overflow:hidden;
+            border:2px solid rgba(201,162,39,.55); box-shadow:0 10px 22px rgba(0,0,0,.4);
+            cursor:pointer; transition:transform .3s cubic-bezier(.34,1.4,.64,1); }
+        .xmas-orn::after{ content:''; position:absolute; top:-30px; left:50%; width:1px; height:30px;
+            background:rgba(201,162,39,.5); }
+        .xmas-orn img{ width:100%; height:100%; object-fit:cover; }
+        .xmas-orn:hover{ transform:rotate(-4deg) scale(1.08); }
+        .xmas-orn:nth-child(2n){ margin-top:26px; }
+        .xmas-orn:nth-child(3n){ margin-top:12px; }
+
+        /* 冬日照片条 */
+        .xmas-strip{ display:flex; gap:16px; overflow-x:auto; padding:6px 2px 18px;
+            scrollbar-width:thin; }
+        .xmas-strip figure{ flex:0 0 auto; width:210px; margin:0; background:#f7efe1; padding:8px;
+            border-radius:2px; cursor:pointer; box-shadow:0 10px 22px rgba(0,0,0,.26); }
+        .xmas-strip img{ width:100%; height:150px; object-fit:contain; background:#efe6d6; display:block; }
+        .xmas-strip figcaption{ font-family:var(--font-main); font-size:.7rem; color:#5a4a38;
+            padding:6px 2px 0; text-align:center; }
+
+        /* 信 */
+        .xmas-letter{ background:#faf4e8; color:#2f2a22; padding:34px 38px; border-radius:2px;
+            box-shadow:0 22px 44px rgba(0,0,0,.32);
+            background-image:repeating-linear-gradient(180deg, rgba(120,96,70,.06) 0 1px, transparent 1px 30px); }
+        .xmas-letter .l-meta{ font-family:var(--font-main); font-size:.74rem; color:#8a7a64; letter-spacing:.08em; }
+        .xmas-letter .l-body{ font-family:var(--font-handwriting); font-size:1.08rem; line-height:2; margin-top:14px;
+            white-space:pre-wrap; }
+        .xmas-letter .l-empty{ font-family:var(--font-handwriting); color:#8a7a64; }
+        .xmas-letter button{ margin-top:20px; background:#8f2f3d; color:#fbefe4; border:0; border-radius:2px;
+            padding:9px 18px; font-family:var(--font-main); font-size:.84rem; cursor:pointer; }
+
+        .xmas-closing{ padding:70px 0 40px; text-align:center; border-top:1px solid rgba(201,162,39,.22); }
+        .xmas-closing p{ font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.3rem;
+            color:rgba(244,236,220,.8); margin-bottom:22px; }
+        .xmas-back{ background:transparent; color:#e8c98a; border:1px solid rgba(201,162,39,.5);
+            border-radius:2px; padding:9px 20px; font-family:var(--font-main); font-size:.84rem;
+            letter-spacing:.08em; cursor:pointer; }
+        .xmas-back:hover{ background:rgba(201,162,39,.12); }
+        body[data-active-page="christmas"] .together-counter{ display:none; }
+        body[data-active-page="christmas"] .page-title{ display:none; }
+        .nav-item-xmas{ color:#e8c98a !important; }
+        .nav-item-xmas.active{ box-shadow:inset 3px 0 0 #c9a227 !important; }
+        @media (max-width: 899px){
+            .xmas-cover{ grid-template-columns:1fr; gap:28px; padding-bottom:40px; }
+            .xmas-postcard{ transform:none; }
+            .xmas-timeline{ grid-template-columns:1fr 1fr; }
+            .xmas-letter{ padding:22px 18px; }
+        }
+        @media (max-width: 620px){ .xmas-timeline{ grid-template-columns:1fr; } }
+
+        /* 冬日 / 圣诞层（默认关闭；在根元素加 data-season="winter" 即启用） */
+        html[data-season="winter"] .season-sprig{ display:inline-flex; }
+        .season-sprig{ display:none; align-items:center; margin-left:.6rem; opacity:.85; }
+        .season-sprig svg{ width:34px; height:34px; }
+        html[data-season="winter"] body::before{
+            content:''; position:fixed; inset:0; pointer-events:none; z-index:900; opacity:.75;
+            mix-blend-mode:screen;
+            background-image:
+                radial-gradient(2.5px 2.5px at 9% 16%, rgba(255,255,255,.95), transparent 62%),
+                radial-gradient(2px 2px at 72% 11%, rgba(255,255,255,.85), transparent 62%),
+                radial-gradient(3px 3px at 31% 47%, rgba(255,255,255,.9), transparent 62%),
+                radial-gradient(2px 2px at 58% 72%, rgba(255,255,255,.8), transparent 62%),
+                radial-gradient(2.5px 2.5px at 86% 38%, rgba(255,255,255,.9), transparent 62%),
+                radial-gradient(2px 2px at 44% 88%, rgba(255,255,255,.75), transparent 62%),
+                radial-gradient(1.8px 1.8px at 18% 66%, rgba(255,255,255,.8), transparent 62%),
+                radial-gradient(2.2px 2.2px at 66% 30%, rgba(255,255,255,.85), transparent 62%),
+                radial-gradient(1.8px 1.8px at 93% 78%, rgba(255,255,255,.8), transparent 62%);
+            background-size:640px 520px; animation:snowDrift 32s linear infinite;
+        }
+        html[data-season="winter"] .season-sprig{ opacity:1; filter:drop-shadow(0 0 6px rgba(140,200,160,.35)); }
+        html[data-season="winter"] .season-sprig svg{ width:40px; height:40px; }
+        @keyframes snowDrift{ 0%{ background-position:0 0 } 100%{ background-position:0 440px } }
+
+        @media (prefers-reduced-motion: reduce){
+            *,*::before,*::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important;
+                transition-duration:.001ms !important; scroll-behavior:auto !important; }
+        }
     </style>
+
+    <script>
+    /* 冬日氛围层：12 月默认开启，导航按钮可随时关闭，选择存本地 */
+    (function () {
+        var KEY = 'love_diary_season';
+        var MODES = ['original', 'winter', 'christmas'];
+        var saved = null;
+        try { saved = localStorage.getItem(KEY); } catch (e) {}
+        // 兼容旧值：'off' → original，'winter' → winter；默认原色（不自动套用季节）
+        if (saved === 'off') saved = 'original';
+        var mode = MODES.indexOf(saved) >= 0 ? saved : 'original';
+        var root = document.documentElement;
+        root.dataset.season = mode;
+
+        function bind() {
+            var btns = Array.prototype.slice.call(document.querySelectorAll('.season-btn'));
+            if (!btns.length) return;
+            function sync() {
+                btns.forEach(function (b) {
+                    var on = b.getAttribute('data-season-value') === root.dataset.season;
+                    b.classList.toggle('on', on);
+                    b.setAttribute('aria-checked', on ? 'true' : 'false');
+                });
+            }
+            sync();
+            btns.forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var v = b.getAttribute('data-season-value');
+                    root.dataset.season = v;
+                    try { localStorage.setItem(KEY, v); } catch (e) {}
+                    sync();
+                    document.dispatchEvent(new CustomEvent('seasonchange', { detail: { mode: v } }));
+                });
+            });
+            document.addEventListener('seasonchange', sync);
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+        else bind();
+    })();
+    </script>
 </head>
 <body data-active-page="home">
 
@@ -1246,6 +2328,14 @@
     <nav class="nav-container">
         <a href="#" class="nav-logo" onclick="window.showPage('home')">Love Diary</a>
         <span id="navIdentity" style="font-size:1.2rem;opacity:0.7;cursor:default;user-select:none;" title="当前身份"></span>
+        <div class="season-row">
+            <span class="season-label">外观</span>
+            <div class="season-seg" role="radiogroup" aria-label="季节外观">
+                <button type="button" data-season-value="original" class="season-btn on">原色</button>
+                <button type="button" data-season-value="winter" class="season-btn">冬日</button>
+                <button type="button" data-season-value="christmas" class="season-btn">圣诞</button>
+            </div>
+        </div>
         <div class="nav-menu">
             <button class="nav-item active" data-page="home">情绪星空</button>
             <button class="nav-item" data-page="photos">光影相册</button>
@@ -1253,7 +2343,9 @@
             <button class="nav-item" data-page="achievements">成就花园</button>
             <button class="nav-item" data-page="messages">便签角落</button>
             <button class="nav-item" data-page="milktea">🧋 奶茶日志</button>
-            <a class="nav-item" href="td-game/yajin/" style="text-decoration:none;display:inline-flex;align-items:center;gap:0.35em;" title="互动视觉小说 · 你好！一周年">🎮 你好！一周年</a>
+            <button class="nav-item nav-item-xmas" data-page="christmas">🎄 圣诞小屋</button>
+            <span class="season-sprig" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 38V12" stroke="#5d6b52" stroke-width="1.6"/><path d="M20 30c-7-1-11-6-12-11 6 1 11 4 12 11Z" fill="#4c5c44"/><path d="M20 22c7-1 11-6 12-11-6 1-11 4-12 11Z" fill="#3f4f39"/><path d="M20 16c-5-1-8-4-9-8 5 1 8 3 9 8Z" fill="#55654b"/><circle cx="20" cy="11" r="1.6" fill="#c9a15c"/></svg></span>
+
         </div>
     </nav>
 
@@ -1275,12 +2367,15 @@
             }
         </script>
         
-        <h1 class="page-title">情绪星空</h1>
-        <p class="page-subtitle">轻轻点击星空，留下一颗属于此刻的星星</p>
+        <div class="home-hero">
+            <h1 class="page-title">情绪星空</h1>
+            <p class="page-subtitle">轻轻点击星空，留下一颗属于此刻的星星</p>
+        </div>
         <div class="star-container" id="starContainer">
             <canvas class="star-canvas" id="starCanvas"></canvas>
             <div class="star-message" id="starMessage"></div>
         </div>
+        <p class="home-hint">点一下夜空，会有一句话落下来。</p>
     </section>
 
     <section class="page" id="page-photos">
@@ -1322,7 +2417,7 @@
         </div>
 
         <h1 class="page-title">散落的记忆</h1>
-        <p class="page-subtitle">每个定格，都是一首安静的诗</p>
+        <p class="page-subtitle" id="photoSubtitle">每个定格，都是一首安静的诗</p>
         <div class="photo-gallery" id="photoGallery">
             <div class="photo-card photo-add" onclick="window.addPhoto()">
                 <span style="font-size: 2rem; color: rgba(210,180,150,0.6);">+ 存入新的光影</span>
@@ -1409,6 +2504,19 @@
     <section class="page" id="page-wishes">
         <h1 class="page-title">星夜祈愿</h1>
         <p class="page-subtitle">在月光下，所有柔软的愿望都会被听见</p>
+
+        <section class="wish-cover">
+            <div class="wish-cover-copy">
+                <div class="wish-big"><span id="wishTotal">—</span><em>wishes</em></div>
+                <p class="wish-lead">愿望是种子。没写完的还在土里，开过的会被压进标本册。</p>
+                <div class="wish-stats">
+                    <div><b id="wishGrow">—</b><span>生长中</span></div><i></i>
+                    <div><b id="wishBloom">—</b><span>已开花</span></div>
+                </div>
+            </div>
+            <div class="wish-cover-art"><img src="assets/illustrations/wishes/greenhouse.svg?v=8" alt=""></div>
+        </section>
+
         <div class="wish-scene">
             <div class="scene-bg">
                 <div class="aurora"></div>
@@ -1477,7 +2585,28 @@
         <h1 class="page-title">成就花园</h1>
         <p class="page-subtitle">每一颗星星，都是你们一起走过的路</p>
 
-        <div class="ach-counter" id="achCounter">✦ 已点亮 <strong id="achLitCount">0</strong> / <span id="achTotalCount">130</span> ✦</div>
+
+        <!-- 图鉴封面 -->
+        <section class="atlas-cover" id="atlasCover">
+            <div class="atlas-cover-copy">
+                <div class="atlas-big"><span id="atlasTotal">—</span><em>keepsakes</em></div>
+                <p class="atlas-lead">每一件都是从我们一起走过的日子里捡回来的：一张票、一只杯子、一段路。<br>收进来的会被上色，盖上日期。</p>
+                <div class="atlas-slots" id="atlasSlots"></div>
+                <div class="atlas-stats">
+                    <div><b id="atlasLit">—</b><span>已收录</span></div>
+                    <i></i>
+                    <div><b id="atlasRest">—</b><span>待收集</span></div>
+                    <i></i>
+                    <div><b id="atlasPct">—</b><span>册页完成</span></div>
+                </div>
+            </div>
+            <div class="atlas-cover-art">
+                <img src="assets/illustrations/atlas/ch-together.svg?v=8" alt="">
+            </div>
+        </section>
+        <div class="atlas-chapters" id="atlasChapters"></div>
+
+        <div class="ach-counter legacy-counter" id="achCounter">✦ 已点亮 <strong id="achLitCount">0</strong> / <span id="achTotalCount">130</span> ✦</div>
         <div class="ach-filter-bar" id="achFilterBar"></div>
         <div class="achievement-grid" id="achievementGrid"></div>
 
@@ -1524,10 +2653,64 @@
             <div class="message-input-container">
                 <textarea class="message-input" id="messageInput" placeholder="今天遇到了一朵形状很像小狗的云..." maxlength="200"></textarea>
                 <input type="text" class="message-remark-input" id="messageRemarkInput" placeholder="给这张便签写一个小标题或备注（可选）" maxlength="50">
-                <button class="wish-submit" style="background: #a18cd1;" onclick="window.addMessage()">贴上便签</button>
+                <button class="wish-submit" onclick="window.addMessage()">贴上便签</button>
             </div>
             <div class="message-cards" id="messageCards"></div>
         </div>
+    </section>
+
+
+    <!-- ================= 圣诞小屋 / The December Post Office ================= -->
+    <section class="page" id="page-christmas">
+        <div class="xmas-cover">
+            <div class="xmas-cover-copy">
+                <p class="xmas-kicker">The December Post Office</p>
+                <h1 class="xmas-title">A December Together</h1>
+                <p class="xmas-lead">冬天，我们在一间小小的邮局里。照片是寄出的明信片，便签是写下的信。</p>
+                <div class="xmas-seal"><img src="assets/seasonal/christmas/wax-seal.svg" alt=""></div>
+            </div>
+            <figure class="xmas-postcard" id="xmasCover"></figure>
+        </div>
+
+        <section class="xmas-block">
+            <header class="xmas-block-head">
+                <h2>被盖上邮戳的回忆</h2>
+                <span class="xmas-rule"></span>
+            </header>
+            <div class="xmas-timeline" id="xmasTimeline"></div>
+        </section>
+
+        <section class="xmas-block">
+            <header class="xmas-block-head">
+                <h2>挂在树上的小回忆</h2>
+                <span class="xmas-rule"></span>
+            </header>
+            <div class="xmas-tree" id="xmasTree">
+                <img class="xmas-tree-art" src="assets/illustrations/xmas/tree.svg?v=8" alt="">
+                <div class="xmas-ornaments" id="xmasOrnaments"></div>
+            </div>
+        </section>
+
+        <section class="xmas-block">
+            <header class="xmas-block-head">
+                <h2>我们的冬日照片集</h2>
+                <span class="xmas-rule"></span>
+            </header>
+            <div class="xmas-strip" id="xmasStrip"></div>
+        </section>
+
+        <section class="xmas-block">
+            <header class="xmas-block-head">
+                <h2>一封留给彼此的信</h2>
+                <span class="xmas-rule"></span>
+            </header>
+            <div class="xmas-letter" id="xmasLetter"></div>
+        </section>
+
+        <footer class="xmas-closing">
+            <p>A little wish for the next year.</p>
+            <button class="xmas-back" onclick="window.showPage('home')">回到 Love Diary</button>
+        </footer>
     </section>
 
     <div class="boba-mascot">🧋</div>
@@ -1561,7 +2744,7 @@
             })();
         </script>
 
-        <h1 class="page-title" style="background:linear-gradient(125deg,#ffdae8 0%,#f0a0c0 48%,#ffdae8 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-shadow:none;">🧋 奶茶日志</h1>
+        <h1 class="page-title">奶茶日志</h1>
         <p class="page-subtitle">一共要喝 600 杯</p>
 
         <!-- 进度仪表 -->
@@ -1608,6 +2791,31 @@
         </div>
 
         <!-- 奶茶列表 -->
+
+        <section class="mt-hero">
+            <div class="mt-hero-copy">
+                <div class="mt-big"><span id="mtHeroTotal">—</span><em>/ 600 cups</em></div>
+                <p class="mt-lead">一杯一杯攒起来的。甜度、冰度、心情，都记在这里。</p>
+                <div class="mt-stats">
+                    <div><b id="mtHeroAvg">—</b><span>平均星级</span></div><i></i>
+                    <div><b id="mtHeroPct">—</b><span>600 杯进度</span></div>
+                </div>
+            </div>
+            <div class="mt-cup" aria-hidden="true">
+                <svg viewBox="0 0 200 300" fill="none">
+                    <path d="M46 60h108l-12 196a18 18 0 0 1-18 16H76a18 18 0 0 1-18-16L46 60Z" fill="#FBF6EC" stroke="#302C28" stroke-width="2"/>
+                    <rect id="mtTea" x="54" y="230" width="92" height="40" fill="#B98A5E"/>
+                    <rect x="54" y="230" width="92" height="7" fill="#D8B58C" opacity=".8"/>
+                    <path d="M62 246c8 6 16 6 24 0" stroke="#FBF6EC" stroke-width="1.4" opacity=".35"/>
+                    <path d="M46 60h108" stroke="#302C28" stroke-width="2"/>
+                    <path d="M52 66h96" stroke="#FBF6EC" stroke-width="2" opacity=".5"/>
+                    <path d="M60 40h80l-4 20H64Z" fill="#EFE5D5" stroke="#302C28" stroke-width="2"/>
+                    <path d="M96 40V16" stroke="#984A4A" stroke-width="7" stroke-linecap="round"/>
+                    <path d="M100 36V18" stroke="#FBF6EC" stroke-width="1.6" opacity=".45"/>
+                    <ellipse cx="80" cy="262" rx="6" ry="9" fill="#5A4030"/><ellipse cx="100" cy="268" rx="6" ry="9" fill="#5A4030"/><ellipse cx="120" cy="260" rx="6" ry="9" fill="#5A4030"/>
+                </svg>
+            </div>
+        </section>
         <div class="mt-list" id="mtList">
             <div class="mt-list-header">
                 <span style="text-align:right">#</span>
@@ -1756,25 +2964,7 @@
         <div class="cat-bubble" id="catBubble">喵~</div>
     </button>
     
-    <!-- 成就惊喜庆祝弹窗 -->
-    <div class="ach-celebrate-overlay" id="achCelebrateOverlay">
-        <div class="ach-celebrate-card">
-            <div class="ach-celebrate-stars" id="achCelebrateIcon">🎉</div>
-            <div class="ach-celebrate-title" id="achCelebrateTitle"></div>
-            <div class="ach-celebrate-detail" id="achCelebrateDetail"></div>
-            <button class="ach-celebrate-btn" onclick="window.closeAchCelebrate()">收下这颗星星 ✦</button>
-        </div>
-    </div>
 
-    <div class="easter-egg-modal" id="easterEggModal">
-        <div class="ee-content">
-            <h2>🐾 捉到猫猫啦！</h2>
-            <p>恭喜你触发了属于我们的终极彩蛋！</p>
-            <p>就像这只调皮又黏人的小猫，不管你在这本日记的哪个角落，我都会陪着你、引导你。</p>
-            <p class="ee-signature">—— 永远爱你的羊羊金/狗狗雅</p>
-            <button class="ee-btn" onclick="window.closeEasterEgg()">摸摸猫头，收下爱意 💖</button>
-        </div>
-    </div>
 
     <!-- ================= 悄悄话瓶 ================= -->
     <button class="whisper-trigger" id="whisperTrigger" onclick="window.toggleWhisperPanel()" title="悄悄话瓶">
@@ -2094,10 +3284,10 @@
 
         function showPersistentTip(msg, color = '#ff4757', duration = 10000) {
             const tip = document.createElement('div');
-            tip.style.cssText = `position:fixed;top:70px;left:50%;transform:translateX(-50%);
-                background:${color};color:#fff;padding:14px 28px;border-radius:20px;
-                z-index:9999;font-weight:bold;box-shadow:0 4px 15px rgba(0,0,0,0.3);
-                max-width:90vw;text-align:center;line-height:1.6;`;
+            tip.style.cssText = `position:fixed;right:22px;bottom:84px;
+                background:${color};color:#fff;padding:10px 14px;border-radius:6px;
+                z-index:900;font-weight:400;font-size:.78rem;letter-spacing:.02em;
+                box-shadow:0 8px 20px rgba(0,0,0,0.28);max-width:300px;text-align:left;line-height:1.6;`;
             tip.innerHTML = msg;
             document.body.appendChild(tip);
             if (duration > 0) setTimeout(() => tip.remove(), duration);
@@ -2346,6 +3536,16 @@
             const navItem = document.querySelector(`.nav-item[data-page="${pageName}"]`);
             if (navItem) navItem.classList.add('active');
             document.body.setAttribute('data-active-page', pageName); window.scrollTo(0, 0);
+            if (pageName === 'christmas' && window.renderChristmasRoom) { setTimeout(window.renderChristmasRoom, 80); }
+            // 成就页：若 Firestore 尚未返回（或离线），先用默认成就集渲染，保证可点
+            if (pageName === 'achievements') {
+                if (!window.appData.achievements || !window.appData.achievements.length) {
+                    if (typeof DEFAULT_ACHIEVEMENTS !== 'undefined') {
+                        window.appData.achievements = DEFAULT_ACHIEVEMENTS.slice();
+                    }
+                }
+                setTimeout(function(){ try { loadAchievements(); } catch (e) {} }, 60);
+            }
             trackPageVisit(pageName);
             // 猫猫换页回应（不在首次加载时触发）
             if (window._pageSwitchCount) {
@@ -2441,7 +3641,10 @@
         }
 
         // 显示猫猫气泡
-        window.showCatBubble = function(category, duration) {
+        // [已停用] 猫猫不再自动说话
+        window.showCatBubble = function () { };
+        window.__catBubbleDisabled = true;
+        window.__oldShowCatBubble = function (category, duration) {
             const bubble = document.getElementById('catBubble');
             if (!bubble) return;
             bubble.textContent = getRandomCatMsg(category);
@@ -2460,7 +3663,8 @@
             }
             window.showCatBubble('general', 2000);
         };
-        window.closeEasterEgg = function() { document.getElementById('easterEggModal').classList.remove('show'); }
+        window.closeEasterEgg = function () { };
+        window.__oldCloseEasterEgg = function() { document.getElementById('easterEggModal').classList.remove('show'); }
 
         function triggerPawPrints() {
             for(let i = 0; i < 20; i++) {
@@ -2525,10 +3729,103 @@
                 trackStarClick();
             }
         }
-        function showStarMessage() { const msg = document.getElementById('starMessage'); msg.textContent = longTexts[Math.floor(Math.random() * longTexts.length)]; msg.classList.remove('show'); void msg.offsetWidth; msg.classList.add('show'); }
+        // [已停用] 点击星空不再弹出随机文案
+        function showStarMessage() { }
         function loadStars() { 
             const container = document.getElementById('starContainer'); Array.from(container.children).forEach(child => { if(child.classList.contains('star')) child.remove(); });
             window.appData.stars.forEach(s => createStar(s.x, s.y, false)); 
+        }
+
+
+        // =========================================================
+        // Christmas Room 渲染：全部来自 photosData / appData.messages
+        // =========================================================
+        window.renderChristmasRoom = function () {
+            const photos = (window.photosData || []).slice().sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            const msgs = (window.appData && window.appData.messages) ? window.appData.messages : [];
+            const esc = (t) => (window.escapeHtml ? window.escapeHtml(String(t == null ? '' : t)) : String(t == null ? '' : t));
+            const idxOf = (ph) => (window.photosData || []).indexOf(ph);
+
+            // ---- 封面：最新一张照片 ----
+            const cover = document.getElementById('xmasCover');
+            if (cover) {
+                if (photos.length) {
+                    const p0 = photos[0];
+                    cover.innerHTML = `
+                        <img src="${p0.src}" alt="">
+                        <img class="pm" src="assets/seasonal/christmas/vintage-postmark.svg" alt="">
+                        <span class="stamp"></span>
+                        <figcaption>${esc(p0.caption || '温柔的回忆')}${p0.date ? ' · ' + esc(p0.date) : ''}</figcaption>`;
+                    cover.onclick = () => window.openPhotoModal(idxOf(p0));
+                    cover.style.cursor = 'pointer';
+                } else {
+                    cover.innerHTML = `<img src="assets/seasonal/christmas/envelope-frame.svg" alt="">
+                        <figcaption>还没有寄出的明信片</figcaption>`;
+                }
+            }
+
+            // ---- 邮戳时间轴：最近 6 张 ----
+            const tl = document.getElementById('xmasTimeline');
+            if (tl) {
+                tl.innerHTML = photos.slice(0, 6).map((p) => `
+                    <article class="xmas-post" data-idx="${idxOf(p)}">
+                        <div class="x-date">${esc(p.date || 'DEC')}</div>
+                        <div class="x-cap">${esc(p.caption || '一张没有写字的明信片')}</div>
+                        ${p.location ? `<div class="x-loc">${esc(p.location)}</div>` : ''}
+                        <img class="x-pm" src="assets/seasonal/christmas/vintage-postmark.svg" alt="">
+                    </article>`).join('') || `<p class="xmas-empty">还没有回忆可以盖上邮戳。</p>`;
+                tl.querySelectorAll('.xmas-post').forEach(el => {
+                    el.addEventListener('click', () => window.openPhotoModal(Number(el.dataset.idx)));
+                });
+            }
+
+            // ---- 挂饰：最近 8 张 ----
+            const orn = document.getElementById('xmasOrnaments');
+            if (orn) {
+                orn.innerHTML = photos.slice(0, 8).map((p) => `
+                    <figure class="xmas-orn" data-idx="${idxOf(p)}" title="${esc(p.caption || '回忆')}">
+                        <img src="${p.src}" alt="">
+                    </figure>`).join('') || `<p class="xmas-empty">树上还没有挂饰。</p>`;
+                orn.querySelectorAll('.xmas-orn').forEach(el => {
+                    el.addEventListener('click', () => window.openPhotoModal(Number(el.dataset.idx)));
+                });
+            }
+
+            // ---- 冬日照片条：全部（横向滚动）----
+            const strip = document.getElementById('xmasStrip');
+            if (strip) {
+                strip.innerHTML = photos.map((p) => `
+                    <figure data-idx="${idxOf(p)}">
+                        <img src="${p.src}" alt="" loading="lazy">
+                        <figcaption>${esc(p.caption || '')}</figcaption>
+                    </figure>`).join('') || `<p class="xmas-empty">冬日照片集还是空的。</p>`;
+                strip.querySelectorAll('figure[data-idx]').forEach(el => {
+                    el.addEventListener('click', () => window.openPhotoModal(Number(el.dataset.idx)));
+                });
+            }
+
+            // ---- 信：最近一条便签；没有就留白纸（不编造）----
+            const letter = document.getElementById('xmasLetter');
+            if (letter) {
+                const last = msgs.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0];
+                if (last) {
+                    letter.innerHTML = `
+                        <div class="l-meta">${esc(last.date || '')} ${last.author ? '· ' + esc(last.author) : ''}</div>
+                        <div class="l-body">${esc(last.text)}${last.remark ? '\n\n—— ' + esc(last.remark) : ''}</div>
+                        <button onclick="window.showPage('messages')">去便签角落</button>`;
+                } else {
+                    letter.innerHTML = `
+                        <div class="l-meta">留给彼此的一页</div>
+                        <div class="l-body l-empty">这里还空着。写下第一封信的人，可以是你们中的任何一个。</div>
+                        <button onclick="window.showPage('messages')">去写第一封信</button>`;
+                }
+            }
+        };
+
+        // 数据加载完成后刷新圣诞小屋
+        if (typeof window.__xmasHooked === 'undefined') {
+            window.__xmasHooked = true;
+            const _origLoadPhotos = window.loadPhotos;
         }
 
         function loadPhotos() {
@@ -2536,11 +3833,19 @@
             const addBtn = gallery.querySelector('.photo-add');
             gallery.innerHTML = '';
             window.photosData.forEach((photo, index) => {
-                const card = document.createElement('div'); card.className = 'photo-card'; card.style.transform = `rotate(${Math.random() * 20 - 10}deg)`; card.onclick = () => window.openPhotoModal(index);
-                card.innerHTML = `<div class="photo-img-wrap"><img src="${photo.src}" alt="photo"></div><p class="photo-caption">${escapeHtml(photo.caption || '温柔的记忆')}${getAuthorTag(photo.author)}</p>`;
+                const card = document.createElement('div'); card.className = 'photo-card'; card.style.transform = `rotate(${(Math.random() * 7 - 3.5).toFixed(2)}deg)`; card.onclick = () => window.openPhotoModal(index);
+                card.innerHTML = `<div class="photo-img-wrap"><img src="${photo.src}" alt="photo" loading="lazy"><span class="pm-hint">点开看完整照片</span></div><p class="photo-caption">${escapeHtml(photo.caption || '温柔的记忆')}${getAuthorTag(photo.author)}</p>`;
                 gallery.appendChild(card);
             });
             gallery.appendChild(addBtn);
+            if (window.renderChristmasRoom) { try { window.renderChristmasRoom(); } catch (e) {} }
+            const sub = document.getElementById('photoSubtitle');
+            if (sub) {
+                const n = window.photosData.length;
+                sub.textContent = n > 0
+                    ? `每个定格，都是一首安静的诗（共 ${n} 张）`
+                    : '每个定格，都是一首安静的诗';
+            }
         }
 
         window.openPhotoModal = function(index, autoEdit = false) {
@@ -2633,7 +3938,40 @@
                     }
                 }
 
-        function loadWishes() { document.getElementById('wishList').innerHTML = window.appData.wishes.map((wish, i) => `<div class="wish-item ${wish.completed ? 'completed' : ''}"><div class="wish-checkbox ${wish.completed ? 'checked' : ''}" onclick="window.toggleWish(${i})"></div><span style="flex:1;">${escapeHtml(wish.text)}${getAuthorTag(wish.author)}</span><button class="delete-btn" onclick="window.deleteWish(${i})" title="删除愿望">×</button></div>`).join(''); }
+        function loadWishes() {
+            const list = window.appData.wishes || [];
+            const grow = list.map((w, i) => ({ w, i })).filter(x => !x.w.completed);
+            const bloom = list.map((w, i) => ({ w, i })).filter(x => x.w.completed);
+            const seed = ({ w, i }) => `
+                <article class="wish-seed">
+                    <span class="wish-no">NO.${String(i + 1).padStart(2, '0')}</span>
+                    <p class="wish-text">${escapeHtml(w.text)}</p>
+                    <div class="wish-foot">${getAuthorTag(w.author)}
+                        <button class="wish-check" onclick="window.toggleWish(${i})">播下</button>
+                        <button class="wish-del" onclick="window.deleteWish(${i})" title="删除">×</button>
+                    </div>
+                </article>`;
+            const flower = ({ w, i }) => `
+                <article class="wish-bloom">
+                    <img src="assets/illustrations/atlas/motif-flower.svg" alt="">
+                    <p class="wish-text">${escapeHtml(w.text)}</p>
+                    <div class="wish-foot">${getAuthorTag(w.author)}
+                        <button class="wish-check on" onclick="window.toggleWish(${i})">已开花</button>
+                        <button class="wish-del" onclick="window.deleteWish(${i})" title="删除">×</button>
+                    </div>
+                </article>`;
+            document.getElementById('wishList').innerHTML = `
+                <section class="wish-band">
+                    <h3 class="wish-band-title">生长中<span>${grow.length}</span></h3>
+                    <div class="wish-tags">${grow.map(seed).join('') || '<p class="wish-empty">还没有播下种子。</p>'}</div>
+                </section>
+                <section class="wish-band">
+                    <h3 class="wish-band-title">已开花<span>${bloom.length}</span></h3>
+                    <div class="wish-flowers">${bloom.map(flower).join('') || '<p class="wish-empty">还没有开花的愿望。</p>'}</div>
+                </section>`;
+            const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+            set('wishTotal', list.length); set('wishGrow', grow.length); set('wishBloom', bloom.length);
+        }
         window.addWish = async function() {
             const input = document.getElementById('wishInput');
             if (!input.value.trim()) return;
@@ -2674,7 +4012,7 @@
             }
         }
         
-        function loadMessages() { document.getElementById('messageCards').innerHTML = window.appData.messages.map((msg, index) => { const rot = Math.random() * 10 - 5; return `<div class="message-card" style="background: ${msg.color}; transform: rotate(${rot}deg);"><button class="delete-btn" onclick="window.deleteMessage(${index}, event)" title="撕下便签">×</button><div>${escapeHtml(msg.text)}${getAuthorTag(msg.author)}</div>${msg.remark ? `<div class="message-label">${escapeHtml(msg.remark)}</div>` : ''}<div class="message-time">${msg.date}</div></div>`; }).join(''); }
+        function loadMessages() { if (window.renderChristmasRoom) { try { window.renderChristmasRoom(); } catch (e) {} } document.getElementById('messageCards').innerHTML = window.appData.messages.map((msg, index) => { const rot = Math.random() * 10 - 5; return `<div class="message-card" style="background: ${msg.color}; transform: rotate(${rot}deg);"><button class="delete-btn" onclick="window.deleteMessage(${index}, event)" title="撕下便签">×</button><div>${escapeHtml(msg.text)}${getAuthorTag(msg.author)}</div>${msg.remark ? `<div class="message-label">${escapeHtml(msg.remark)}</div>` : ''}<div class="message-time">${msg.date}</div></div>`; }).join(''); }
         window.addMessage = async function() {
             const input = document.getElementById('messageInput');
             const remarkInput = document.getElementById('messageRemarkInput');
@@ -2725,7 +4063,42 @@
             setTimeout(() => { if (anchorEl) anchorEl.innerHTML = ''; }, 1600);
         }
 
+
+        // 图鉴封面：数字全部由真实数据计算
+        window.renderAtlasCover = function () {
+            const items = (window.appData && window.appData.achievements) || [];
+            const total = items.length, lit = items.filter(a => a.completed).length;
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            set('atlasTotal', total); set('atlasLit', lit); set('atlasRest', total - lit);
+            set('atlasPct', total ? Math.round(lit / total * 100) + '%' : '0%');
+            const slots = document.getElementById('atlasSlots');
+            if (slots) {
+                slots.innerHTML = '';
+                for (let i = 0; i < total; i++) {
+                    const b = document.createElement('i');
+                    if (i < lit) b.className = 'on';
+                    slots.appendChild(b);
+                }
+            }
+            const idx = document.getElementById('atlasChapters');
+            if (idx) {
+                idx.innerHTML = ACHIEVEMENT_CATEGORIES.map(c => {
+                    const list = items.filter(a => a.category === c.id);
+                    const done = list.filter(a => a.completed).length;
+                    return `<button class="atlas-chapter" onclick="window.setAchFilter('${c.id}')">
+                        <img src="assets/illustrations/atlas/ch-${c.id}.svg" alt="">
+                        <span class="atlas-chapter-name">${c.name.replace(/[^\u4e00-\u9fa5A-Za-z0-9 ·]/g, "").trim()}</span>
+                        <span class="atlas-chapter-count">${done} / ${list.length}</span>
+                    </button>`;
+                }).join('');
+            }
+        };
+
         function loadAchievements() {
+            // 兜底：Firestore 尚未返回时，先用默认成就集渲染，避免页面空白
+            if (!window.appData.achievements || !window.appData.achievements.length) {
+                window.appData.achievements = (typeof DEFAULT_ACHIEVEMENTS !== 'undefined' ? DEFAULT_ACHIEVEMENTS : []).slice();
+            }
             const items = window.appData.achievements;
             const total = items.length;
             const lit = items.filter(a => a.completed).length;
@@ -2740,6 +4113,7 @@
             // 用当前筛选条件渲染卡片
             const activeCat = window._achFilterCat || 'all';
             renderAchievementCards(items, activeCat);
+            if (window.renderAtlasCover) window.renderAtlasCover();
         }
 
         function renderFilterBar(items) {
@@ -2761,7 +4135,7 @@
                     : items.filter(a => a.category === c.id && a.completed).length;
                 return `<button class="ach-filter-chip${activeCat === c.id ? ' active' : ''}"
                     onclick="window.setAchFilter('${c.id}')">
-                    ${c.icon} ${c.name} <span class="chip-count">${litCount}/${count}</span>
+                    ${c.name} <span class="chip-count">${litCount}/${count}</span>
                 </button>`;
             }).join('');
         }
@@ -2792,33 +4166,79 @@
                 return;
             }
 
-            container.innerHTML = filtered.map((ach) => {
-                const catColor = CAT_COLORS[ach.category] || CAT_COLORS['together'];
+            // —— 图鉴：语义图案 + 装裱 + 目录号（纯前端呈现层）——
+            const MOTIF_RULES = [
+                [/日出|日落|清晨|夜|星空/, 'sunrise'], [/做饭|晚餐|烘焙|吃|早餐/, 'kitchen'],
+                [/电影|动漫|剧|影院/, 'film'], [/书|读|诗|写/, 'book'],
+                [/火车|飞机|旅途|车站/, 'train'], [/海|浪|沙滩|岛/, 'sea'],
+                [/山|徒步|露营|帐篷/, 'mountain'], [/音乐|唱|弹|歌/, 'music'],
+                [/猫|狗|兔|动物|熊猫/, 'animal'], [/奶茶|咖啡|喝|杯/, 'cup'],
+                [/生日|蛋糕|纪念|周年/, 'cake'], [/花|春|植物|草/, 'flower'],
+                [/雨|伞/, 'umbrella'], [/星|许愿|愿望/, 'star'],
+                [/游戏|挑战|比赛/, 'game'],
+                [/烟花|雪|冬/, 'star'],
+                [/唱|KTV|歌/, 'music'],
+                [/种|植物|多肉/, 'flower'],
+                [/拍|照片|照/, 'film'],
+                [/信|明信片|邮票|邮|写给/, 'letter']
+            ];
+            const motifFor = (t) => { for (const [re, n] of MOTIF_RULES) if (re.test(t || '')) return n; return 'letter'; };
+            const frameFor = (t) => { let h = 0; for (const ch of (t || '')) h = (h * 31 + ch.codePointAt(0)) >>> 0; const r = h % 6; return r === 0 ? 'ticket' : (r === 1 || r === 4 ? 'stamp' : 'specimen'); };
+            const CAT_CODE = { together: 'TOG', his: 'HIS', her: 'HER', challenge: 'CHL', daily: 'DLY', adventure: 'ADV' };
+            const catNo = {}; const noMap = new Map(); items.forEach(a => { catNo[a.category] = (catNo[a.category] || 0) + 1; noMap.set(a, (CAT_CODE[a.category] || 'ACH') + '-' + String(catNo[a.category]).padStart(2, '0')); });
+
+            const cardHtml = (ach) => {
                 const displayIcon = ach.icon || ALL_ICONS[0];
-                const isCompleted = ach.completed;
+                const isCompleted = !!ach.completed;
                 const lockedClass = isCompleted ? 'completed' : 'locked';
                 const escTitle = escapeHtml(ach.title);
-                // 用 title 文本作为 data 属性（直接存原始标题，不走 URL 编码）
                 const titleAttr = escapeHtml(ach.title).replace(/"/g, '&quot;');
-
+                const frame = frameFor(ach.title);
+                const motif = motifFor(ach.title + ' ' + (ach.hint || ''));
                 return `
-                <div class="achievement-card ${lockedClass}"
-                    style="--cat-glow-a:rgba(${catColor.glow},0.25);--cat-glow-b:rgba(${catColor.glow},0.08);"
-                    data-ach-title="${titleAttr}">
-                    <button class="delete-btn" data-ach-title="${titleAttr}" title="删除">×</button>
-                    <div class="ach-sticker-bar" style="background:${catColor.bg};"></div>
-                    <span class="ach-sticker-stamp">✦</span>
-                    <span class="ach-sticker-icon">${displayIcon}</span>
-                    <div class="ach-sticker-title">${escTitle}</div>
-                    <div class="ach-sticker-hint">${escapeHtml(ach.hint)}</div>
+                <div class="achievement-card ${lockedClass} frame-${frame}" data-direct="1"
+                    data-ach-title="${titleAttr}" data-icon="${escapeHtml(displayIcon)}"
+                    onclick="if(!event.target.closest('.delete-btn')){window.toggleAchievementByTitleRaw(this.getAttribute('data-ach-title'));}">
+                    <button class="delete-btn" data-ach-title="${titleAttr}" title="删除"
+                        onclick="event.stopPropagation();window.deleteAchievementByTitleRaw(this.getAttribute('data-ach-title'),event)">×</button>
+                    <span class="ach-seal">${isCompleted ? '已收录' : '未收录'}</span>
+                    <div class="ach-art"><img src="assets/illustrations/atlas/motif-${motif}.svg?v=8" alt="" loading="lazy"></div>
+                    <div class="ach-body">
+                        <span class="ach-cat">${noMap.get(ach) || ''}</span>
+                        <div class="ach-title">${escTitle}</div>
+                        <div class="ach-hint">${escapeHtml(ach.hint)}</div>
+                        ${ach.date ? `<div class="ach-date">${escapeHtml(ach.date)}</div>` : ''}
+                    </div>
                 </div>`;
+            };
+
+            if (catFilter !== 'all') {
+                container.innerHTML = filtered.map(cardHtml).join('');
+                return;
+            }
+            // "全部"视图：按分类分组，组内保持原有卡片样式与点击行为
+            const groups = ACHIEVEMENT_CATEGORIES.map(cat => {
+                const list = filtered.filter(a => a.category === cat.id);
+                if (!list.length) return '';
+                const lit = list.filter(a => a.completed).length;
+                return `<section class="ach-group">
+                    <header class="ach-group-head">
+                        <img class="ach-chapter-art" src="assets/illustrations/atlas/ch-${cat.id}.svg?v=8" alt="">
+                        <span class="ach-group-name">${cat.name.replace(/[^\u4e00-\u9fa5A-Za-z0-9 ·]/g, "").trim()}</span>
+                        <span class="ach-group-count">已点亮 <b>${lit}</b> / ${list.length}</span>
+                    </header>
+                    <div class="ach-group-grid">${list.map(cardHtml).join('')}</div>
+                </section>`;
             }).join('');
+            const others = filtered.filter(a => !ACHIEVEMENT_CATEGORIES.some(c => c.id === a.category));
+            container.innerHTML = groups + (others.length ? `<section class="ach-group"><header class="ach-group-head"><span class="ach-group-name">其他</span><span class="ach-group-count">${others.length} 项</span></header><div class="ach-group-grid">${others.map(cardHtml).join('')}</div></section>` : '');
         }
 
         // 事件委托：成就卡片点击（替代脆弱的 inline onclick）
         document.getElementById('achievementGrid').addEventListener('click', function(e) {
             const card = e.target.closest('.achievement-card');
             if (!card) return;
+            if (card.getAttribute('data-direct') === '1') return;
             const deleteBtn = e.target.closest('.delete-btn');
             if (deleteBtn) {
                 e.stopPropagation();
@@ -2871,7 +4291,8 @@
                 window._lastLocalModify = Date.now();
                 // 先保存到 localStorage 保证不丢，再同步 Firebase
                 saveToLocalStorage(window.appData);
-                saveStateToFirebase();
+                // 同步失败不阻断本地点亮：离线/Firestore 不可用时仍可操作
+                try { saveStateToFirebase(); } catch (e) { console.warn('成就同步失败（本地已保存）', e); }
                 loadAchievements();
             } catch(e) {
                 console.error('成就切换失败:', e);
@@ -2989,19 +4410,12 @@
             stored.starsClicked = (stored.starsClicked || 0) + 1;
             localStorage.setItem('love_diary_visits', JSON.stringify(stored));
             window._visitState = stored;
-            // 每点3颗星猫猫回应一次（节流防刷屏）
-            if (stored.starsClicked % 3 === 0 && Date.now() - _starBubbleThrottle > 3000) {
-                _starBubbleThrottle = Date.now();
-                window.showCatBubble('star');
-            }
-            // 触发条件：一次访问中点击10颗星
-            if (stored.starsClicked >= 10) {
-                triggerAchievementByCondition('羊羊金在人群中牵紧狗狗雅的手');
-            }
+            // [已停用] 点击星星不再触发气泡或成就
         }
 
-        // 触发条件定义（每天最多运行一次）
+        // 触发条件定义（已停用：不自动解锁成就）
         function checkAchievementTriggers() {
+            return;
             // 每天只检查一次，避免切换页面时重复弹窗
             const today = new Date().toISOString().slice(0, 10);
             const lastCheck = localStorage.getItem('ach_trigger_date');
@@ -3050,6 +4464,8 @@
         window._triggeredThisSession = window._triggeredThisSession || new Set();
 
         function triggerAchievementByCondition(title) {
+            // [已停用] 自动解锁与庆祝弹窗：成就只由用户在成就页手动勾选
+            return;
             const ach = window.appData.achievements.find(a => a.title === title);
             if (!ach || ach.completed) return; // 已完成或不存在则跳过
             // 本会话已经触发过，不再重复弹窗
@@ -3086,7 +4502,8 @@
             }
         }
 
-        window.closeAchCelebrate = function() {
+        window.closeAchCelebrate = function () { };
+        window.__oldCloseAchCelebrate = function() {
             document.getElementById('achCelebrateOverlay').classList.remove('show');
             clearTimeout(window._celebrateTimeout);
         };
@@ -3223,8 +4640,8 @@
                 document.getElementById('mtStatAvgStar').textContent = '—';
             }
 
-            // 固定表头
-            const header = `<div class="mt-list-header">
+            // 卡片式档案：不使用表头
+            const header = ''; const _unusedHeader = `<div class="mt-list-header">
                 <span style="text-align:right">#</span>
                 <span>名称</span>
                 <span class="h-tags">甜度 / 冰度 / 口感</span>
@@ -3234,12 +4651,29 @@
             </div>`;
 
             // 空状态
+            // 杯身液面 = 真实杯数 / 600
+            window.loadMtHero = function (total, data) {
+                const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+                set('mtHeroTotal', total);
+                const stars = (data || []).reduce((s, t) => s + (t.star || 0), 0);
+                set('mtHeroAvg', total ? (stars / total).toFixed(1) + '★' : '—');
+                set('mtHeroPct', total ? Math.round(total / 600 * 100) + '%' : '0%');
+                const tea = document.getElementById('mtTea');
+                if (tea) {
+                    const full = 214, level = Math.max(8, Math.min(full, Math.round(total / 600 * full)));
+                    tea.setAttribute('y', String(268 - level));
+                    tea.setAttribute('height', String(level));
+                }
+            };
+
             if (total === 0) {
-                list.innerHTML = header + '<div class="mt-empty"><span class="mt-empty-icon">🧋</span>第一杯还没开始记录，快去喝第一杯吧！</div>';
+                list.innerHTML = '<div class="mt-empty"><span class="mt-empty-icon">🧋</span>第一杯还没开始记录，快去喝第一杯吧！</div>';
+                loadMtHero(0, null);
                 return;
             }
 
-            // 渲染行列表（从新到旧倒序显示，最新在顶）
+            loadMtHero(total, window.milkteaData);
+            // 渲染品鉴卡（从新到旧）
             const rows = [...window.milkteaData].reverse().map((t, revIdx) => {
                 const origIdx = total - 1 - revIdx; // 原始索引，用于详情和删除
                 const num = origIdx + 1;
@@ -3249,14 +4683,13 @@
                     t.ice   ? `<span class="mt-tag ice">${escapeHtml(t.ice)}</span>` : '',
                     t.taste ? t.taste.split('、').map(tx => `<span class="mt-tag taste">${escapeHtml(tx)}</span>`).join('') : '',
                 ].join('');
-                return `<div class="mt-row" onclick="window.openMtDetail(${origIdx})">
-                    <span class="mt-row-num">${num}</span>
-                    <span class="mt-row-name">${escapeHtml(t.name)}${getAuthorTag(t.author)}</span>
-                    <div class="mt-row-tags">${tags}</div>
-                    <span class="mt-row-stars">${starStr}</span>
-                    <span class="mt-row-date">${escapeHtml(t.date || '')}</span>
-                    <button class="mt-row-del" onclick="window.deleteMilkTea(${origIdx}, event)" title="删除">×</button>
-                </div>`;
+                return `<article class="mt-card" onclick="window.openMtDetail(${origIdx})">
+                    <div class="mt-card-top"><span class="mt-num">No.${String(num).padStart(2,'0')}</span><span class="mt-card-stars">${starStr}</span></div>
+                    <h4 class="mt-card-name">${escapeHtml(t.name)}</h4>
+                    <div class="mt-card-tags">${tags}</div>
+                    <div class="mt-card-foot"><span>${getAuthorTag(t.author)}</span><span class="mt-card-date">${escapeHtml(t.date || '')}</span></div>
+                    <button class="mt-card-del" onclick="event.stopPropagation();window.deleteMilkTea(${origIdx}, event)" title="删除">×</button>
+                </article>`;
             }).join('');
 
             list.innerHTML = header + rows;
@@ -3445,5 +4878,19 @@
             initSparkles();
         });
     </script>
+
+<script>
+(function () {
+  function moveAddBtn() {
+    var hero = document.querySelector('#page-milktea .mt-hero');
+    var btn = document.querySelector('#page-milktea .mt-add-btn');
+    if (hero && btn && btn.parentElement !== hero) hero.appendChild(btn);
+  }
+  document.addEventListener('DOMContentLoaded', moveAddBtn);
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-page="milktea"]')) setTimeout(moveAddBtn, 120);
+  }, true);
+})();
+</script>
 </body>
 </html>

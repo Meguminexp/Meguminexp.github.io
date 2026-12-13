@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" fill="none">
+  <rect x="60" y="40" width="290" height="202" fill="#302C28" opacity=".045"/>
+  <path d="M60 242H350L400 300H8Z" fill="#302C28" opacity=".075"/>
+  <path d="M8 62L60 40V242L8 300Z" fill="#302C28" opacity=".06"/>
+  <!-- 椭圆镜 + 镜框 + 反光 -->
+  <ellipse cx="196" cy="120" rx="66" ry="82" fill="#F7F1E7" stroke="#302C28" stroke-width="1.6"/>
+  <ellipse cx="196" cy="120" rx="56" ry="72" stroke="#B3945B" stroke-width="1" opacity=".8"/>
+  <path d="M150 96c26-28 66-34 92-16" stroke="#9BAFAD" stroke-width="1.2" opacity=".7"/>
+  <path d="M196 38v164" stroke="#B3945B" stroke-width=".6" stroke-dasharray="2 5" opacity=".35"/>
+  <!-- 梳妆台：台面 + 台沿 + 腿 + 抽屉 -->
+  <path d="M112 206H280L290 216H102Z" fill="#F7F1E7" stroke="#302C28" stroke-width="1.4"/>
+  <path d="M102 216h188l-3 9H105Z" fill="#EADCC4" stroke="#302C28" stroke-width="1.1"/>
+  <path d="M110 225v38M282 225v38" stroke="#536A55" stroke-width="2.2"/>
+  <rect x="150" y="228" width="90" height="22" fill="#FBF6EC" stroke="#302C28" stroke-width="1"/>
+  <path d="M195 234v6" stroke="#B3945B" stroke-width="2"/>
+  <!-- 台面物：香水瓶、口红、发刷、缎带 -->
+  <path d="M128 182h18v24h-18Z" fill="#F7F1E7" stroke="#536A55" stroke-width="1.1"/>
+  <path d="M133 182v-8h8v8" stroke="#536A55" stroke-width="1"/><path d="M132 190h10" stroke="#984A4A" stroke-width="2" opacity=".7"/>
+  <path d="M160 196v10h10v-10Z" fill="#984A4A" opacity=".8"/><path d="M164 196v-8h2v8" stroke="#B3945B" stroke-width="1"/>
+  <path d="M236 206v-16M236 190c-8-4-10-10-8-16 8 2 10 8 8 16Z" stroke="#536A55" stroke-width="1.1"/>
+  <path d="M252 186c10-6 20-4 26 4-10 4-20 2-26-4Z" stroke="#984A4A" stroke-width="1.1" fill="#FBF6EC"/>
+  <!-- 小凳 -->
+  <path d="M304 214c2-3 30-3 32 0l-3 10h-26Z" fill="#F7F1E7" stroke="#302C28" stroke-width="1.2"/>
+  <path d="M308 224v22M332 224v22" stroke="#536A55" stroke-width="1.6"/>
+  <!-- 右侧花枝 -->
+  <path d="M330 96c8 16 6 34-6 48" stroke="#536A55" stroke-width="1.2"/>
+  <path d="M330 110c-8-2-12-8-12-16 8 2 12 8 12 16ZM326 128c8-2 12-8 12-16-8 2-12 8-12 16Z" stroke="#536A55" stroke-width="1" fill="#F7F1E7"/>
+  <circle cx="330" cy="92" r="3" fill="#984A4A" opacity=".8"/>
+  <ellipse cx="196" cy="264" rx="92" ry="7" fill="#302C28" opacity=".12"/>
+  <ellipse cx="320" cy="248" rx="22" ry="5" fill="#302C28" opacity=".10"/>
+  <g stroke="#302C28" stroke-width=".4" opacity=".08"><path d="M66 52h30M66 64h20M320 50h22M66 200h20M318 196h20"/></g>
+</svg>

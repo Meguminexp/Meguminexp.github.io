@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" fill="none">
+  <rect x="60" y="40" width="290" height="202" fill="#302C28" opacity=".045"/>
+  <path d="M60 242H350L400 300H8Z" fill="#302C28" opacity=".075"/>
+  <path d="M8 62L60 40V242L8 300Z" fill="#302C28" opacity=".06"/>
+  <g stroke="#302C28" stroke-width=".55" opacity=".14"><path d="M60 242L205 150"/><path d="M350 242L205 150"/><path d="M8 300L205 150"/></g>
+  <!-- 地图桌：桌面（大梯形）+ 桌沿 + 四腿 -->
+  <path d="M64 168H330L356 232H40Z" fill="#F7F1E7" stroke="#302C28" stroke-width="1.5"/>
+  <path d="M40 232h316l-3 10H43Z" fill="#EADCC4" stroke="#302C28" stroke-width="1.1"/>
+  <path d="M56 242v34M344 242v34" stroke="#536A55" stroke-width="2.4"/>
+  <path d="M92 242v26M310 242v26" stroke="#536A55" stroke-width="1.3" opacity=".5"/>
+  <!-- 地图：梯形纸 + 路线 + 图钉 -->
+  <path d="M92 182H300L320 220H74Z" fill="#FBF6EC" stroke="#536A55" stroke-width="1.2"/>
+  <path d="M108 200c30-18 58-10 82 4s46 10 70-8" stroke="#984A4A" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <circle cx="108" cy="200" r="3.4" fill="#984A4A"/><circle cx="260" cy="196" r="3.4" fill="#984A4A"/>
+  <path d="M150 214l10-8 8 10" stroke="#536A55" stroke-width=".9"/><path d="M196 186l8 10" stroke="#536A55" stroke-width=".9"/>
+  <!-- 罗盘（左上） -->
+  <circle cx="150" cy="160" r="15" fill="#F7F1E7" stroke="#B3945B" stroke-width="1.3"/>
+  <path d="M150 148v24M138 160h24" stroke="#B3945B" stroke-width=".6" opacity=".6"/>
+  <path d="M150 152l4 8-4-2-4 2Z" fill="#B3945B"/>
+  <!-- 票根 + 图钉盒 -->
+  <rect x="270" y="176" width="40" height="24" fill="#F7F1E7" stroke="#302C28" stroke-width="1" transform="rotate(6 290 188)"/>
+  <path d="M278 184h24M278 190h16" stroke="#302C28" stroke-width=".6" opacity=".5" transform="rotate(6 290 188)"/>
+  <circle cx="310" cy="170" r="4" fill="#B3945B" opacity=".7"/>
+  <!-- 椅子一角（右前景） -->
+  <path d="M330 220v22M330 242l-8 10M330 242l8 10" stroke="#302C28" stroke-width="1.4"/>
+  <ellipse cx="200" cy="270" rx="120" ry="8" fill="#302C28" opacity=".12"/>
+  <g stroke="#302C28" stroke-width=".4" opacity=".08"><path d="M66 52h22M66 64h14M320 52h18M66 200h16"/></g>
+</svg>
