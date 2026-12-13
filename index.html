@@ -2047,6 +2047,70 @@
         #page-christmas .xmas-orn:nth-child(7){ --d:4.8999999999999995; left:41.7%; top:79.2%; --r:-3deg; }
         #page-christmas .xmas-orn:nth-child(8){ --d:5.6; left:63.9%; top:82.9%; --r:7deg; }
 
+
+        /* ===== The Tree of Us 主舞台 ===== */
+        .tou-stage{ display:grid; grid-template-columns:minmax(300px,380px) 1fr; gap:48px;
+            align-items:center; padding:26px 0 10px; }
+        .tou-kicker{ font-family:'Cormorant Garamond',serif; font-size:.72rem; letter-spacing:.3em;
+            text-transform:uppercase; color:#8a7a64; }
+        .tou-title{ font-family:'Cormorant Garamond',serif; font-weight:600; font-size:clamp(2.6rem,4.4vw,4rem);
+            line-height:1.02; color:#20301F; margin:12px 0 8px; }
+        .tou-sub{ font-family:var(--font-handwriting); font-size:1rem; color:#5f5445; }
+        .tou-chapters{ list-style:none; margin:26px 0 0; padding:0; display:grid; gap:2px; }
+        .tou-chapters li{ display:flex; align-items:baseline; gap:12px; padding:7px 0; cursor:pointer;
+            border-bottom:1px solid rgba(120,96,70,.18); }
+        .tou-chapters b{ font-family:'Cormorant Garamond',serif; font-size:.74rem; letter-spacing:.14em; color:#B3945B; }
+        .tou-chapters span{ font-family:var(--font-handwriting); font-size:.98rem; color:#332b22; }
+        .tou-follow{ display:inline-block; margin-top:22px; font-size:.76rem; letter-spacing:.14em;
+            color:#984A4A; text-decoration:none; border-bottom:1px solid rgba(152,74,74,.4); padding-bottom:3px; }
+        .tou-scene{ position:relative; width:100%; max-width:540px; aspect-ratio:720/1100; max-height:calc(100vh - 180px); justify-self:center;
+            background:radial-gradient(70% 60% at 50% 30%, #243F30 0%, #172B21 55%, #0F1D17 100%);
+            border:1px solid rgba(199,166,106,.28); border-radius:2px; overflow:hidden; }
+        .tou-scene .layer{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+        .tou-scene .layer:nth-child(1){ opacity:.85; filter:brightness(.9); }
+        .tou-scene .layer:nth-child(2){ filter:brightness(1.06); }
+        .tou-scene::after{ content:''; position:absolute; inset:0; z-index:5; pointer-events:none;
+            background:radial-gradient(38% 62% at 50% 46%, rgba(6,16,12,.55) 0%, rgba(6,16,12,.25) 45%, transparent 72%); }
+        .tou-ground{ position:absolute; left:-6%; right:-6%; bottom:-2%; height:14%;
+            background:radial-gradient(60% 100% at 50% 100%, #E9F0EA 0%, #C9D8C6 62%, transparent 78%);
+            opacity:.42; border-radius:50% 50% 0 0; }
+        .tou-lights{ z-index:8; pointer-events:none; }
+        .tou-star{ position:absolute; left:50%; top:1.6%; width:15%; transform:translateX(-50%); z-index:9; }
+        .tou-orns{ position:absolute; inset:0; z-index:6; }
+        .tou-orn{ position:absolute; transform:translate(-50%,-50%); border-radius:50%; overflow:hidden;
+            border:2px solid #C7A66A; box-shadow:0 10px 20px rgba(0,0,0,.55), 0 2px 4px rgba(0,0,0,.4); cursor:pointer;
+            filter:drop-shadow(0 6px 8px rgba(0,0,0,.45));
+            background:#F3EBDD; }
+        .tou-orn img{ width:100%; height:100%; object-fit:cover; display:block; }
+        .tou-orn::before{ content:''; position:absolute; left:50%; bottom:100%; width:1.5px; height:16px;
+            background:linear-gradient(#C7A66A,rgba(199,166,106,.3)); transform:translateX(-50%); }
+        @media (max-width:899px){
+            .tou-stage{ grid-template-columns:1fr; gap:14px; }
+            .tou-scene{ max-width:420px; }
+            .tou-chapters{ grid-template-columns:1fr 1fr; display:grid; }
+        }
+
+
+        .xmas-legacy-tree{ display:none !important; }
+        /* 下方区块：纸面统一 */
+        #page-christmas .xmas-block{ padding:34px 0 6px; }
+        #page-christmas .xmas-block-head{ margin-bottom:18px; gap:14px; }
+        #page-christmas .xmas-block-head h2{ font-family:var(--font-handwriting); font-size:1.28rem; color:#302C28; }
+        #page-christmas .xmas-rule{ background:linear-gradient(90deg, rgba(120,96,70,.35), transparent); }
+        #page-christmas .xmas-post{ background:#FBF6EC; color:#332b22; border:1px solid rgba(120,96,70,.22);
+            box-shadow:0 8px 18px rgba(60,45,30,.10); }
+        #page-christmas .xmas-post:hover{ transform:translateY(-3px); box-shadow:0 14px 26px rgba(60,45,30,.16); }
+        #page-christmas .xmas-post .x-date{ color:#984A4A; }
+        #page-christmas .xmas-post .x-loc{ color:#8a7a64; }
+        #page-christmas .xmas-strip figure{ background:#FBF6EC; border:1px solid rgba(120,96,70,.22);
+            box-shadow:0 8px 18px rgba(60,45,30,.10); }
+        #page-christmas .xmas-letter{ background:#FBF6EC; color:#332b22; border:1px solid rgba(120,96,70,.22);
+            box-shadow:0 12px 26px rgba(60,45,30,.12); }
+        #page-christmas .xmas-letter button{ background:#984A4A; }
+        #page-christmas .xmas-closing{ border-top-color:rgba(120,96,70,.22); }
+        #page-christmas .xmas-closing p{ color:#6F6455; }
+        #page-christmas .xmas-back{ color:#984A4A; border-color:rgba(152,74,74,.45); }
+
         /* ==========================================================
            季节外观系统 v4：original / winter / christmas
            ========================================================== */
@@ -2710,7 +2774,33 @@
 
     <!-- ================= 圣诞小屋 / The December Post Office ================= -->
     <section class="page" id="page-christmas">
-        <div class="xmas-cover">
+
+        <section class="tou-stage" id="touStage">
+            <div class="tou-copy">
+                <p class="tou-kicker">Love Diary · Christmas</p>
+                <h1 class="tou-title">The Tree of Us</h1>
+                <p class="tou-sub">Every branch holds a memory.</p>
+                <ul class="tou-chapters">
+                    <li onclick="document.getElementById('xmasTimeline')?.scrollIntoView({behavior:'smooth',block:'center'})"><b>01</b><span>Memories</span></li>
+                    <li onclick="document.getElementById('xmasTree')?.scrollIntoView({behavior:'smooth',block:'center'})"><b>02</b><span>Keepsakes</span></li>
+                    <li onclick="document.getElementById('xmasStrip')?.scrollIntoView({behavior:'smooth',block:'center'})"><b>03</b><span>Wishes</span></li>
+                    <li onclick="document.getElementById('xmasLetter')?.scrollIntoView({behavior:'smooth',block:'center'})"><b>04</b><span>Little Rituals</span></li>
+                </ul>
+                <a class="tou-follow" href="#xmasTree">Follow the lights ↓</a>
+            </div>
+            <div class="tou-scene">
+                <img class="layer" src="assets/tree-of-us/tree/tree-back.svg?v=8" alt="">
+                <img class="layer" src="assets/tree-of-us/tree/tree-middle.svg?v=8" alt="">
+                <div class="tou-ground"></div>
+                <img class="layer" src="assets/tree-of-us/tree/tree-trunk.svg?v=8" alt="">
+                <img class="layer" src="assets/tree-of-us/tree/tree-front.svg?v=8" alt="">
+                <div class="tou-orns" id="touOrns"></div>
+                <img class="layer tou-lights" src="assets/tree-of-us/tree/fairy-light-wire.svg?v=8" alt="">
+                <img class="tou-star" src="assets/tree-of-us/tree/star-topper.svg?v=8" alt="">
+            </div>
+        </section>
+
+        <div class="xmas-cover" style="display:none">
             <div class="xmas-cover-copy">
                 <p class="xmas-kicker">The December Post Office</p>
                 <h1 class="xmas-title">A December Together</h1>
@@ -2728,12 +2818,12 @@
             <div class="xmas-timeline" id="xmasTimeline"></div>
         </section>
 
-        <section class="xmas-block">
+        <section class="xmas-block xmas-legacy-tree">
             <header class="xmas-block-head">
                 <h2>挂在树上的小回忆</h2>
                 <span class="xmas-rule"></span>
             </header>
-            <div class="xmas-tree" id="xmasTree">
+            <div class="xmas-tree" id="xmasTree" style="display:none">
                 <img class="xmas-tree-art" src="assets/illustrations/xmas/tree.svg?v=9" alt="">
                 <div class="xmas-ornaments" id="xmasOrnaments"></div>
             </div>
@@ -3823,6 +3913,23 @@
                         <img class="x-pm" src="assets/seasonal/christmas/vintage-postmark.svg" alt="">
                     </article>`).join('') || `<p class="xmas-empty">还没有回忆可以盖上邮戳。</p>`;
                 tl.querySelectorAll('.xmas-post').forEach(el => {
+                    el.addEventListener('click', () => window.openPhotoModal(Number(el.dataset.idx)));
+                });
+            }
+
+
+            // ---- 主舞台：树上 6 个记忆挂饰 ----
+            const tou = document.getElementById('touOrns');
+            if (tou) {
+                const HP = [[37.7, 30.6], [64.3, 34.8], [30.6, 45.6], [71.3, 49.8], [23.7, 60.7], [78.2, 64.9]];
+                const size = [52,44,48,40,50,42];
+                tou.innerHTML = photos.slice(0, 6).map((p, i) => {
+                    const h = HP[i], d = size[i];
+                    return `<figure class="tou-orn" data-idx="${idxOf(p)}" title="${esc(p.caption || '回忆')}"
+                        style="left:${h[0]}%;top:${h[1]}%;width:${d}px;height:${d}px">
+                        <img src="${p.src}" alt=""></figure>`;
+                }).join('');
+                tou.querySelectorAll('.tou-orn').forEach(el => {
                     el.addEventListener('click', () => window.openPhotoModal(Number(el.dataset.idx)));
                 });
             }
