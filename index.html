@@ -2111,6 +2111,26 @@
         #page-christmas .xmas-closing p{ color:#6F6455; }
         #page-christmas .xmas-back{ color:#984A4A; border-color:rgba(152,74,74,.45); }
 
+
+        /* 手机端顶部：品牌 / 季节 / 导航 三行不重叠 */
+        @media (max-width:899px){
+            .nav-container{ display:flex; flex-wrap:wrap; align-items:center;
+                row-gap:6px; column-gap:10px; padding:10px 12px 8px; }
+            .nav-logo{ flex:1 1 auto; font-size:1.1rem; padding:0; border:0; }
+            .nav-container [class*="season"]{ flex:0 0 auto; margin-left:auto; }
+            .nav-menu{ flex:1 1 100%; order:3; display:flex; flex-wrap:wrap; gap:8px 18px; margin:0;
+                padding:4px 0 2px; overflow:visible; }
+            .nav-menu::-webkit-scrollbar{ display:none; }
+            .nav-item{ white-space:nowrap; flex:0 0 auto; font-size:.8rem; padding:6px 8px; }
+        }
+
+
+        @media (max-width:899px){
+            .page{ padding-top:13.5rem; }
+            .season-row{ position:static !important; margin-left:auto; order:2; }
+            .nav-menu{ order:3; }
+        }
+
         /* ==========================================================
            季节外观系统 v4：original / winter / christmas
            ========================================================== */
