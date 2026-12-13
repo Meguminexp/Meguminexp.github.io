@@ -4162,8 +4162,9 @@
             const lit = items.filter(a => a.completed).length;
 
             // 更新计数器
-            document.getElementById('achLitCount').textContent = lit;
-            document.getElementById('achTotalCount').textContent = total;
+            const _setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            _setTxt('achLitCount', lit);
+            _setTxt('achTotalCount', total);
 
             // 渲染分类筛选栏
             renderFilterBar(items);
@@ -4353,7 +4354,7 @@
                 try { saveStateToFirebase(); } catch (e) { console.warn('成就同步失败（本地已保存）', e); }
                 loadAchievements();
             } catch(e) {
-                console.error('成就切换失败:', e);
+                console.error('成就切换失败:', e && e.stack ? e.stack : e);
                 alert('操作出错了，刷新页面试试看~');
             }
         }
@@ -4543,6 +4544,8 @@
         }
 
         function showAchCelebrate(ach) {
+            // 设计规则：不使用庆祝弹窗；弹窗 DOM 已移除，直接返回
+            if (!document.getElementById('achCelebrateOverlay')) return;
             document.getElementById('achCelebrateIcon').textContent = ach.icon || '🌟';
             document.getElementById('achCelebrateTitle').textContent = ach.title;
             document.getElementById('achCelebrateDetail').textContent = ach.detail || '又一颗星星被点亮了！';
