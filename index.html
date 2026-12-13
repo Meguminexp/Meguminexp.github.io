@@ -2013,6 +2013,29 @@
             width:min(340px,86%); height:auto; display:block; pointer-events:none; }
         #page-christmas .xmas-ornaments{ position:absolute; inset:0; }
 
+
+        /* 圣诞树：容器与树同比例，挂饰按树上的钩位坐标定位 */
+        #page-christmas .xmas-tree{ position:relative; width:min(360px,88%); aspect-ratio:360/520;
+            margin:8px auto 0; min-height:0; display:block; }
+        #page-christmas .xmas-tree-art{ position:absolute; inset:0; width:100%; height:100%;
+            object-fit:contain; pointer-events:none; }
+        #page-christmas .xmas-ornaments{ position:absolute; inset:0; }
+        #page-christmas .xmas-orn{ position:absolute; width:46px; height:46px; margin:0; padding:0;
+            border-radius:50%; overflow:hidden; border:2px solid #F3EAD7; background:#EFE5D5;
+            box-shadow:0 5px 12px rgba(20,38,29,.35); transform:translate(-50%,-50%) rotate(var(--r,0deg));
+            cursor:pointer; }
+        #page-christmas .xmas-orn img{ width:100%; height:100%; object-fit:cover; display:block; }
+        #page-christmas .xmas-orn::before{ content:''; position:absolute; left:50%; bottom:100%;
+            width:1.5px; height:16px; background:#E9D8A6; transform:translateX(-50%); }
+        #page-christmas .xmas-orn:nth-child(1){ left:38.9%; top:27.1%; --r:-6deg; }
+        #page-christmas .xmas-orn:nth-child(2){ left:62.8%; top:30.8%; --r:5deg; }
+        #page-christmas .xmas-orn:nth-child(3){ left:33.3%; top:46.3%; --r:-4deg; }
+        #page-christmas .xmas-orn:nth-child(4){ left:69.4%; top:50.0%; --r:6deg; }
+        #page-christmas .xmas-orn:nth-child(5){ left:27.8%; top:65.4%; --r:-7deg; }
+        #page-christmas .xmas-orn:nth-child(6){ left:74.4%; top:69.8%; --r:4deg; }
+        #page-christmas .xmas-orn:nth-child(7){ left:41.7%; top:79.2%; --r:-3deg; }
+        #page-christmas .xmas-orn:nth-child(8){ left:63.9%; top:82.9%; --r:7deg; }
+
         /* ==========================================================
            季节外观系统 v4：original / winter / christmas
            ========================================================== */
@@ -2514,7 +2537,7 @@
                     <div><b id="wishBloom">—</b><span>已开花</span></div>
                 </div>
             </div>
-            <div class="wish-cover-art"><img src="assets/illustrations/wishes/greenhouse.svg?v=8" alt=""></div>
+            <div class="wish-cover-art"><img src="assets/illustrations/wishes/greenhouse.svg?v=9" alt=""></div>
         </section>
 
         <div class="wish-scene">
@@ -2601,7 +2624,7 @@
                 </div>
             </div>
             <div class="atlas-cover-art">
-                <img src="assets/illustrations/atlas/ch-together.svg?v=8" alt="">
+                <img src="assets/illustrations/atlas/ch-together.svg?v=9" alt="">
             </div>
         </section>
         <div class="atlas-chapters" id="atlasChapters"></div>
@@ -2686,7 +2709,7 @@
                 <span class="xmas-rule"></span>
             </header>
             <div class="xmas-tree" id="xmasTree">
-                <img class="xmas-tree-art" src="assets/illustrations/xmas/tree.svg?v=8" alt="">
+                <img class="xmas-tree-art" src="assets/illustrations/xmas/tree.svg?v=9" alt="">
                 <div class="xmas-ornaments" id="xmasOrnaments"></div>
             </div>
         </section>
@@ -4202,7 +4225,7 @@
                     <button class="delete-btn" data-ach-title="${titleAttr}" title="删除"
                         onclick="event.stopPropagation();window.deleteAchievementByTitleRaw(this.getAttribute('data-ach-title'),event)">×</button>
                     <span class="ach-seal">${isCompleted ? '已收录' : '未收录'}</span>
-                    <div class="ach-art"><img src="assets/illustrations/atlas/motif-${motif}.svg?v=8" alt="" loading="lazy"></div>
+                    <div class="ach-art"><img src="assets/illustrations/atlas/motif-${motif}.svg?v=9" alt="" loading="lazy"></div>
                     <div class="ach-body">
                         <span class="ach-cat">${noMap.get(ach) || ''}</span>
                         <div class="ach-title">${escTitle}</div>
@@ -4223,7 +4246,7 @@
                 const lit = list.filter(a => a.completed).length;
                 return `<section class="ach-group">
                     <header class="ach-group-head">
-                        <img class="ach-chapter-art" src="assets/illustrations/atlas/ch-${cat.id}.svg?v=8" alt="">
+                        <img class="ach-chapter-art" src="assets/illustrations/atlas/ch-${cat.id}.svg?v=9" alt="">
                         <span class="ach-group-name">${cat.name.replace(/[^\u4e00-\u9fa5A-Za-z0-9 ·]/g, "").trim()}</span>
                         <span class="ach-group-count">已点亮 <b>${lit}</b> / ${list.length}</span>
                     </header>

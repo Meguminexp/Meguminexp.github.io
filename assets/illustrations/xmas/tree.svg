@@ -20,21 +20,8 @@
     <path d="M120 300l18 8M140 316l-16 8M242 300l-18 8M220 316l16 8"/>
   </g>
   <!-- 挂饰：红 / 金 / 奶油 三色 -->
-  <g stroke-width="1.2">
-    <path d="M140 150v-12M226 168v-12M120 250v-14M250 268v-12M100 350v-14M268 372v-12M150 420v-14M230 440v-14" stroke="#E9D8A6"/>
-    <circle cx="140" cy="152" r="9" fill="#B8453F" stroke="#7E2A26"/>
-    <circle cx="226" cy="170" r="8" fill="#D9A93C" stroke="#9C7423"/>
-    <circle cx="120" cy="252" r="9" fill="#F3EAD7" stroke="#B3945B"/>
-    <circle cx="250" cy="270" r="8" fill="#B8453F" stroke="#7E2A26"/>
-    <circle cx="100" cy="352" r="10" fill="#D9A93C" stroke="#9C7423"/>
-    <circle cx="268" cy="374" r="9" fill="#F3EAD7" stroke="#B3945B"/>
-    <circle cx="150" cy="422" r="8" fill="#B8453F" stroke="#7E2A26"/>
-    <circle cx="230" cy="442" r="9" fill="#D9A93C" stroke="#9C7423"/>
-  </g>
-  <g fill="#FBF6EC" opacity=".85">
-    <circle cx="144" cy="146" r="2"/><circle cx="230" cy="164" r="1.8"/><circle cx="124" cy="246" r="2"/>
-    <circle cx="254" cy="264" r="1.8"/><circle cx="104" cy="346" r="2.2"/><circle cx="272" cy="368" r="2"/>
-  </g>
+  
+  
   <!-- 灯串 -->
   <path d="M108 220c24 18 62 18 86 0s58-16 82 0" stroke="#E9C46A" stroke-width="1" stroke-dasharray="1 9" opacity=".9"/>
   <path d="M92 320c32 22 82 22 116 0s64-20 96 0" stroke="#E9C46A" stroke-width="1" stroke-dasharray="1 9" opacity=".9"/>
