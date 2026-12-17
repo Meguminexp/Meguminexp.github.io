@@ -36,10 +36,10 @@
 ### 0.5 页面切换
 `showPage(name)`：先移除所有 `.page` 的 `visible`，500ms 后移除 `active`，550ms 后给目标加 `active`，600ms 加 `visible`（0.8s 淡入 + 位移）。切换时同步 `body[data-active-page]`（驱动页面主题变量）、导航激活态、`window.scrollTo(0,0)`。
 
-### 0.6 季节外观（Original / Winter / Christmas）
-- 控制：账本脊内「外观 原色 · 冬日 · 圣诞」三段按钮（`.season-btn[data-season-value]`）。
-- 机制：`html[data-season="..."]` 切换；各页通过 `body[data-active-page]` + 季节选择器覆盖 `--text-primary/--accent/--nav-bg` 与页面背景；切换即时生效（无刷新），写入 `localStorage`，并派发 `seasonchange` 事件。
-- 迁移：旧值 `off` → `original`；默认 `original`（不自动套季节）。
+### 0.6 外观（固定原色）
+- 按最新要求：**仅保留原色外观**；导航中的「外观 原色 · 冬日 · 圣诞」切换行已移除，不再提供冬日/圣诞全局外观切换按钮。
+- 机制：页面加载时固定 `html[data-season="original"]`，并清除历史 `localStorage.love_diary_season`；旧季节选择器保留为不生效的历史样式，不作用于任何页面。
+- `#page-christmas`（The Tree of Us）自带独立的冬夜场景视觉，与全局「外观」开关无关。
 - 装饰层：冬日=细雪 + 冷色；圣诞=金色灯串（账本脊右缘 8px 渐变点）+ 标题旁邮戳（`::after` 34px SVG）+ 深色页印章改金、浅色页改松绿。
 
 ### 0.7 已停用的自动弹窗
@@ -208,7 +208,7 @@
 
 ## 11. 验证基线
 
-- 2026-12 更新：`tools/tree_verify.mjs` 在本地无头 Chrome（1440×900 桌面 / 390×844 移动）执行 23 项检查，23/23 通过：主树结构/真实计数、悬停 tip 与 zone 高亮、索引/返回、Canopy 开原图灯箱、Cabinet 分类筛选与手动收录/取下、Tea 真实统计与原详情、Letter 最新便签、愿望按钮接线、声音开关、三个功能页渲染与弹窗、移动端无横向滚动/导航避让/触控尺寸、空状态、三套季节外观与停用弹窗。结果存于 `docs/tree-of-us/verification-report.json`。
+- 2026-12 更新：`tools/tree_verify.mjs` 在本地无头 Chrome（1440×900 桌面 / 390×844 移动）执行 23 项检查，23/23 通过：主树结构/真实计数、悬停 tip 与 zone 高亮、索引/返回、Canopy 开原图灯箱、Cabinet 分类筛选与手动收录/取下、Tea 真实统计与原详情、Letter 最新便签、愿望按钮接线、声音开关、三个功能页渲染与弹窗、移动端无横向滚动/导航避让/触控尺寸、空状态、外观固定原色且切换控件已移除、停用弹窗。结果存于 `docs/tree-of-us/verification-report.json`。
 - 原有 266 个基线文件哈希逐一比对：变更 0、缺失 0（`.refine-backup/assets-before.sha256`）。
 - 内联模块脚本 `node --check` 通过；`assets/tree-of-us/**/*.svg` 全部通过 `xmllint`。
 - 本地测试环境无法连接 Cloud Firestore：数据读写回归以运行时内存示例数据验证 DOM 与事件接线，不向 Firestore 写入 mock 数据；真实在线读写未在本次本地环境实测。

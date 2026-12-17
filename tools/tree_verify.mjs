@@ -234,6 +234,9 @@ check('tea hearth: real stats + recent records + original detail modal', v.view 
 
 // 7) letter nook latest note
 v = await cdp.evaluate(`(async () => {
+  window.__touApplySample();
+  window.renderChristmasRoom();
+  await new Promise(r=>setTimeout(r,150));
   document.querySelector('.tou-view-tea .tou-back').click();
   await new Promise(r=>setTimeout(r,400));
   document.querySelector('.tou-node-letter').click();
@@ -377,22 +380,19 @@ for (const name of ['canopy','wishes','tea','letter']) {
   await cdp.screenshot(path.join(outDir, `empty-${name}.png`), false);
 }
 
-// 12) season switching + disabled popups remain intact
+// 12) appearance fixed to original colour + switcher removed + popups disabled
 v = await cdp.evaluate(`(async () => {
   const root = document.documentElement;
-  document.querySelector('.season-btn[data-season-value="winter"]').click();
-  const winter = root.dataset.season;
-  document.querySelector('.season-btn[data-season-value="christmas"]').click();
-  const xmas = root.dataset.season;
-  document.querySelector('.season-btn[data-season-value="original"]').click();
-  const original = root.dataset.season;
+  const seasonBefore = root.dataset.season;
+  const hasSwitcher = !!document.querySelector('.season-row, .season-btn, [data-season-value]');
+  const storedSeason = localStorage.getItem('love_diary_season');
   window.showCatBubble('page', 100);
-  await new Promise(r=>setTimeout(r,120));
+  await new Promise(r => setTimeout(r, 120));
   const noBubble = !document.getElementById('catBubble').classList.contains('show');
   const noCelebrate = !document.querySelector('#achCelebrateOverlay.show, #easterEggModal.show');
-  return {winter, xmas, original, noBubble, noCelebrate};
+  return { seasonBefore, hasSwitcher, storedSeason, noBubble, noCelebrate };
 })()`);
-check('regression: three seasonal skins switch & persist; popups stay disabled', v.winter === 'winter' && v.xmas === 'christmas' && v.original === 'original' && v.noBubble && v.noCelebrate, v);
+check('appearance fixed to original, switcher removed; popups stay disabled', v.seasonBefore === 'original' && !v.hasSwitcher && v.storedSeason === null && v.noBubble && v.noCelebrate, v);
 
 const passed = results.filter(r => r.pass).length;
 console.log(`\n${passed}/${results.length} checks passed`);

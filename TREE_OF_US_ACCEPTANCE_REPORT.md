@@ -75,7 +75,7 @@
 | 20 | 移动端导航高度变量避让，章节栏不被遮挡（navH 190 / var 190） | PASS |
 | 21 | 移动端星顶可见；挂饰触控宽度 ≥ 40px | PASS |
 | 22 | 0 数据空状态：空挂饰/空章节/空信纸/0 cups，无假内容 | PASS |
-| 23 | 三套季节外观切换 + 停用弹窗保持关闭 | PASS |
+| 23 | 外观固定原色、切换控件已移除、本地季节键已清理 + 停用弹窗保持关闭 | PASS |
 
 ### 静态校验
 - 内联模块脚本：`node --check` 通过（1 个 module script + 8 个普通 script 全部语法通过）。
@@ -84,7 +84,7 @@
 
 ### 内容与功能保留
 - 未修改任何 Firestore 字段、集合、权限判断、Cloudinary 上传参数或原图片 URL。
-- 保留：双身份登录（3 处密码校验代码未动）、七页切换、相册灯箱/上传/编辑/删除、愿望增删勾选、成就六类筛选/权限/手动点亮/删除/新增、奶茶新增/详情/删除、三套季节外观与持久化、便签增删。
+- 保留：双身份登录（3 处密码校验代码未动）、七页切换、相册灯箱/上传/编辑/删除、愿望增删勾选、成就六类筛选/权限/手动点亮/删除/新增、奶茶新增/详情/删除、便签增删；按最新要求移除全部外观切换控件并固定原色外观。
 - 复用原函数：`openPhotoModal`、`toggleAchievementByTitleRaw`、`deleteAchievementByTitleRaw`、`toggleWish`、`openMtDetail`、`showPage`。
 - 停用项继续保持：自动成就解锁、庆祝弹窗、随机猫猫气泡、随机星空文案、自动声音/自动弹层（验证脚本已测 `showCatBubble` 与遮罩）。
 - 新增只读数据字段暴露：`window.TOU_RELATIONSHIP_START = RELATIONSHIP_START`；为验证/调试暴露 `window.loadWishes/loadAchievements/loadMilkTea/renderAchievementCards`，不改变业务逻辑。

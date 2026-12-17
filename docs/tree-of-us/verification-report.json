@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-17T13:34:40.826Z",
+  "date": "2026-12-17T13:54:35.497Z",
   "passed": 23,
   "total": 23,
   "results": [
@@ -233,31 +233,31 @@
           "overflowX": false,
           "scrollW": 390,
           "innerW": 390,
-          "barTop": 239
+          "barTop": 190
         },
         "cabinet": {
           "overflowX": false,
           "scrollW": 390,
           "innerW": 390,
-          "barTop": 241
+          "barTop": 192
         },
         "wishes": {
           "overflowX": false,
           "scrollW": 390,
           "innerW": 390,
-          "barTop": 236
+          "barTop": 187
         },
         "tea": {
           "overflowX": false,
           "scrollW": 390,
           "innerW": 390,
-          "barTop": 236
+          "barTop": 187
         },
         "letter": {
           "overflowX": false,
           "scrollW": 390,
           "innerW": 390,
-          "barTop": 235
+          "barTop": 187
         }
       }
     },
@@ -265,8 +265,8 @@
       "name": "mobile: fixed nav height applied; branch bars clear the nav",
       "pass": true,
       "detail": {
-        "navH": 225,
-        "navVar": "226px",
+        "navH": 176,
+        "navVar": "177px",
         "report": {
           "main": {
             "overflowX": false,
@@ -278,31 +278,31 @@
             "overflowX": false,
             "scrollW": 390,
             "innerW": 390,
-            "barTop": 239
+            "barTop": 190
           },
           "cabinet": {
             "overflowX": false,
             "scrollW": 390,
             "innerW": 390,
-            "barTop": 241
+            "barTop": 192
           },
           "wishes": {
             "overflowX": false,
             "scrollW": 390,
             "innerW": 390,
-            "barTop": 236
+            "barTop": 187
           },
           "tea": {
             "overflowX": false,
             "scrollW": 390,
             "innerW": 390,
-            "barTop": 236
+            "barTop": 187
           },
           "letter": {
             "overflowX": false,
             "scrollW": 390,
             "innerW": 390,
-            "barTop": 235
+            "barTop": 187
           }
         }
       }
@@ -311,7 +311,7 @@
       "name": "mobile: star topper visible below nav; ornament touch targets >= 40px",
       "pass": true,
       "detail": {
-        "starTop": 275,
+        "starTop": 226,
         "minNodeW": 40
       }
     },
@@ -341,12 +341,12 @@
       }
     },
     {
-      "name": "regression: three seasonal skins switch & persist; popups stay disabled",
+      "name": "appearance fixed to original, switcher removed; popups stay disabled",
       "pass": true,
       "detail": {
-        "winter": "winter",
-        "xmas": "christmas",
-        "original": "original",
+        "seasonBefore": "original",
+        "hasSwitcher": false,
+        "storedSeason": null,
         "noBubble": true,
         "noCelebrate": true
       }

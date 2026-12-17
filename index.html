@@ -2418,6 +2418,8 @@
             overflow-x:clip;
         }
         body[data-active-page="christmas"]{ background:#0b1913 !important; }
+        /* Appearance is fixed to original colour; no seasonal switcher UI. */
+        .season-row, .season-btn, .season-sprig, .season-seg{ display:none !important; }
         body[data-active-page="christmas"] .nav-item-xmas.active{
             color:#FFF0D4 !important; background:rgba(139,52,64,.34) !important;
             box-shadow:inset 3px 0 0 #C7A66A !important;
@@ -4263,42 +4265,11 @@
     </style>
 
     <script>
-    /* 冬日氛围层：12 月默认开启，导航按钮可随时关闭，选择存本地 */
+    /* 外观固定为「原色」：不再提供冬日/圣诞外观切换，并清理历史本地偏好 */
     (function () {
-        var KEY = 'love_diary_season';
-        var MODES = ['original', 'winter', 'christmas'];
-        var saved = null;
-        try { saved = localStorage.getItem(KEY); } catch (e) {}
-        // 兼容旧值：'off' → original，'winter' → winter；默认原色（不自动套用季节）
-        if (saved === 'off') saved = 'original';
-        var mode = MODES.indexOf(saved) >= 0 ? saved : 'original';
         var root = document.documentElement;
-        root.dataset.season = mode;
-
-        function bind() {
-            var btns = Array.prototype.slice.call(document.querySelectorAll('.season-btn'));
-            if (!btns.length) return;
-            function sync() {
-                btns.forEach(function (b) {
-                    var on = b.getAttribute('data-season-value') === root.dataset.season;
-                    b.classList.toggle('on', on);
-                    b.setAttribute('aria-checked', on ? 'true' : 'false');
-                });
-            }
-            sync();
-            btns.forEach(function (b) {
-                b.addEventListener('click', function () {
-                    var v = b.getAttribute('data-season-value');
-                    root.dataset.season = v;
-                    try { localStorage.setItem(KEY, v); } catch (e) {}
-                    sync();
-                    document.dispatchEvent(new CustomEvent('seasonchange', { detail: { mode: v } }));
-                });
-            });
-            document.addEventListener('seasonchange', sync);
-        }
-        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
-        else bind();
+        root.dataset.season = 'original';
+        try { localStorage.removeItem('love_diary_season'); } catch (e) {}
     })();
     </script>
 </head>
@@ -4334,14 +4305,6 @@
     <nav class="nav-container">
         <a href="#" class="nav-logo" onclick="window.showPage('home')">Love Diary</a>
         <span id="navIdentity" style="font-size:1.2rem;opacity:0.7;cursor:default;user-select:none;" title="当前身份"></span>
-        <div class="season-row">
-            <span class="season-label">外观</span>
-            <div class="season-seg" role="radiogroup" aria-label="季节外观">
-                <button type="button" data-season-value="original" class="season-btn on">原色</button>
-                <button type="button" data-season-value="winter" class="season-btn">冬日</button>
-                <button type="button" data-season-value="christmas" class="season-btn">圣诞</button>
-            </div>
-        </div>
         <div class="nav-menu">
             <button class="nav-item active" data-page="home">情绪星空</button>
             <button class="nav-item" data-page="photos">光影相册</button>
@@ -4350,7 +4313,6 @@
             <button class="nav-item" data-page="messages">便签角落</button>
             <button class="nav-item" data-page="milktea">🧋 奶茶日志</button>
             <button class="nav-item nav-item-xmas" data-page="christmas">🎄 The Tree of Us</button>
-            <span class="season-sprig" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 38V12" stroke="#5d6b52" stroke-width="1.6"/><path d="M20 30c-7-1-11-6-12-11 6 1 11 4 12 11Z" fill="#4c5c44"/><path d="M20 22c7-1 11-6 12-11-6 1-11 4-12 11Z" fill="#3f4f39"/><path d="M20 16c-5-1-8-4-9-8 5 1 8 3 9 8Z" fill="#55654b"/><circle cx="20" cy="11" r="1.6" fill="#c9a15c"/></svg></span>
 
         </div>
     </nav>
