@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 320" width="460" height="320" fill="none" ><defs><linearGradient id="cePaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCF7EC"/><stop offset="1" stop-color="#E0D1B9"/></linearGradient></defs>
+<ellipse cx="236" cy="298" rx="176" ry="14" fill="#06120D" opacity=".3"/>
+<rect x="34" y="52" width="392" height="236" rx="4" fill="url(#cePaper)" stroke="#B8A388" stroke-width="1.5"/>
+<path d="M34 54 L230 176 L426 54" fill="#F3E9D8" stroke="#B8A388" stroke-width="1.4"/>
+<path d="M34 286 L184 174 M426 286 L276 174" stroke="#CBBBA2" stroke-width="1.1" opacity=".75"/>
+<path d="M34 54 L184 176 L230 206 L276 176 L426 54" fill="none" stroke="#C7A66A" stroke-width="1" opacity=".35"/>
+<g transform="translate(190 140) scale(.8)"><circle cx="50" cy="50" r="38" fill="#7A2D38" stroke="#4E1721" stroke-width="2"/>
+<circle cx="50" cy="50" r="30" fill="#8B3440" stroke="#B65360" stroke-width="1.6" opacity=".9"/>
+<circle cx="50" cy="50" r="22" fill="none" stroke="#E0A2A8" stroke-width=".9" opacity=".45" stroke-dasharray="1 4"/>
+<path d="M50 32 L54 44 L67 44 L57 52 L61 64 L50 57 L39 64 L43 52 L33 44 L46 44 Z" fill="#C7A66A" stroke="#F4DFAD" stroke-width="1"/>
+<path d="M28 34 C34 24 44 20 54 20" stroke="#D98B93" stroke-width="3" stroke-linecap="round" opacity=".4" fill="none"/></g>
+</svg>

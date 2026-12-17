@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 380" width="100" height="380" fill="none" ><defs><linearGradient id="velvet" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#B14C59"/><stop offset=".42" stop-color="#8B3440"/>
+  <stop offset=".78" stop-color="#682330"/><stop offset="1" stop-color="#4C1722"/></linearGradient></defs>
+<path d="M34 4 C44 70 24 118 38 186 C48 240 30 294 44 344 L50 376 L72 352 L82 368 C72 304 86 246 72 184 C60 126 78 74 68 4 Z" fill="url(#velvet)" stroke="#541A25" stroke-width="1.2"/>
+<path d="M46 12 C54 78 38 128 50 192 C60 248 44 300 56 352" stroke="#D58B93" stroke-width="1.2" opacity=".4" stroke-linecap="round"/>
+<path d="M60 20 C68 80 54 128 64 190 C72 246 60 302 68 350" stroke="#4C1722" stroke-width="1.2" opacity=".45" stroke-linecap="round"/>
+<path d="M50 376 L60 356 L72 352" stroke="#E0A2A8" stroke-width="1" opacity=".3"/>
+</svg>

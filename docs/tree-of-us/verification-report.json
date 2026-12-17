@@ -1,0 +1,355 @@
+{
+  "date": "2026-12-17T13:34:40.826Z",
+  "passed": 23,
+  "total": 23,
+  "results": [
+    {
+      "name": "tree: opens on main view",
+      "pass": true,
+      "detail": {
+        "activeView": "main",
+        "page": "christmas",
+        "counts": {
+          "photos": "6",
+          "achievements": "17/121",
+          "wishes": "7",
+          "milktea": "5",
+          "messages": "2"
+        },
+        "photoNodes": 6,
+        "keepNodes": 5,
+        "wishNodes": 5,
+        "teaText": "5 cups",
+        "letterImg": "assets/tree-of-us/letters/closed-envelope.svg",
+        "days": "432 days of us",
+        "start": "2025.10.11",
+        "title": "The Treeof Us",
+        "overflowX": false,
+        "pageHeight": 900,
+        "vh": 900
+      }
+    },
+    {
+      "name": "tree: real counts wired",
+      "pass": true,
+      "detail": {
+        "photos": "6",
+        "achievements": "17/121",
+        "wishes": "7",
+        "milktea": "5",
+        "messages": "2"
+      }
+    },
+    {
+      "name": "tree: ornament nodes built",
+      "pass": true,
+      "detail": {
+        "p": 6,
+        "k": 5,
+        "w": 5
+      }
+    },
+    {
+      "name": "tree: base tea/letter nodes real data",
+      "pass": true,
+      "detail": {
+        "tea": "5 cups",
+        "img": "assets/tree-of-us/letters/closed-envelope.svg"
+      }
+    },
+    {
+      "name": "tree: real start date + days on trunk",
+      "pass": true,
+      "detail": {
+        "start": "2025.10.11",
+        "days": "432 days of us"
+      }
+    },
+    {
+      "name": "tree: main stage fits viewport 1440x900 without x-overflow",
+      "pass": true,
+      "detail": {
+        "pageHeight": 900,
+        "vh": 900
+      }
+    },
+    {
+      "name": "tree: hover ornament illuminates zone + contextual tip",
+      "pass": true,
+      "detail": {
+        "shown": {
+          "vis": true,
+          "title": "The Canopy",
+          "focus": true,
+          "zone": true
+        },
+        "hiddenAfter": true
+      }
+    },
+    {
+      "name": "nav: chapter index opens Wish Ribbons and back returns to tree",
+      "pass": true,
+      "detail": {
+        "active": "wishes",
+        "heading": "The Wish Ribbons",
+        "ribbons": 7,
+        "backView": "main"
+      }
+    },
+    {
+      "name": "canopy: 6 real ornaments, click opens full photo modal",
+      "pass": true,
+      "detail": {
+        "view": "canopy",
+        "orns": 6,
+        "modal": true,
+        "sameImg": true,
+        "title": "公园野餐"
+      }
+    },
+    {
+      "name": "cabinet: shows all 121 achievements + category filter",
+      "pass": true,
+      "detail": {
+        "view": "cabinet",
+        "allCards": 121,
+        "groups": [
+          "challenge"
+        ],
+        "title": "一起看一场日出",
+        "doneClass": true,
+        "dataDone": true,
+        "restoredLocked": true
+      }
+    },
+    {
+      "name": "cabinet: manual completion toggles + re-renders (restored)",
+      "pass": true,
+      "detail": {
+        "view": "cabinet",
+        "allCards": 121,
+        "groups": [
+          "challenge"
+        ],
+        "title": "一起看一场日出",
+        "doneClass": true,
+        "dataDone": true,
+        "restoredLocked": true
+      }
+    },
+    {
+      "name": "tea hearth: real stats + recent records + original detail modal",
+      "pass": true,
+      "detail": {
+        "view": "tea",
+        "total": "5",
+        "avg": "4.6★",
+        "recs": [
+          "抹茶拿铁",
+          "茉莉奶白",
+          "黑糖珍珠鲜奶"
+        ],
+        "modal": true,
+        "mmName": "抹茶拿铁"
+      }
+    },
+    {
+      "name": "letter nook: shows latest real note (no fabrication)",
+      "pass": true,
+      "detail": {
+        "view": "letter",
+        "hasLatest": true,
+        "meta": "Latest note2026/12/15🐶 狗狗雅2 notes in total"
+      }
+    },
+    {
+      "name": "wishes: toggle wired to original toggleWish(index)",
+      "pass": true,
+      "detail": {
+        "called": 0,
+        "idxAttr": 0,
+        "on": true,
+        "off": true,
+        "glint": true
+      }
+    },
+    {
+      "name": "main: optional sound defaults off, toggles; star feedback",
+      "pass": true,
+      "detail": {
+        "called": 0,
+        "idxAttr": 0,
+        "on": true,
+        "off": true,
+        "glint": true
+      }
+    },
+    {
+      "name": "Wish Conservatory: seed packets + pressed blooms render (5 grow / 2 bloom)",
+      "pass": true,
+      "detail": {
+        "seeds": 5,
+        "blooms": 2,
+        "total": "7"
+      }
+    },
+    {
+      "name": "Boba Journal: hero/progress/cards/form/detail all work",
+      "pass": true,
+      "detail": {
+        "cards": 5,
+        "total": "5",
+        "avg": "4.6★",
+        "pct": "1%",
+        "fill": "0.833333%",
+        "btnInCopy": true,
+        "cupImg": true,
+        "formOpen": true,
+        "detailOpen": true,
+        "detailName": "抹茶拿铁"
+      }
+    },
+    {
+      "name": "Keepsake Atlas: six chapters + 121 cards + descriptions",
+      "pass": true,
+      "detail": {
+        "groups": 6,
+        "cards": 121,
+        "chapters": 6,
+        "descs": 6
+      }
+    },
+    {
+      "name": "mobile: no horizontal overflow across all 6 views",
+      "pass": true,
+      "detail": {
+        "main": {
+          "overflowX": false,
+          "scrollW": 390,
+          "innerW": 390,
+          "barTop": null
+        },
+        "canopy": {
+          "overflowX": false,
+          "scrollW": 390,
+          "innerW": 390,
+          "barTop": 239
+        },
+        "cabinet": {
+          "overflowX": false,
+          "scrollW": 390,
+          "innerW": 390,
+          "barTop": 241
+        },
+        "wishes": {
+          "overflowX": false,
+          "scrollW": 390,
+          "innerW": 390,
+          "barTop": 236
+        },
+        "tea": {
+          "overflowX": false,
+          "scrollW": 390,
+          "innerW": 390,
+          "barTop": 236
+        },
+        "letter": {
+          "overflowX": false,
+          "scrollW": 390,
+          "innerW": 390,
+          "barTop": 235
+        }
+      }
+    },
+    {
+      "name": "mobile: fixed nav height applied; branch bars clear the nav",
+      "pass": true,
+      "detail": {
+        "navH": 225,
+        "navVar": "226px",
+        "report": {
+          "main": {
+            "overflowX": false,
+            "scrollW": 390,
+            "innerW": 390,
+            "barTop": null
+          },
+          "canopy": {
+            "overflowX": false,
+            "scrollW": 390,
+            "innerW": 390,
+            "barTop": 239
+          },
+          "cabinet": {
+            "overflowX": false,
+            "scrollW": 390,
+            "innerW": 390,
+            "barTop": 241
+          },
+          "wishes": {
+            "overflowX": false,
+            "scrollW": 390,
+            "innerW": 390,
+            "barTop": 236
+          },
+          "tea": {
+            "overflowX": false,
+            "scrollW": 390,
+            "innerW": 390,
+            "barTop": 236
+          },
+          "letter": {
+            "overflowX": false,
+            "scrollW": 390,
+            "innerW": 390,
+            "barTop": 235
+          }
+        }
+      }
+    },
+    {
+      "name": "mobile: star topper visible below nav; ornament touch targets >= 40px",
+      "pass": true,
+      "detail": {
+        "starTop": 275,
+        "minNodeW": 40
+      }
+    },
+    {
+      "name": "empty states: honest empty branches + blank letter, counts zero",
+      "pass": true,
+      "detail": {
+        "main": {
+          "counts": {
+            "photos": "0",
+            "achievements": "0/0",
+            "wishes": "0",
+            "milktea": "0",
+            "messages": "0"
+          },
+          "emptyOrns": 3,
+          "tea": "0 cups",
+          "letter": "assets/tree-of-us/letters/open-envelope.svg"
+        },
+        "states": {
+          "canopy": true,
+          "cabinet": true,
+          "wishes": true,
+          "tea": true,
+          "letter": true
+        }
+      }
+    },
+    {
+      "name": "regression: three seasonal skins switch & persist; popups stay disabled",
+      "pass": true,
+      "detail": {
+        "winter": "winter",
+        "xmas": "christmas",
+        "original": "original",
+        "noBubble": true,
+        "noCelebrate": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 300" width="320" height="300" fill="none">
+<defs>
+  <radialGradient id="winGlow" cx="50%" cy="48%" r="52%">
+    <stop offset="0" stop-color="#FFE4A6" stop-opacity=".9"/>
+    <stop offset=".45" stop-color="#E9BF7A" stop-opacity=".28"/>
+    <stop offset="1" stop-color="#E9BF7A" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="winWarm" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFE8B4"/><stop offset="1" stop-color="#D79E52"/>
+  </linearGradient>
+  <linearGradient id="frameWood" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#573923"/><stop offset="1" stop-color="#2A1A10"/>
+  </linearGradient>
+</defs>
+<circle cx="160" cy="140" r="150" fill="url(#winGlow)"/>
+<!-- cottage roof + wall silhouette -->
+<path d="M18 120 L160 22 L302 120" stroke="#1B3126" stroke-width="13" stroke-linecap="round"/>
+<path d="M18 120 L160 22 L302 120" stroke="#DCE7DF" stroke-width="5" stroke-linecap="round" opacity=".4"/>
+<rect x="44" y="118" width="232" height="160" rx="3" fill="#132A20" stroke="#2A4436" stroke-width="2"/>
+<!-- window arch -->
+<path d="M104 250 V154 C104 122 128 102 160 102 C192 102 216 122 216 154 V250 Z" fill="url(#winWarm)"/>
+<path d="M104 250 V154 C104 122 128 102 160 102 C192 102 216 122 216 154 V250" stroke="url(#frameWood)" stroke-width="7"/>
+<path d="M160 104 V250 M106 174 H214" stroke="url(#frameWood)" stroke-width="5"/>
+<path d="M100 250 H220" stroke="#C7A66A" stroke-width="3" opacity=".65"/>
+<!-- snow on sill and roof -->
+<path d="M88 248 C112 240 140 246 160 242 C180 246 208 240 232 248 C208 258 112 258 88 248Z" fill="#F3EBDD" opacity=".85"/>
+<path d="M22 118 C64 96 112 62 160 28 C208 62 256 96 298 118" stroke="#F3EBDD" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+<!-- frost fern corners -->
+<g stroke="#FFFFFF" stroke-width=".8" opacity=".4" stroke-linecap="round">
+  <path d="M110 240 C124 230 128 216 126 204 M118 232 l-7 -2 M122 224 l-7 -3 M125 214 l-6 -3"/>
+  <path d="M210 240 C196 230 192 216 194 204 M202 232 l7 -2 M198 224 l7 -3 M195 214 l6 -3"/>
+</g>
+</svg>

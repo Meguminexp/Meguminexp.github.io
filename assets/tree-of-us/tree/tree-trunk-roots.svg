@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1040" width="800" height="1040" fill="none">
+<defs>
+  <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#3B2518"/><stop offset=".38" stop-color="#5B3A25"/>
+    <stop offset=".62" stop-color="#6B472E"/><stop offset=".82" stop-color="#4A2E1D"/><stop offset="1" stop-color="#2E1C11"/>
+  </linearGradient>
+  <linearGradient id="rootGrad" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#352116"/><stop offset=".5" stop-color="#583722"/><stop offset="1" stop-color="#2B1A10"/>
+  </linearGradient>
+</defs>
+<!-- roots -->
+<path d="M364 982 C338 992 300 1002 262 1016 C292 1022 335 1016 370 1004 C386 998 398 994 400 994 C402 994 414 998 430 1004 C465 1016 508 1022 538 1016 C500 1002 462 992 436 982 Z" fill="url(#rootGrad)" opacity=".96"/>
+<path d="M376 990 C342 1003 314 1008 286 1013" stroke="#25150D" stroke-width="1.2" opacity=".5"/>
+<path d="M424 990 C458 1003 486 1008 514 1013" stroke="#25150D" stroke-width="1.2" opacity=".5"/>
+<!-- trunk -->
+<path d="M379 450 C383 560 385 650 383 742 C381 828 372 916 360 988 C378 996 390 998 400 1000 C410 998 422 996 440 988 C428 916 419 828 417 742 C415 650 417 560 421 450 Z" fill="url(#trunkGrad)"/>
+<!-- bark lines -->
+<g stroke="#2B1A10" stroke-linecap="round" fill="none" opacity=".55">
+  <path d="M390 700 C391 760 390 820 385 884" stroke-width="1.1"/>
+  <path d="M402 742 C404 798 404 850 399 906" stroke-width=".9"/>
+  <path d="M411 704 C413 768 414 830 420 896" stroke-width="1"/>
+  <path d="M382 918 C380 944 375 966 369 982" stroke-width="1.2"/>
+  <path d="M421 912 C424 940 430 964 436 980" stroke-width="1.1"/>
+  <path d="M394 812 c4 -10 12 -10 16 0" stroke-width=".8"/>
+</g>
+<!-- warm rim light -->
+<path d="M410 690 C411 780 413 862 424 940" stroke="#A87A4A" stroke-width="1.4" opacity=".35" stroke-linecap="round"/>
+<!-- fine engraved gold thread (the story line) -->
+<g fill="none" stroke-linecap="round">
+  <path d="M393 902 C405 920 389 940 402 956 C409 966 397 978 401 992" stroke="#C7A66A" stroke-width="1.3" opacity=".78"/>
+  <path d="M393 902 C405 920 389 940 402 956 C409 966 397 978 401 992" stroke="#F1DCA8" stroke-width=".5" opacity=".7"/>
+</g>
+<g fill="#E9BF7A">
+  <circle cx="393" cy="902" r="2.2"/><circle cx="402" cy="955" r="2"/><circle cx="401" cy="992" r="2.4"/>
+</g>
+<!-- root snow caps -->
+<path d="M292 1008 C316 1001 342 1008 356 1011 C332 1014 306 1014 292 1008Z" fill="#EDF3EC" opacity=".55"/>
+<path d="M444 1011 C462 1005 486 1005 508 1011 C486 1015 460 1015 444 1011Z" fill="#EDF3EC" opacity=".5"/>
+</svg>

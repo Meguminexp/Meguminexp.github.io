@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 230" width="1600" height="230" preserveAspectRatio="none" fill="none">
+<defs>
+  <linearGradient id="snowBack" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#DDE8E1"/><stop offset="1" stop-color="#AFC3BC"/>
+  </linearGradient>
+  <linearGradient id="snowFront" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#F6F3E9"/><stop offset="1" stop-color="#D6E1DA"/>
+  </linearGradient>
+  <linearGradient id="snowShade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#8EA8A0" stop-opacity=".45"/><stop offset="1" stop-color="#8EA8A0" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<path d="M0 104 C120 80 220 96 330 112 C470 132 560 92 700 88 C850 84 930 120 1070 116 C1220 112 1330 78 1460 88 C1530 94 1570 104 1600 100 V230 H0 Z" fill="url(#snowBack)" opacity=".72"/>
+<path d="M0 140 C130 116 260 136 390 148 C530 160 650 126 800 122 C960 118 1080 152 1220 150 C1360 148 1480 124 1600 132 V230 H0 Z" fill="url(#snowShade)" opacity=".8"/>
+<path d="M0 160 C150 136 280 154 430 170 C580 186 700 146 860 146 C1020 146 1140 178 1290 176 C1420 174 1520 152 1600 156 V230 H0 Z" fill="url(#snowFront)"/>
+<path d="M0 160 C150 136 280 154 430 170 C580 186 700 146 860 146 C1020 146 1140 178 1290 176 C1420 174 1520 152 1600 156" stroke="#FFFFFF" stroke-width="2" opacity=".55" fill="none"/>
+<g fill="#FFFFFF" opacity=".5">
+  <circle cx="140" cy="188" r="1.4"/><circle cx="330" cy="202" r="1.1"/><circle cx="520" cy="190" r="1.6"/>
+  <circle cx="760" cy="176" r="1.2"/><circle cx="980" cy="196" r="1.4"/><circle cx="1220" cy="200" r="1.2"/>
+  <circle cx="1430" cy="188" r="1.5"/>
+</g>
+</svg>

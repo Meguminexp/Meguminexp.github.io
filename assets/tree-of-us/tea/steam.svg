@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 200" width="140" height="200" fill="none" ><defs><linearGradient id="steamG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFFDF6" stop-opacity="0"/><stop offset=".35" stop-color="#FFFDF6" stop-opacity=".38"/><stop offset="1" stop-color="#FFFDF6" stop-opacity="0"/></linearGradient></defs>
+<g stroke="url(#steamG)" stroke-width="7" stroke-linecap="round" fill="none">
+  <path d="M42 186 C28 150 58 126 42 92 C30 66 48 48 44 22"/>
+  <path d="M78 190 C64 154 96 132 78 96 C66 70 88 54 82 30"/>
+  <path d="M110 186 C98 152 122 128 108 98 C100 78 114 62 112 44"/>
+</g>
+</svg>

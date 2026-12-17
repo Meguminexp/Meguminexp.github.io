@@ -166,29 +166,36 @@
 
 ---
 
-## 8. 圣诞小屋（`#page-christmas`）· The December Post Office
+## 8. 圣诞小屋（`#page-christmas`）· The Tree of Us
 
-**功能**：独立的节日空间，把已有照片/便签重新编排成"邮局"叙事；不新增数据、不写库。
+**功能**：沉浸式圣诞主场景 + 五间独立 Branch Rooms；作为全站真实内容的视觉入口，不新增数据、不复制数据库、不写 Firestore。
 
-**六个板块**：
-1. **封面**：左侧英文大标题 `A December Together`（Cormorant 600）+ 一行手写说明 + 蜡封图标；右侧**明信片**——取最新一张照片，米色纸框、4:3 `contain`、右上邮戳（92px SVG，旋转 -12°）、右上邮票角（44×54 虚线框 + 金星）、底部题注（标题 + 日期）。点击整张 → 原图灯箱。
-2. **被盖上邮戳的回忆**：最近 6 张照片，每张一张明信片卡（米纸、2px 圆角、投影、右下角小邮戳），显示真实 `date / caption / location`；点击 → 原图。
-3. **挂在树上的小回忆**：最近 8 张照片做成 88px 金边圆形挂饰，顶部细绳，交替上下错位；背景一支淡松枝 SVG；点击 → 原图。
-4. **我们的冬日照片集**：全部照片横向滚动条（每张 210px，`contain`，说明文字）。
-5. **一封留给彼此的信**：取最近一条便签（作者 + 日期 + 正文 + 备注），显示在横线信纸上；无便签时显示空白信纸 + 「去写第一封信」按钮（跳便签页）。
-6. **收尾**：`A little wish for the next year.`（Cormorant italic）+ 「回到 Love Diary」。
+**主场景**（`.tou-view-main`）：
+- 冬夜场景背景（`winter-night.svg` 远景 + 两段 CSS 雪纹理 + 纸艺雪坡）。
+- 左侧叙事列：Cormorant 英文标题 `The Tree of Us`、中文副题、英文引语、真实起始日期、五章索引（真实数量）与 `Follow the lights`。
+- 右侧主树：`800×1040` 坐标系的 7 层 SVG（后枝/树干/中枝/前枝/灯线/灯泡/树顶星），挂饰由真实数据生成：
+  - 树冠 6 个照片挂饰：玻璃球 / 拍立得 / 椭圆锁扣 / 星形框 / 纸质吊牌（无数据时 3 个空挂饰）。
+  - 中层 5 枚纪念章：真实成就 + 确定性语义图案（`touMotifFor`）。
+  - 下层 5 张愿望吊牌：真实愿望文案；完成状态金印（移动端隐藏微缩文字显示星徽）。
+  - 树下：茶盘 + 奶茶杯（真实杯数）、信封（有便签闭合 / 无便签半开）、礼物盒、松果、冬青。
+  - 树干：真实起始日期 + 动态相处天数（`N days of us`）。
+- 交互：挂饰悬停/聚焦点亮对应树枝 zone + 浮出章节 tip；左侧索引反向点亮；点击进入章节；树顶星触发标题微光；可选声音默认关闭。
 
-**实现**：`renderChristmasRoom()` 读取 `photosData` 与 `appData.messages`，按时间倒序渲染；在 `loadPhotos()`、`loadMessages()`、`showPage('christmas')` 三处触发。空数据有明确空状态。该页隐藏全局天数卡与重复标题。
+**五个章节视图**（`window.touShowView(name)`，非浮层）：
+1. `canopy` The Memory Canopy：花环 + 12 列非均匀照片挂饰拼贴（五种形态），点击调用原有 `openPhotoModal(idx)`。
+2. `cabinet` The Keepsake Cabinet：木柜 + 丝绒帷幕 + 六类筛选 + 全部成就四形态陈列；点击复用 `toggleAchievementByTitleRaw`（含权限/日期），删除复用 `deleteAchievementByTitleRaw`。
+3. `wishes` The Wish Ribbons：金杆垂坠丝带吊牌（最多 8 条，均匀抽样）；完成状态金印；按钮复用 `toggleWish(idx)`；链接原许愿页。
+4. `tea` The Tea Hearth：雪地茶桌 + 原创奶茶杯 + 真实杯数/平均星/600 进度/最近 3 杯；点击记录复用 `openMtDetail(idx)`；链接原奶茶页。
+5. `letter` The Letter Nook：树干旁半开信封 + 动态最新便签（超过 96 字显示节选与全文链接）；无便签显示空白信纸；链接原便签页。
 
----
+**数据刷新**：`loadPhotos` 保留原渲染调用；`loadWishes / loadAchievements / loadMilkTea / loadMessages` 触发 `window.touRefreshAll()`（仅当前激活页为 christmas 时重绘）。`showPage('christmas')` 重置到主视图并调用 `renderChristmasRoom()`。
 
 ## 9. 素材系统
 
-`assets/seasonal/christmas/`：`pine-sprig`（松枝）、`burgundy-ribbon`（酒红丝带）、`vintage-postmark`（邮戳）、`wax-seal`（蜡封）、`envelope-frame`（信封框）、`golden-star`（金星）——全部手绘 SVG，统一 `#c9a227` / `#8f2f3d` / `#4b5f4a` 三色，线条 1–2.4px。
-`assets/fonts/`：Cormorant Garamond 3 个 woff2（自托管）。
-所有装饰不与用户照片混放，不覆盖任何原图。
-
----
+- `assets/tree-of-us/`：environment / tree / ornaments / decorations / memories / tea / letters / materials，共 44 个原创 SVG，由 `tools/build_tou_assets.py` 生成（随机种子固定）。详见 `ASSET_DESIGN_SPEC.md` 与 `ASSET_MANIFEST.md`。
+- `assets/fonts/`：自托管 Cormorant Garamond 3 个 woff2（已有）。
+- `assets/illustrations/atlas/`：六章插画 + 16 个语义 motif，供 Keepsake Atlas 与纪念章复用。
+- 所有装饰与用户照片分离；照片仍走原 Cloudinary URL 与原灯箱。
 
 ## 10. 响应式与可访问性
 
@@ -201,7 +208,8 @@
 
 ## 11. 验证基线
 
-- 功能回归 24 项：登录 3、七页切换（含圣诞小屋）、三段外观切换与持久化、相册灯箱、成就分组/筛选、圣诞小屋 4（时间轴/挂饰/照片条/点挂饰开原图）、便签渲染、桌面与手机无横向滚动。
-- 原有 266 个图片文件哈希逐一比对：变更 0、缺失 0。
-- 内联脚本 7/7 语法通过；HTML 标签平衡。
-- 停用弹窗验证：连续触发 15 次点击 + 每日检查，无任何可见浮层，成就数不增加。
+- 2026-12 更新：`tools/tree_verify.mjs` 在本地无头 Chrome（1440×900 桌面 / 390×844 移动）执行 23 项检查，23/23 通过：主树结构/真实计数、悬停 tip 与 zone 高亮、索引/返回、Canopy 开原图灯箱、Cabinet 分类筛选与手动收录/取下、Tea 真实统计与原详情、Letter 最新便签、愿望按钮接线、声音开关、三个功能页渲染与弹窗、移动端无横向滚动/导航避让/触控尺寸、空状态、三套季节外观与停用弹窗。结果存于 `docs/tree-of-us/verification-report.json`。
+- 原有 266 个基线文件哈希逐一比对：变更 0、缺失 0（`.refine-backup/assets-before.sha256`）。
+- 内联模块脚本 `node --check` 通过；`assets/tree-of-us/**/*.svg` 全部通过 `xmllint`。
+- 本地测试环境无法连接 Cloud Firestore：数据读写回归以运行时内存示例数据验证 DOM 与事件接线，不向 Firestore 写入 mock 数据；真实在线读写未在本次本地环境实测。
+- 停用弹窗验证：调用 `showCatBubble` 不显示气泡；庆祝/彩蛋遮罩保持隐藏；无自动成就解锁。

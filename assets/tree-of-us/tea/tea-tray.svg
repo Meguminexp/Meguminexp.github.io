@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 210" width="520" height="210" fill="none" ><defs>
+<linearGradient id="trayWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A5E3C"/><stop offset=".45" stop-color="#5D3B25"/><stop offset="1" stop-color="#382216"/></linearGradient>
+<linearGradient id="trayRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D1A976"/><stop offset="1" stop-color="#7C5433"/></linearGradient>
+<ellipse cx="260" cy="190" rx="220" ry="16" fill="#06120D" opacity=".35"/></defs>
+<path d="M36 60 C36 38 120 22 260 22 C400 22 484 38 484 60 C484 76 440 86 408 92 C408 110 374 128 332 132 H188 C146 128 112 110 112 92 C80 86 36 76 36 60 Z" transform="translate(0 32)" fill="url(#trayWood)" stroke="#2E1C11" stroke-width="2"/>
+<ellipse cx="260" cy="92" rx="196" ry="46" fill="#3D2719" stroke="url(#trayRim)" stroke-width="3"/>
+<ellipse cx="260" cy="92" rx="176" ry="36" fill="none" stroke="#C7A66A" stroke-width=".9" opacity=".35"/>
+<path d="M84 92 C56 84 44 72 48 62 C54 50 78 50 96 62" stroke="url(#trayRim)" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M436 92 C464 84 476 72 472 62 C466 50 442 50 424 62" stroke="url(#trayRim)" stroke-width="9" stroke-linecap="round" fill="none"/>
+<g stroke="#2A1A10" stroke-width=".8" opacity=".3" fill="none"><path d="M110 82 C170 70 340 70 410 82"/><path d="M126 104 C180 116 330 116 394 104"/></g>
+<!-- snow dust -->
+<path d="M40 172 C76 160 104 166 128 160 M392 160 C420 166 452 158 482 168" stroke="#F3EBDD" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+</svg>

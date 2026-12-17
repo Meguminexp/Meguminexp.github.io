@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 560" width="440" height="560" fill="none" ><defs><linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#FCF7EC"/><stop offset=".62" stop-color="#F3EBDD"/>
+  <stop offset="1" stop-color="#E3D5BE"/></linearGradient>
+<linearGradient id="lpShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFDF6" stop-opacity=".55"/><stop offset="1" stop-color="#BBA98C" stop-opacity=".25"/></linearGradient></defs>
+<rect x="10" y="12" width="420" height="536" rx="2" fill="#05100C" opacity=".22"/>
+<path d="M18 14 H422 V546 H18 Z" fill="url(#paper)" stroke="#D6C6AD" stroke-width="1"/>
+<rect x="18" y="14" width="404" height="532" fill="url(#lpShade)"/>
+<g stroke="#B8A88D" stroke-width=".8" opacity=".28"><path d="M44 112 H396 M44 156 H396 M44 200 H396 M44 244 H396 M44 288 H396 M44 332 H396 M44 376 H396 M44 420 H396 M44 464 H396"/></g>
+<path d="M18 14 H422" stroke="#FFFFFF" stroke-width="1.2" opacity=".5"/>
+<g stroke="#9C8A6E" stroke-width="1" opacity=".35" fill="none"><path d="M46 62 H150 M46 76 H122"/></g>
+</svg>

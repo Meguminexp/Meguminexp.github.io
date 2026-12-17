@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 252" width="200" height="252" fill="none" ><defs><linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#F4DFAD"/><stop offset=".36" stop-color="#D6B47A"/>
+  <stop offset=".66" stop-color="#A98348"/><stop offset=".86" stop-color="#C7A66A"/>
+  <stop offset="1" stop-color="#8E6C39"/></linearGradient><linearGradient id="velvet" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#B14C59"/><stop offset=".42" stop-color="#8B3440"/>
+  <stop offset=".78" stop-color="#682330"/><stop offset="1" stop-color="#4C1722"/></linearGradient>
+<radialGradient id="enamel" cx="36%" cy="30%" r="72%"><stop offset="0" stop-color="#4E7D61"/><stop offset=".55" stop-color="#2D5A44"/><stop offset="1" stop-color="#173A2B"/></radialGradient>
+<linearGradient id="ribbonG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A84A56"/><stop offset="1" stop-color="#6A2330"/></linearGradient></defs>
+<ellipse cx="106" cy="232" rx="48" ry="8" fill="#05100C" opacity=".33"/>
+<path d="M74 8 L100 78 L126 8 L146 18 L118 92 L82 92 L54 18 Z" fill="url(#ribbonG)" stroke="#5C1D27" stroke-width="1.2"/>
+<path d="M74 8 L100 78 L126 8" stroke="#D18A92" stroke-width="1" opacity=".5"/>
+<path d="M84 34 L116 34 M88 52 L112 52" stroke="#F2DDA8" stroke-width="1" opacity=".55"/>
+<circle cx="100" cy="152" r="66" fill="url(#brass)" stroke="#7C5F33" stroke-width="1.6"/>
+<circle cx="100" cy="152" r="58" fill="url(#enamel)" stroke="#F4DFAD" stroke-width="2.2"/>
+<circle cx="100" cy="152" r="50" fill="none" stroke="#F4DFAD" stroke-width=".9" opacity=".45" stroke-dasharray="1 4"/>
+<!-- embossed sprig / star motif -->
+<path d="M100 118 L108 142 L132 142 L113 157 L120 181 L100 166 L80 181 L87 157 L68 142 L92 142 Z" fill="#E9BF7A" stroke="#F8E6B9" stroke-width="1"/>
+<circle cx="100" cy="150" r="5" fill="#8B3440" stroke="#F4DFAD" stroke-width="1"/>
+<path d="M40 152 C40 118 58 92 86 82" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".35"/>
+<g fill="#8E6C39"><circle cx="100" cy="92" r="2"/><circle cx="38" cy="152" r="2"/><circle cx="162" cy="152" r="2"/></g>
+</svg>

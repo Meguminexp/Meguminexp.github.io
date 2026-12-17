@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 420" width="520" height="420" fill="none" ><defs><linearGradient id="envPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF5E9"/><stop offset="1" stop-color="#DFD0B8"/></linearGradient>
+<linearGradient id="envLining" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C2B37"/><stop offset="1" stop-color="#4C1722"/></linearGradient>
+<linearGradient id="envFlap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8F0E0"/><stop offset="1" stop-color="#D9C7AA"/></linearGradient></defs>
+<ellipse cx="268" cy="392" rx="206" ry="18" fill="#06120D" opacity=".32"/>
+<!-- back panel -->
+<rect x="60" y="140" width="400" height="240" rx="4" fill="url(#envPaper)" stroke="#B8A388" stroke-width="1.5"/>
+<!-- open flap -->
+<path d="M60 142 L260 20 L460 142 L418 132 L260 52 L102 132 Z" fill="url(#envFlap)" stroke="#B8A388" stroke-width="1.5"/>
+<path d="M84 132 L260 56 L436 132 L408 128 L260 70 L112 128 Z" fill="url(#envLining)" opacity=".85"/>
+<path d="M60 142 L260 20 L460 142" stroke="#C7A66A" stroke-width="1.2" opacity=".45" fill="none"/>
+<!-- inner shadow where sheet sits -->
+<path d="M78 380 L78 142 L442 142 L442 380 Z" fill="#3A2B1C" opacity=".14"/>
+</svg>
