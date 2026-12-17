@@ -8,6 +8,7 @@
 - **五间独立 Branch Rooms**：The Memory Canopy / The Keepsake Cabinet / The Wish Ribbons / The Tea Hearth / The Letter Nook；各自独立构图与交互，可返回主树并跳转原功能页。
 - **三个功能页精修**：Wish Conservatory（种子纸袋 → 压花标本）、Keepsake Atlas（六章 + 三种装裱）、Boba Tasting Journal（手账封面 + 600 杯进度 + 品鉴卡 + 纸质表单/详情报告）。
 - **第 06 章 The Winter Ribbon（2026-12-17 追加）**：原创 32 小节圣诞钢琴曲《A Ribbon of Winterlight》+ VexFlow 真实大谱表纸带 + 对齐的自动钢琴穿孔轨道 + 黄铜读取器/木卷轴 + 51 键键盘 + 本地 Salamander 采样（失败时加法合成回退）。主树索引加入 `06 The Winter Ribbon`，树根新增音乐盒按钮。详见 [`THE_WINTER_RIBBON_NOTES.md`](THE_WINTER_RIBBON_NOTES.md)。
+- **第 01–05 章原创圣诞配乐（2026-12-17 追加）**：为 Memory Canopy / Keepsake Cabinet / Wish Ribbons / Tea Hearth / Letter Nook 各谱一首原创循环小曲（Snowglobe Waltz、The Brass Nutcracker、Ribbons of Starlight、Cinnamon & Snow、A Letter by Candlelight），第 06 章保留为主旋律大曲；点进树的各章节或对应功能页（相册/成就/许愿/奶茶/便签）即自动播放相应音乐，底部出现 `♪ 曲名 · TAP TO MUTE` 浮条，主树顶栏开关默认 `Music · On`。详见 [`TREE_CAROLS_NOTES.md`](TREE_CAROLS_NOTES.md)。
 - **资产系统**：`assets/tree-of-us/` 共 44 个原创 SVG（environment/tree/ornaments/decorations/memories/tea/letters/materials），生成脚本 `tools/build_tou_assets.py` 可复现。
 - **文档**：`TREE_OF_US_CONCEPT.md`、`VISUAL_ART_DIRECTION.md`、`TREE_INFORMATION_ARCHITECTURE.md`、`ASSET_DESIGN_SPEC.md`、`INTERACTION_SPEC.md`、`PAGE_REDESIGN_PLAN.md`、`ASSET_MANIFEST.md`，并更新 `DESIGN_SPEC.md` 第 8/9/11 节。
 
@@ -29,6 +30,13 @@
 | 06 The Winter Ribbon（整页） | [`docs/winter-ribbon/desktop-full.jpg`](docs/winter-ribbon/desktop-full.jpg) |
 | 06 The Winter Ribbon（纸带/谱面特写） | [`docs/winter-ribbon/desktop-mechanism.jpg`](docs/winter-ribbon/desktop-mechanism.jpg) |
 | 06 The Winter Ribbon（播放中同步高亮） | [`docs/winter-ribbon/desktop-playing.jpg`](docs/winter-ribbon/desktop-playing.jpg) |
+| 01 The Memory Canopy（章节配乐播放中） | [`docs/tree-of-us/carols-canopy-desktop.jpg`](docs/tree-of-us/carols-canopy-desktop.jpg) |
+| 02 The Keepsake Cabinet（章节配乐播放中） | [`docs/tree-of-us/carols-cabinet-desktop.jpg`](docs/tree-of-us/carols-cabinet-desktop.jpg) |
+| 03 The Wish Ribbons（章节配乐播放中） | [`docs/tree-of-us/carols-wishes-desktop.jpg`](docs/tree-of-us/carols-wishes-desktop.jpg) |
+| 04 The Tea Hearth（章节配乐播放中） | [`docs/tree-of-us/carols-tea-desktop.jpg`](docs/tree-of-us/carols-tea-desktop.jpg) |
+| 05 The Letter Nook（章节配乐播放中） | [`docs/tree-of-us/carols-letter-desktop.jpg`](docs/tree-of-us/carols-letter-desktop.jpg) |
+| 原功能页 Wish Conservatory（自动播放许愿曲） | [`docs/tree-of-us/carols-wish-conservatory-desktop.jpg`](docs/tree-of-us/carols-wish-conservatory-desktop.jpg) |
+| 第 06 章 Winter Ribbon（真实点击自动播放主旋律） | [`docs/tree-of-us/carols-ribbon-autoplay-desktop.jpg`](docs/tree-of-us/carols-ribbon-autoplay-desktop.jpg) |
 
 > Before 截图包含旧版本实际照片，出于隐私不提交至仓库；保存在本机 gitignore 的 `.refine-backup/tree-fixed.png`（旧树页面）。After 全部截图见 `docs/tree-of-us/`。
 
@@ -52,6 +60,7 @@
 | Boba Tasting Journal | [`docs/tree-of-us/after-boba-journal-mobile.jpg`](docs/tree-of-us/after-boba-journal-mobile.jpg) |
 | The Winter Ribbon 首屏 | [`docs/winter-ribbon/mobile-main.jpg`](docs/winter-ribbon/mobile-main.jpg) |
 | The Winter Ribbon 整页 | [`docs/winter-ribbon/mobile-full.jpg`](docs/winter-ribbon/mobile-full.jpg) |
+| The Memory Canopy 配乐 + 音乐浮条（移动端） | [`docs/tree-of-us/carols-canopy-mobile.jpg`](docs/tree-of-us/carols-canopy-mobile.jpg) |
 
 ## 3. 自动化验收（真实浏览器渲染）
 
@@ -74,7 +83,7 @@
 | 12 | Tea Hearth 真实统计/最近 3 杯/打开原 `openMtDetail` | PASS |
 | 13 | Letter Nook 显示最新真实便签（无编造） | PASS |
 | 14 | 愿望按钮正确接线到 `toggleWish(originalIndex)` | PASS |
-| 15 | 声音默认关闭、手动开关；星顶反馈 | PASS |
+| 15 | 章节音乐默认开启（Music · On）、可切换 Music · Off/On；星顶反馈 | PASS |
 | 16 | Wish Conservatory 5 个种子袋 + 2 个压花 + 统计 | PASS |
 | 17 | Boba Journal 封面/进度/卡片/表单/详情全部工作 | PASS |
 | 18 | Keepsake Atlas 六章 + 121 卡 + 六条章节描述 | PASS |
@@ -149,3 +158,20 @@
 - VexFlow 4.2.3 MIT（`assets/winter-ribbon/vendor/LICENSE-vexflow.txt`）
 - Bravura 字体 SIL OFL 1.1（`assets/winter-ribbon/vendor/LICENSE-bravura-OFL.txt`）
 - Salamander Grand Piano V3 采样子集 CC BY 3.0（`assets/winter-ribbon/samples/NOTICE-salamander-CC-BY-3.0.txt`，署名同时显示在场景页脚）
+
+
+## 8. 追加验收：第 01–05 章原创圣诞配乐与进入即播放（2026-12-17）
+
+完整曲目表、映射规则、文件清单、许可与截图见 [`TREE_CAROLS_NOTES.md`](TREE_CAROLS_NOTES.md) 与 `assets/tree-of-us/music/README.md`。
+
+### 8.1 音乐与覆盖范围
+- 5 首原创圣诞小曲：01 Snowglobe Waltz（G 大调 3/4）、02 The Brass Nutcracker（D 大调 2/4）、03 Ribbons of Starlight（D 大调 6/8）、04 Cinnamon & Snow（F 大调 4/4，含 warm pad）、05 A Letter by Candlelight（E 小调 4/4）；06 保留为 32 小节主旋律大曲《A Ribbon of Winterlight》。
+- 真实点击树的章节索引、挂饰节点或“Follow the lights”进入章节即自动播放对应曲目；点击章节内链接或左侧导航进入 `photos / achievements / wishes / milktea / messages` 原功能页会继续或切换到对应曲目；回到 home / 主树即停止并淡出；第 06 章进入后主旋律自动播放、离开暂停。
+- 底部居中音乐浮条 `♪ 曲名 · TAP TO MUTE` 可随时静音/恢复；主树顶栏 `Music · On/Off` 为总开关；静音状态进入页面不播放并显示 `Music off · tap to play`。
+- 页面加载保持静音（通过 `navigator.userActivation.isActive` 只在真实手势导航时解锁），符合浏览器自动播放策略。
+
+### 8.2 自动化验收
+- `tools/tree_carols_test.mjs`：**21 / 21 通过**（真实 CDP 鼠标事件，覆盖全部 5 章、原功能页连续/切换、静音/恢复、第 06 章自动播放与暂停、移动端浮条/无溢出、采样阻断后的加法合成回退、无 JS 异常）；报告 [`docs/tree-of-us/carols-report.json`](docs/tree-of-us/carols-report.json)。
+- `tools/tree_verify.mjs`：**23 / 23 通过**（第 15 项已更新为章节音乐默认 On 与切换；移动端 7 视图无横向溢出；报告 [`docs/tree-of-us/verification-report.json`](docs/tree-of-us/verification-report.json)）。
+- `tools/winter_ribbon_test.mjs`：第 06 章既有播放/暂停/跳转/结束/回退/reduced-motion/移动端检查保持通过；初始状态仍为 idle。
+- 验证脚本通过 DevTools 拦截 Firestore/Cloudinary 与 `sample` 占位图确保离线可复现、不读取或提交真实私人数据；静态 `py_compile` / `node --check` 通过。

@@ -1,0 +1,1318 @@
+{
+  "date": "2026-12-17T15:49:12.854Z",
+  "passed": 21,
+  "total": 21,
+  "results": [
+    {
+      "name": "score: 5 original carols with data, titles and main theme metadata",
+      "pass": true,
+      "detail": {
+        "order": [
+          "canopy",
+          "cabinet",
+          "wishes",
+          "tea",
+          "letter"
+        ],
+        "cues": [
+          {
+            "key": "canopy",
+            "title": "Snowglobe Waltz",
+            "bars": 16,
+            "totalSeconds": 30.2934,
+            "loop": true,
+            "events": 225,
+            "counts": {
+              "piano": 161,
+              "bell": 32,
+              "sleigh": 32
+            },
+            "okTitle": true
+          },
+          {
+            "key": "cabinet",
+            "title": "The Brass Nutcracker",
+            "bars": 24,
+            "totalSeconds": 25.8819,
+            "loop": true,
+            "events": 277,
+            "counts": {
+              "piano": 181,
+              "bell": 48,
+              "sleigh": 48
+            },
+            "okTitle": true
+          },
+          {
+            "key": "wishes",
+            "title": "Ribbons of Starlight",
+            "bars": 16,
+            "totalSeconds": 34.621,
+            "loop": true,
+            "events": 214,
+            "counts": {
+              "piano": 174,
+              "bell": 32,
+              "sleigh": 8
+            },
+            "okTitle": true
+          },
+          {
+            "key": "tea",
+            "title": "Cinnamon & Snow",
+            "bars": 16,
+            "totalSeconds": 42.0211,
+            "loop": true,
+            "events": 282,
+            "counts": {
+              "piano": 210,
+              "pad": 72
+            },
+            "okTitle": true
+          },
+          {
+            "key": "letter",
+            "title": "A Letter by Candlelight",
+            "bars": 12,
+            "totalSeconds": 40.5216,
+            "loop": true,
+            "events": 162,
+            "counts": {
+              "piano": 154,
+              "bell": 8
+            },
+            "okTitle": true
+          }
+        ],
+        "hasMainMeta": true,
+        "mainTitle": "A Ribbon of Winterlight"
+      }
+    },
+    {
+      "name": "initial: main tree silent, music defaults on, dock hidden, nothing unlocked",
+      "pass": true,
+      "detail": {
+        "view": "main",
+        "page": "christmas",
+        "activeView": "main",
+        "soundOn": true,
+        "musicUnlocked": false,
+        "musicKey": null,
+        "carols": {
+          "key": null,
+          "title": null,
+          "status": "idle",
+          "positionSec": null,
+          "loopIndex": null,
+          "samplesLoaded": false,
+          "samplesBuffered": 0,
+          "useSynth": false,
+          "sourcesActive": 0,
+          "ctxState": null,
+          "suspendedForHidden": false
+        },
+        "ribbon": {
+          "status": "idle",
+          "positionSec": 0,
+          "layoutReady": false,
+          "samplesLoaded": false,
+          "samplesBuffered": 0,
+          "sourcesActive": 0,
+          "useSynth": false,
+          "activeNote": "—",
+          "currentBar": "Bar 1 / 32",
+          "totalSeconds": 63.3705,
+          "endSeconds": 64.3785
+        },
+        "debug": {
+          "ctxT": null,
+          "start": 0
+        },
+        "dock": {
+          "hidden": true,
+          "playing": false,
+          "off": false,
+          "title": "Chapter music",
+          "sub": "Tap to mute",
+          "rect": {
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "bottom": 0,
+            "width": 0
+          },
+          "pressed": "true"
+        },
+        "soundBtn": {
+          "text": "Music · On",
+          "pressed": "true"
+        },
+        "photos": 6,
+        "milks": 5,
+        "samplePhotos": true,
+        "overflowX": false,
+        "scrollW": 1440,
+        "innerW": 1440
+      }
+    },
+    {
+      "name": "chapter 01 click: snowglobe waltz autoplays with piano samples and dock",
+      "pass": true,
+      "detail": {
+        "view": "canopy",
+        "page": "christmas",
+        "activeView": "canopy",
+        "soundOn": true,
+        "musicUnlocked": true,
+        "musicKey": "canopy",
+        "carols": {
+          "key": "canopy",
+          "title": "Snowglobe Waltz",
+          "status": "playing",
+          "positionSec": 0.8959999999999999,
+          "loopIndex": 0,
+          "samplesLoaded": true,
+          "samplesBuffered": 17,
+          "useSynth": false,
+          "sourcesActive": 15,
+          "ctxState": "running",
+          "suspendedForHidden": false
+        },
+        "ribbon": {
+          "status": "idle",
+          "positionSec": 0,
+          "layoutReady": false,
+          "samplesLoaded": false,
+          "samplesBuffered": 0,
+          "sourcesActive": 0,
+          "useSynth": false,
+          "activeNote": "—",
+          "currentBar": "Bar 1 / 32",
+          "totalSeconds": 63.3705,
+          "endSeconds": 64.3785
+        },
+        "debug": {
+          "ctxT": 1.067,
+          "start": 0.171
+        },
+        "dock": {
+          "hidden": false,
+          "playing": true,
+          "off": false,
+          "title": "Snowglobe Waltz",
+          "sub": "Tap to mute",
+          "rect": {
+            "left": 597,
+            "right": 843,
+            "top": 834,
+            "bottom": 882,
+            "width": 247
+          },
+          "pressed": "true"
+        },
+        "soundBtn": {
+          "text": "Music · On",
+          "pressed": "true"
+        },
+        "photos": 6,
+        "milks": 5,
+        "samplePhotos": true,
+        "overflowX": false,
+        "scrollW": 1440,
+        "innerW": 1440
+      }
+    },
+    {
+      "name": "chapter cabinet: click plays \"The Brass Nutcracker\" and returning to tree stops music",
+      "pass": true,
+      "detail": {
+        "stoppedOk": true,
+        "snap": {
+          "view": "cabinet",
+          "page": "christmas",
+          "activeView": "cabinet",
+          "soundOn": true,
+          "musicUnlocked": true,
+          "musicKey": "cabinet",
+          "carols": {
+            "key": "cabinet",
+            "title": "The Brass Nutcracker",
+            "status": "playing",
+            "positionSec": 0.6933333333333331,
+            "loopIndex": 0,
+            "samplesLoaded": true,
+            "samplesBuffered": 17,
+            "useSynth": false,
+            "sourcesActive": 18,
+            "ctxState": "running",
+            "suspendedForHidden": false
+          },
+          "ribbon": {
+            "status": "idle",
+            "positionSec": 0,
+            "layoutReady": false,
+            "samplesLoaded": false,
+            "samplesBuffered": 0,
+            "sourcesActive": 0,
+            "useSynth": false,
+            "activeNote": "—",
+            "currentBar": "Bar 1 / 32",
+            "totalSeconds": 63.3705,
+            "endSeconds": 64.3785
+          },
+          "debug": {
+            "ctxT": 2.651,
+            "start": 1.957
+          },
+          "dock": {
+            "hidden": false,
+            "playing": true,
+            "off": false,
+            "title": "The Brass Nutcracker",
+            "sub": "Tap to mute",
+            "rect": {
+              "left": 576,
+              "right": 864,
+              "top": 834,
+              "bottom": 882,
+              "width": 287
+            },
+            "pressed": "true"
+          },
+          "soundBtn": {
+            "text": "Music · On",
+            "pressed": "true"
+          },
+          "photos": 6,
+          "milks": 5,
+          "samplePhotos": true,
+          "overflowX": false,
+          "scrollW": 1440,
+          "innerW": 1440
+        }
+      }
+    },
+    {
+      "name": "chapter wishes: click plays \"Ribbons of Starlight\" and returning to tree stops music",
+      "pass": true,
+      "detail": {
+        "stoppedOk": true,
+        "snap": {
+          "view": "wishes",
+          "page": "christmas",
+          "activeView": "wishes",
+          "soundOn": true,
+          "musicUnlocked": true,
+          "musicKey": "wishes",
+          "carols": {
+            "key": "wishes",
+            "title": "Ribbons of Starlight",
+            "status": "playing",
+            "positionSec": 0.6773333333333329,
+            "loopIndex": 0,
+            "samplesLoaded": true,
+            "samplesBuffered": 17,
+            "useSynth": false,
+            "sourcesActive": 10,
+            "ctxState": "running",
+            "suspendedForHidden": false
+          },
+          "ribbon": {
+            "status": "idle",
+            "positionSec": 0,
+            "layoutReady": false,
+            "samplesLoaded": false,
+            "samplesBuffered": 0,
+            "sourcesActive": 0,
+            "useSynth": false,
+            "activeNote": "—",
+            "currentBar": "Bar 1 / 32",
+            "totalSeconds": 63.3705,
+            "endSeconds": 64.3785
+          },
+          "debug": {
+            "ctxT": 4.261,
+            "start": 3.584
+          },
+          "dock": {
+            "hidden": false,
+            "playing": true,
+            "off": false,
+            "title": "Ribbons of Starlight",
+            "sub": "Tap to mute",
+            "rect": {
+              "left": 583,
+              "right": 857,
+              "top": 834,
+              "bottom": 882,
+              "width": 274
+            },
+            "pressed": "true"
+          },
+          "soundBtn": {
+            "text": "Music · On",
+            "pressed": "true"
+          },
+          "photos": 6,
+          "milks": 5,
+          "samplePhotos": true,
+          "overflowX": false,
+          "scrollW": 1440,
+          "innerW": 1440
+        }
+      }
+    },
+    {
+      "name": "chapter tea: click plays \"Cinnamon & Snow\" and returning to tree stops music",
+      "pass": true,
+      "detail": {
+        "stoppedOk": true,
+        "snap": {
+          "view": "tea",
+          "page": "christmas",
+          "activeView": "tea",
+          "soundOn": true,
+          "musicUnlocked": true,
+          "musicKey": "tea",
+          "carols": {
+            "key": "tea",
+            "title": "Cinnamon & Snow",
+            "status": "playing",
+            "positionSec": 0.6773333333333333,
+            "loopIndex": 0,
+            "samplesLoaded": true,
+            "samplesBuffered": 17,
+            "useSynth": false,
+            "sourcesActive": 17,
+            "ctxState": "running",
+            "suspendedForHidden": false
+          },
+          "ribbon": {
+            "status": "idle",
+            "positionSec": 0,
+            "layoutReady": false,
+            "samplesLoaded": false,
+            "samplesBuffered": 0,
+            "sourcesActive": 0,
+            "useSynth": false,
+            "activeNote": "—",
+            "currentBar": "Bar 1 / 32",
+            "totalSeconds": 63.3705,
+            "endSeconds": 64.3785
+          },
+          "debug": {
+            "ctxT": 5.792,
+            "start": 5.115
+          },
+          "dock": {
+            "hidden": false,
+            "playing": true,
+            "off": false,
+            "title": "Cinnamon & Snow",
+            "sub": "Tap to mute",
+            "rect": {
+              "left": 592,
+              "right": 848,
+              "top": 834,
+              "bottom": 882,
+              "width": 257
+            },
+            "pressed": "true"
+          },
+          "soundBtn": {
+            "text": "Music · On",
+            "pressed": "true"
+          },
+          "photos": 6,
+          "milks": 5,
+          "samplePhotos": true,
+          "overflowX": false,
+          "scrollW": 1440,
+          "innerW": 1440
+        }
+      }
+    },
+    {
+      "name": "chapter letter: click plays \"A Letter by Candlelight\" and returning to tree stops music",
+      "pass": true,
+      "detail": {
+        "stoppedOk": true,
+        "snap": {
+          "view": "letter",
+          "page": "christmas",
+          "activeView": "letter",
+          "soundOn": true,
+          "musicUnlocked": true,
+          "musicKey": "letter",
+          "carols": {
+            "key": "letter",
+            "title": "A Letter by Candlelight",
+            "status": "playing",
+            "positionSec": 0.6773333333333333,
+            "loopIndex": 0,
+            "samplesLoaded": true,
+            "samplesBuffered": 17,
+            "useSynth": false,
+            "sourcesActive": 5,
+            "ctxState": "running",
+            "suspendedForHidden": false
+          },
+          "ribbon": {
+            "status": "idle",
+            "positionSec": 0,
+            "layoutReady": false,
+            "samplesLoaded": false,
+            "samplesBuffered": 0,
+            "sourcesActive": 0,
+            "useSynth": false,
+            "activeNote": "—",
+            "currentBar": "Bar 1 / 32",
+            "totalSeconds": 63.3705,
+            "endSeconds": 64.3785
+          },
+          "debug": {
+            "ctxT": 7.291,
+            "start": 6.613
+          },
+          "dock": {
+            "hidden": false,
+            "playing": true,
+            "off": false,
+            "title": "A Letter by Candlelight",
+            "sub": "Tap to mute",
+            "rect": {
+              "left": 570,
+              "right": 870,
+              "top": 834,
+              "bottom": 882,
+              "width": 300
+            },
+            "pressed": "true"
+          },
+          "soundBtn": {
+            "text": "Music · On",
+            "pressed": "true"
+          },
+          "photos": 6,
+          "milks": 5,
+          "samplePhotos": true,
+          "overflowX": false,
+          "scrollW": 1440,
+          "innerW": 1440
+        }
+      }
+    },
+    {
+      "name": "Wish Ribbons → Wish Conservatory keeps the same wish carol playing seamlessly",
+      "pass": true,
+      "detail": {
+        "before": 0.5759999999999987,
+        "after": {
+          "key": "wishes",
+          "title": "Ribbons of Starlight",
+          "status": "playing",
+          "positionSec": 1.7226666666666652,
+          "loopIndex": 0,
+          "samplesLoaded": true,
+          "samplesBuffered": 17,
+          "useSynth": false,
+          "sourcesActive": 14,
+          "ctxState": "running",
+          "suspendedForHidden": false
+        },
+        "page": "wishes"
+      }
+    },
+    {
+      "name": "original page achievements: plays matching \"The Brass Nutcracker\"",
+      "pass": true,
+      "detail": {
+        "view": "wishes",
+        "page": "achievements",
+        "activeView": "wishes",
+        "soundOn": true,
+        "musicUnlocked": true,
+        "musicKey": "cabinet",
+        "carols": {
+          "key": "cabinet",
+          "title": "The Brass Nutcracker",
+          "status": "playing",
+          "positionSec": 0.8746666666666663,
+          "loopIndex": 0,
+          "samplesLoaded": true,
+          "samplesBuffered": 17,
+          "useSynth": false,
+          "sourcesActive": 21,
+          "ctxState": "running",
+          "suspendedForHidden": false
+        },
+        "ribbon": {
+          "status": "idle",
+          "positionSec": 0,
+          "layoutReady": false,
+          "samplesLoaded": false,
+          "samplesBuffered": 0,
+          "sourcesActive": 0,
+          "useSynth": false,
+          "activeNote": "—",
+          "currentBar": "Bar 1 / 32",
+          "totalSeconds": 63.3705,
+          "endSeconds": 64.3785
+        },
+        "debug": {
+          "ctxT": 11.44,
+          "start": 10.565
+        },
+        "dock": {
+          "hidden": false,
+          "playing": true,
+          "off": false,
+          "title": "The Brass Nutcracker",
+          "sub": "Tap to mute",
+          "rect": {
+            "left": 576,
+            "right": 864,
+            "top": 834,
+            "bottom": 882,
+            "width": 287
+          },
+          "pressed": "true"
+        },
+        "soundBtn": {
+          "text": "Music · On",
+          "pressed": "true"
+        },
+        "photos": 6,
+        "milks": 5,
+        "samplePhotos": true,
+        "overflowX": false,
+        "scrollW": 1440,
+        "innerW": 1440
+      }
+    },
+    {
+      "name": "original page milktea: plays matching \"Cinnamon & Snow\"",
+      "pass": true,
+      "detail": {
+        "view": "wishes",
+        "page": "milktea",
+        "activeView": "wishes",
+        "soundOn": true,
+        "musicUnlocked": true,
+        "musicKey": "tea",
+        "carols": {
+          "key": "tea",
+          "title": "Cinnamon & Snow",
+          "status": "playing",
+          "positionSec": 0.8800000000000008,
+          "loopIndex": 0,
+          "samplesLoaded": true,
+          "samplesBuffered": 17,
+          "useSynth": false,
+          "sourcesActive": 19,
+          "ctxState": "running",
+          "suspendedForHidden": false
+        },
+        "ribbon": {
+          "status": "idle",
+          "positionSec": 0,
+          "layoutReady": false,
+          "samplesLoaded": false,
+          "samplesBuffered": 0,
+          "sourcesActive": 0,
+          "useSynth": false,
+          "activeNote": "—",
+          "currentBar": "Bar 1 / 32",
+          "totalSeconds": 63.3705,
+          "endSeconds": 64.3785
+        },
+        "debug": {
+          "ctxT": 12.512,
+          "start": 11.632
+        },
+        "dock": {
+          "hidden": false,
+          "playing": true,
+          "off": false,
+          "title": "Cinnamon & Snow",
+          "sub": "Tap to mute",
+          "rect": {
+            "left": 592,
+            "right": 848,
+            "top": 834,
+            "bottom": 882,
+            "width": 257
+          },
+          "pressed": "true"
+        },
+        "soundBtn": {
+          "text": "Music · On",
+          "pressed": "true"
+        },
+        "photos": 6,
+        "milks": 5,
+        "samplePhotos": true,
+        "overflowX": false,
+        "scrollW": 1440,
+        "innerW": 1440
+      }
+    },
+    {
+      "name": "original page messages: plays matching \"A Letter by Candlelight\"",
+      "pass": true,
+      "detail": {
+        "view": "wishes",
+        "page": "messages",
+        "activeView": "wishes",
+        "soundOn": true,
+        "musicUnlocked": true,
+        "musicKey": "letter",
+        "carols": {
+          "key": "letter",
+          "title": "A Letter by Candlelight",
+          "status": "playing",
+          "positionSec": 0.874666666666668,
+          "loopIndex": 0,
+          "samplesLoaded": true,
+          "samplesBuffered": 17,
+          "useSynth": false,
+          "sourcesActive": 5,
+          "ctxState": "running",
+          "suspendedForHidden": false
+        },
+        "ribbon": {
+          "status": "idle",
+          "positionSec": 0,
+          "layoutReady": false,
+          "samplesLoaded": false,
+          "samplesBuffered": 0,
+          "sourcesActive": 0,
+          "useSynth": false,
+          "activeNote": "—",
+          "currentBar": "Bar 1 / 32",
+          "totalSeconds": 63.3705,
+          "endSeconds": 64.3785
+        },
+        "debug": {
+          "ctxT": 13.573,
+          "start": 12.699
+        },
+        "dock": {
+          "hidden": false,
+          "playing": true,
+          "off": false,
+          "title": "A Letter by Candlelight",
+          "sub": "Tap to mute",
+          "rect": {
+            "left": 570,
+            "right": 870,
+            "top": 834,
+            "bottom": 882,
+            "width": 300
+          },
+          "pressed": "true"
+        },
+        "soundBtn": {
+          "text": "Music · On",
+          "pressed": "true"
+        },
+        "photos": 6,
+        "milks": 5,
+        "samplePhotos": true,
+        "overflowX": true,
+        "scrollW": 1658,
+        "innerW": 1440
+      }
+    },
+    {
+      "name": "original page photos: plays matching \"Snowglobe Waltz\"",
+      "pass": true,
+      "detail": {
+        "view": "wishes",
+        "page": "photos",
+        "activeView": "wishes",
+        "soundOn": true,
+        "musicUnlocked": true,
+        "musicKey": "canopy",
+        "carols": {
+          "key": "canopy",
+          "title": "Snowglobe Waltz",
+          "status": "playing",
+          "positionSec": 0.874666666666668,
+          "loopIndex": 0,
+          "samplesLoaded": true,
+          "samplesBuffered": 17,
+          "useSynth": false,
+          "sourcesActive": 16,
+          "ctxState": "running",
+          "suspendedForHidden": false
+        },
+        "ribbon": {
+          "status": "idle",
+          "positionSec": 0,
+          "layoutReady": false,
+          "samplesLoaded": false,
+          "samplesBuffered": 0,
+          "sourcesActive": 0,
+          "useSynth": false,
+          "activeNote": "—",
+          "currentBar": "Bar 1 / 32",
+          "totalSeconds": 63.3705,
+          "endSeconds": 64.3785
+        },
+        "debug": {
+          "ctxT": 14.64,
+          "start": 13.765
+        },
+        "dock": {
+          "hidden": false,
+          "playing": true,
+          "off": false,
+          "title": "Snowglobe Waltz",
+          "sub": "Tap to mute",
+          "rect": {
+            "left": 597,
+            "right": 843,
+            "top": 834,
+            "bottom": 882,
+            "width": 247
+          },
+          "pressed": "true"
+        },
+        "soundBtn": {
+          "text": "Music · On",
+          "pressed": "true"
+        },
+        "photos": 6,
+        "milks": 5,
+        "samplePhotos": true,
+        "overflowX": true,
+        "scrollW": 1582,
+        "innerW": 1440
+      }
+    },
+    {
+      "name": "home page: music stops and dock hides",
+      "pass": true,
+      "detail": {
+        "view": "wishes",
+        "page": "home",
+        "activeView": "wishes",
+        "soundOn": true,
+        "musicUnlocked": true,
+        "musicKey": null,
+        "carols": {
+          "key": null,
+          "title": null,
+          "status": "idle",
+          "positionSec": null,
+          "loopIndex": null,
+          "samplesLoaded": true,
+          "samplesBuffered": 17,
+          "useSynth": false,
+          "sourcesActive": 0,
+          "ctxState": "running",
+          "suspendedForHidden": false
+        },
+        "ribbon": {
+          "status": "idle",
+          "positionSec": 0,
+          "layoutReady": false,
+          "samplesLoaded": false,
+          "samplesBuffered": 0,
+          "sourcesActive": 0,
+          "useSynth": false,
+          "activeNote": "—",
+          "currentBar": "Bar 1 / 32",
+          "totalSeconds": 63.3705,
+          "endSeconds": 64.3785
+        },
+        "debug": {
+          "ctxT": 15.355,
+          "start": 13.765
+        },
+        "dock": {
+          "hidden": true,
+          "playing": false,
+          "off": false,
+          "title": "Snowglobe Waltz",
+          "sub": "Tap to mute",
+          "rect": {
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "bottom": 0,
+            "width": 0
+          },
+          "pressed": "true"
+        },
+        "soundBtn": {
+          "text": "Music · On",
+          "pressed": "true"
+        },
+        "photos": 6,
+        "milks": 5,
+        "samplePhotos": true,
+        "overflowX": true,
+        "scrollW": 1638,
+        "innerW": 1440
+      }
+    },
+    {
+      "name": "muted main: entering a chapter keeps it silent and shows dock as off",
+      "pass": true,
+      "detail": {
+        "backMain": "main",
+        "mutedSnap": {
+          "text": "Music · Off",
+          "pressed": "false"
+        },
+        "mutedChapter": {
+          "view": "wishes",
+          "page": "christmas",
+          "activeView": "wishes",
+          "soundOn": false,
+          "musicUnlocked": true,
+          "musicKey": "wishes",
+          "carols": {
+            "key": null,
+            "title": null,
+            "status": "idle",
+            "positionSec": null,
+            "loopIndex": null,
+            "samplesLoaded": true,
+            "samplesBuffered": 17,
+            "useSynth": false,
+            "sourcesActive": 0,
+            "ctxState": "running",
+            "suspendedForHidden": false
+          },
+          "ribbon": {
+            "status": "idle",
+            "positionSec": 0,
+            "layoutReady": false,
+            "samplesLoaded": false,
+            "samplesBuffered": 0,
+            "sourcesActive": 0,
+            "useSynth": false,
+            "activeNote": "—",
+            "currentBar": "Bar 1 / 32",
+            "totalSeconds": 63.3705,
+            "endSeconds": 64.3785
+          },
+          "debug": {
+            "ctxT": 17.019,
+            "start": 13.765
+          },
+          "dock": {
+            "hidden": false,
+            "playing": false,
+            "off": true,
+            "title": "Ribbons of Starlight",
+            "sub": "Music off · tap to play",
+            "rect": {
+              "left": 583,
+              "right": 857,
+              "top": 834,
+              "bottom": 882,
+              "width": 274
+            },
+            "pressed": "false"
+          },
+          "soundBtn": {
+            "text": "Music · Off",
+            "pressed": "false"
+          },
+          "photos": 6,
+          "milks": 5,
+          "samplePhotos": true,
+          "overflowX": false,
+          "scrollW": 1440,
+          "innerW": 1440
+        }
+      }
+    },
+    {
+      "name": "dock tap: resumes the current chapter carol and updates label",
+      "pass": true,
+      "detail": {
+        "view": "wishes",
+        "page": "christmas",
+        "activeView": "wishes",
+        "soundOn": true,
+        "musicUnlocked": true,
+        "musicKey": "wishes",
+        "carols": {
+          "key": "wishes",
+          "title": "Ribbons of Starlight",
+          "status": "playing",
+          "positionSec": 0.42666666666666586,
+          "loopIndex": 0,
+          "samplesLoaded": true,
+          "samplesBuffered": 17,
+          "useSynth": false,
+          "sourcesActive": 8,
+          "ctxState": "running",
+          "suspendedForHidden": false
+        },
+        "ribbon": {
+          "status": "idle",
+          "positionSec": 0,
+          "layoutReady": false,
+          "samplesLoaded": false,
+          "samplesBuffered": 0,
+          "sourcesActive": 0,
+          "useSynth": false,
+          "activeNote": "—",
+          "currentBar": "Bar 1 / 32",
+          "totalSeconds": 63.3705,
+          "endSeconds": 64.3785
+        },
+        "debug": {
+          "ctxT": 17.627,
+          "start": 17.2
+        },
+        "dock": {
+          "hidden": false,
+          "playing": true,
+          "off": false,
+          "title": "Ribbons of Starlight",
+          "sub": "Tap to mute",
+          "rect": {
+            "left": 583,
+            "right": 857,
+            "top": 834,
+            "bottom": 882,
+            "width": 274
+          },
+          "pressed": "true"
+        },
+        "soundBtn": {
+          "text": "Music · On",
+          "pressed": "true"
+        },
+        "photos": 6,
+        "milks": 5,
+        "samplePhotos": true,
+        "overflowX": false,
+        "scrollW": 1440,
+        "innerW": 1440
+      }
+    },
+    {
+      "name": "dock mute / unmute cycles cleanly",
+      "pass": true,
+      "detail": {
+        "offAgain": {
+          "key": null,
+          "title": null,
+          "status": "idle",
+          "positionSec": null,
+          "loopIndex": null,
+          "samplesLoaded": true,
+          "samplesBuffered": 17,
+          "useSynth": false,
+          "sourcesActive": 0,
+          "ctxState": "running",
+          "suspendedForHidden": false
+        },
+        "onAgain": {
+          "key": "wishes",
+          "title": "Ribbons of Starlight",
+          "status": "playing",
+          "positionSec": 0.3253333333333366,
+          "loopIndex": 0,
+          "samplesLoaded": true,
+          "samplesBuffered": 17,
+          "useSynth": false,
+          "sourcesActive": 8,
+          "ctxState": "running",
+          "suspendedForHidden": false
+        }
+      }
+    },
+    {
+      "name": "chapter 06 click: The Winter Ribbon main theme autoplays, carols stop, dock hidden",
+      "pass": true,
+      "detail": {
+        "view": "ribbon",
+        "page": "christmas",
+        "activeView": "ribbon",
+        "soundOn": true,
+        "musicUnlocked": true,
+        "musicKey": "ribbon",
+        "carols": {
+          "key": null,
+          "title": null,
+          "status": "idle",
+          "positionSec": null,
+          "loopIndex": null,
+          "samplesLoaded": true,
+          "samplesBuffered": 17,
+          "useSynth": false,
+          "sourcesActive": 0,
+          "ctxState": "running",
+          "suspendedForHidden": false
+        },
+        "ribbon": {
+          "status": "playing",
+          "positionSec": 0.7626666666666666,
+          "layoutReady": true,
+          "samplesLoaded": true,
+          "samplesBuffered": 17,
+          "sourcesActive": 7,
+          "useSynth": false,
+          "activeNote": "G5 · Sol",
+          "currentBar": "Bar 01 / 32",
+          "totalSeconds": 63.3705,
+          "endSeconds": 64.3785
+        },
+        "debug": {
+          "ctxT": 20.203,
+          "start": 18.283
+        },
+        "dock": {
+          "hidden": true,
+          "playing": false,
+          "off": false,
+          "title": "Ribbons of Starlight",
+          "sub": "Tap to mute",
+          "rect": {
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "bottom": 0,
+            "width": 0
+          },
+          "pressed": "true"
+        },
+        "soundBtn": {
+          "text": "Music · On",
+          "pressed": "true"
+        },
+        "photos": 6,
+        "milks": 5,
+        "samplePhotos": true,
+        "overflowX": false,
+        "scrollW": 1440,
+        "innerW": 1440
+      }
+    },
+    {
+      "name": "leave ribbon: paper-roll theme pauses and tree stays silent",
+      "pass": true,
+      "detail": {
+        "view": "main",
+        "page": "christmas",
+        "activeView": "main",
+        "soundOn": true,
+        "musicUnlocked": true,
+        "musicKey": null,
+        "carols": {
+          "key": null,
+          "title": null,
+          "status": "idle",
+          "positionSec": null,
+          "loopIndex": null,
+          "samplesLoaded": true,
+          "samplesBuffered": 17,
+          "useSynth": false,
+          "sourcesActive": 0,
+          "ctxState": "running",
+          "suspendedForHidden": false
+        },
+        "ribbon": {
+          "status": "paused",
+          "positionSec": 1.248,
+          "layoutReady": true,
+          "samplesLoaded": true,
+          "samplesBuffered": 17,
+          "sourcesActive": 9,
+          "useSynth": false,
+          "activeNote": "G5 · Sol",
+          "currentBar": "Bar 01 / 32",
+          "totalSeconds": 63.3705,
+          "endSeconds": 64.3785
+        },
+        "debug": {
+          "ctxT": 21.195,
+          "start": 18.283
+        },
+        "dock": {
+          "hidden": true,
+          "playing": false,
+          "off": false,
+          "title": "Ribbons of Starlight",
+          "sub": "Tap to mute",
+          "rect": {
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "bottom": 0,
+            "width": 0
+          },
+          "pressed": "true"
+        },
+        "soundBtn": {
+          "text": "Music · On",
+          "pressed": "true"
+        },
+        "photos": 6,
+        "milks": 5,
+        "samplePhotos": true,
+        "overflowX": false,
+        "scrollW": 1440,
+        "innerW": 1440
+      }
+    },
+    {
+      "name": "mobile 390: chapter carol autoplays, dock fits viewport, no horizontal overflow",
+      "pass": true,
+      "detail": {
+        "view": "canopy",
+        "page": "christmas",
+        "activeView": "canopy",
+        "soundOn": true,
+        "musicUnlocked": true,
+        "musicKey": "canopy",
+        "carols": {
+          "key": "canopy",
+          "title": "Snowglobe Waltz",
+          "status": "playing",
+          "positionSec": 0.5760000000000005,
+          "loopIndex": 0,
+          "samplesLoaded": true,
+          "samplesBuffered": 17,
+          "useSynth": false,
+          "sourcesActive": 10,
+          "ctxState": "running",
+          "suspendedForHidden": false
+        },
+        "ribbon": {
+          "status": "paused",
+          "positionSec": 1.248,
+          "layoutReady": true,
+          "samplesLoaded": true,
+          "samplesBuffered": 17,
+          "sourcesActive": 9,
+          "useSynth": false,
+          "activeNote": "G5 · Sol",
+          "currentBar": "Bar 01 / 32",
+          "totalSeconds": 63.3705,
+          "endSeconds": 64.3785
+        },
+        "debug": {
+          "ctxT": 22.459,
+          "start": 21.883
+        },
+        "dock": {
+          "hidden": false,
+          "playing": true,
+          "off": false,
+          "title": "Snowglobe Waltz",
+          "sub": "Tap to mute",
+          "rect": {
+            "left": 89,
+            "right": 301,
+            "top": 790,
+            "bottom": 832,
+            "width": 212
+          },
+          "pressed": "true"
+        },
+        "soundBtn": {
+          "text": "Music · On",
+          "pressed": "true"
+        },
+        "photos": 6,
+        "milks": 5,
+        "samplePhotos": true,
+        "overflowX": false,
+        "scrollW": 390,
+        "innerW": 390
+      }
+    },
+    {
+      "name": "blocked samples: quiet additive synth fallback still autoplays the wish carol",
+      "pass": true,
+      "detail": {
+        "view": "wishes",
+        "page": "christmas",
+        "activeView": "wishes",
+        "soundOn": true,
+        "musicUnlocked": true,
+        "musicKey": "wishes",
+        "carols": {
+          "key": "wishes",
+          "title": "Ribbons of Starlight",
+          "status": "playing",
+          "positionSec": 0.6986666666666665,
+          "loopIndex": 0,
+          "samplesLoaded": true,
+          "samplesBuffered": 0,
+          "useSynth": true,
+          "sourcesActive": 40,
+          "ctxState": "running",
+          "suspendedForHidden": false
+        },
+        "ribbon": {
+          "status": "idle",
+          "positionSec": 0,
+          "layoutReady": false,
+          "samplesLoaded": false,
+          "samplesBuffered": 0,
+          "sourcesActive": 0,
+          "useSynth": false,
+          "activeNote": "—",
+          "currentBar": "Bar 1 / 32",
+          "totalSeconds": 63.3705,
+          "endSeconds": 64.3785
+        },
+        "debug": {
+          "ctxT": 1.877,
+          "start": 1.179
+        },
+        "dock": {
+          "hidden": false,
+          "playing": true,
+          "off": false,
+          "title": "Ribbons of Starlight",
+          "sub": "Soft synth fallback · tap to mute",
+          "rect": {
+            "left": 564,
+            "right": 876,
+            "top": 834,
+            "bottom": 882,
+            "width": 312
+          },
+          "pressed": "true"
+        },
+        "soundBtn": {
+          "text": "Music · On",
+          "pressed": "true"
+        },
+        "photos": 0,
+        "milks": 0,
+        "samplePhotos": true,
+        "overflowX": false,
+        "scrollW": 1440,
+        "innerW": 1440
+      }
+    },
+    {
+      "name": "no JS exceptions or non-Firestore errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "logs": [
+    "warning: [2026-12-17T15:48:32.997Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Listen' stream 0x3e216a5e transport errored: Qd",
+    "error: [2026-12-17T15:48:32.998Z]  @firebase/firestore: Firestore (10.8.0): Could not reach Cloud Firestore backend. Connection failed 1 times. Most recent error: FirebaseError: [code=unavailable]: The operation could not be completed\nThis typically indicates that your device does not have a healthy Intern",
+    "warning: [2026-12-17T15:48:33.017Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Write' stream 0x3e216a5f transport errored: Qd",
+    "warning: [2026-12-17T15:48:33.017Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Listen' stream 0x3e216a60 transport errored: Qd",
+    "warning: [2026-12-17T15:48:33.018Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Write' stream 0x3e216a61 transport errored: Qd",
+    "warning: [2026-12-17T15:48:33.982Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Listen' stream 0x3e216a62 transport errored: Qd",
+    "warning: [2026-12-17T15:48:34.384Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Write' stream 0x3e216a63 transport errored: Qd",
+    "warning: [2026-12-17T15:48:36.114Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Listen' stream 0x3e216a64 transport errored: Qd"
+  ]
+}

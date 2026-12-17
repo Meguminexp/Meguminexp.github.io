@@ -152,3 +152,34 @@ for f in assets/winter-ribbon/graphics/*.svg; do xmllint --noout "$f" || echo "B
 ```
 
 详细实现、同步验证与已知限制见 [`THE_WINTER_RIBBON_NOTES.md`](THE_WINTER_RIBBON_NOTES.md)。
+
+
+## 9. The Tree of Us — Chapter Carols（2026-12-17 新增）
+
+为树的第 01–05 章各谱一首原创圣诞小曲；第 06 章 The Winter Ribbon 保持为 32 小节主旋律大曲。详细曲目表、映射与验收见 [`TREE_CAROLS_NOTES.md`](TREE_CAROLS_NOTES.md)。
+
+| 文件 | 说明 | 许可 / 来源 |
+|---|---|---|
+| `tools/build_tree_carols.py` | 五首原创章节小曲的生成器与自检脚本（旋律、和弦、左手、bell/pad/sleigh 事件、循环时间轴） | 项目原创 |
+| `assets/tree-of-us/music/tou-carols-score.js` | 生成数据 `window.TOU_CAROLS_SCORE`：5 首小曲（225/277/214/282/162 事件）+ 第 06 章主旋律元信息 | 项目原创 |
+| `assets/tree-of-us/music/tou-carols-engine.js` | `window.TouCarols`：共享本地 Salamander 钢琴采样、自写钟琴/pad/雪橇合成音色、循环调度与回退 | 项目原创（复用既有 CC BY 3.0 采样） |
+| `assets/tree-of-us/music/tou-carols.css` | 章节音乐浮条、移动端适配、`prefers-reduced-motion` | 项目原创 |
+| `assets/tree-of-us/music/README.md` | 音乐资产与署名汇总 | — |
+| `tools/tree_carols_test.mjs` | 真实 Chrome CDP + 真实鼠标事件专项验证（21 项） | 项目原创 |
+| `docs/tree-of-us/carols-*.jpg`、`carols-report.json` | 验收截图与机器可读报告 | 运行时 sample 占位图 |
+
+### 9.1 复用采样与署名
+
+- 钢琴采样仍为 `assets/winter-ribbon/samples/` 中的 **Salamander Grand Piano V3** 17 个本地 mp3 子集（Alexander Holm，**CC BY 3.0**），不新增或复制采样文件；许可全文链接与改动说明见 `assets/winter-ribbon/samples/NOTICE-salamander-CC-BY-3.0.txt`，`assets/tree-of-us/music/README.md` 保留同样署名。
+- 没有引入新的第三方库、字体、图片或音频素材；章节小曲的 bell / pad / sleigh 全部为 Web Audio 合成音色。
+
+### 9.2 可复现生成与校验
+
+```bash
+python3 tools/build_tree_carols.py
+node --check assets/tree-of-us/music/tou-carols-engine.js
+node --check assets/tree-of-us/music/tou-carols-score.js
+node tools/tree_carols_test.mjs .refine-backup/carols http://127.0.0.1:8000/index.html
+```
+
+> 测试脚本通过 DevTools 拦截外部 Firestore/Cloudinary 请求并使用带 `sample image` 标注的占位数据，避免把真实私人照片/线上数据带入截图或报告。

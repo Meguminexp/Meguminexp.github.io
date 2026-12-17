@@ -1064,6 +1064,12 @@
     state.resumePending = false;
     state.started = true;
     ensureAudioContext();
+    if (audio.ctx && audio.ctx.state === 'suspended') {
+      try {
+        var resumeEarly = audio.ctx.resume();
+        if (resumeEarly && resumeEarly.catch) resumeEarly.catch(function () {});
+      } catch (e) {}
+    }
     if (!state.samplesLoaded && !state.useSynth) {
       state.status = 'loading';
       updateButtons();
@@ -1299,6 +1305,7 @@
     ensureLayout: ensureLayout,
     pause: function () { pauseIfPlaying(); },
     isPlaying: function () { return state.status === 'playing'; },
+    play: function () { return playPlayback(); },
     getState: function () {
       return {
         status: state.status, positionSec: state.status === 'playing' ? getCurrentPosition() : state.positionSec, layoutReady: state.layoutReady,

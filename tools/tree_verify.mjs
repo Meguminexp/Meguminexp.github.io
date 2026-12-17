@@ -58,6 +58,8 @@ await waitJson(`http://127.0.0.1:${PORT}/json/version`);
 const target = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: 'PUT' })).json();
 const cdp = new CDP(target.webSocketDebuggerUrl); await cdp.ready;
 await cdp.send('Page.enable'); await cdp.send('Runtime.enable');
+await cdp.send('Network.enable');
+await cdp.send('Network.setBlockedURLs', { urls: ['*firestore.googleapis.com*', '*firebaseio.com*', '*cloudinary.com*'] });
 await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 await cdp.send('Page.navigate', { url: base });
 await cdp.once('Page.loadEventFired');
@@ -262,17 +264,19 @@ v = await cdp.evaluate(`(async () => {
   window.toggleWish = orig;
   document.querySelector('.tou-view-wishes .tou-back').click();
   await new Promise(r=>setTimeout(r,400));
-  const snd = document.getElementById('touSoundBtn'); snd.click();
-  const on = snd.getAttribute('aria-pressed') === 'true' && snd.textContent.includes('On');
+  const snd = document.getElementById('touSoundBtn');
+  const defaultOn = snd.getAttribute('aria-pressed') === 'true' && snd.textContent.includes('Music') && snd.textContent.includes('On');
   snd.click();
-  const off = snd.getAttribute('aria-pressed') === 'false';
+  const off = snd.getAttribute('aria-pressed') === 'false' && snd.textContent.includes('Off');
+  snd.click();
+  const onAgain = snd.getAttribute('aria-pressed') === 'true' && snd.textContent.includes('On');
   document.querySelector('[data-tou-star]').click();
   await new Promise(r=>setTimeout(r,60));
   const glint = document.querySelector('.tou-title').classList.contains('is-glint');
-  return {called, idxAttr, on, off, glint};
+  return {called, idxAttr, defaultOn, off, onAgain, glint};
 })()`);
 check('wishes: toggle wired to original toggleWish(index)', v.called === v.idxAttr, v);
-check('main: optional sound defaults off, toggles; star feedback', v.on && v.off && v.glint, v);
+check('main: chapter music defaults on, toggles; star feedback', v.defaultOn && v.off && v.onAgain && v.glint, v);
 
 // 9) existing functional pages render with sample data and modals work
 v = await cdp.evaluate(`(async () => {

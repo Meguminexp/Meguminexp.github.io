@@ -1,0 +1,181 @@
+/* ==========================================================
+   The Tree of Us — Chapter Carols
+   Music dock shown while an original chapter cue is playing.
+   ========================================================== */
+
+.tou-music-dock{
+  position:fixed;
+  left:50%;
+  bottom:18px;
+  transform:translateX(-50%);
+  z-index:2400;
+  margin:0;
+  padding:0;
+  pointer-events:none;
+  animation:touDockIn .42s cubic-bezier(.22,.61,.36,1) both;
+}
+.tou-music-dock[hidden]{ display:none !important; }
+
+@keyframes touDockIn{
+  from{ opacity:0; transform:translate(-50%, 10px); }
+  to{ opacity:1; transform:translate(-50%, 0); }
+}
+
+.tou-music-dock-btn{
+  pointer-events:auto;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:46px;
+  max-width:min(78vw, 330px);
+  padding:7px 16px 7px 8px;
+  cursor:pointer;
+  color:#F3EBDD;
+  background:
+    linear-gradient(180deg, rgba(24,48,38,.92), rgba(7,19,14,.94));
+  border:1px solid rgba(199,166,106,.55);
+  border-radius:999px;
+  box-shadow:
+    0 14px 30px rgba(0,0,0,.42),
+    0 0 0 1px rgba(199,166,106,.10),
+    inset 0 1px 0 rgba(255,238,198,.18);
+  backdrop-filter:blur(13px);
+  -webkit-backdrop-filter:blur(13px);
+  transition:border-color .25s ease, box-shadow .25s ease, transform .25s ease, background .25s ease;
+  font-family:var(--font-main);
+  text-align:left;
+}
+.tou-music-dock-btn:hover,
+.tou-music-dock-btn:focus-visible{
+  border-color:rgba(233,191,122,.9);
+  box-shadow:
+    0 16px 34px rgba(0,0,0,.46),
+    0 0 18px rgba(233,191,122,.26),
+    inset 0 1px 0 rgba(255,238,198,.24);
+  transform:translateY(-1px);
+}
+.tou-music-dock-btn:focus-visible{ outline:2px solid #E9BF7A; outline-offset:3px; }
+
+.tou-music-dock-note{
+  flex:0 0 auto;
+  width:32px; height:32px;
+  display:flex; align-items:center; justify-content:center;
+  border-radius:50%;
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:1.1rem;
+  line-height:1;
+  color:#24170C;
+  background:radial-gradient(circle at 35% 28%, #FFF1CE, #E9BF7A 55%, #A9793A);
+  box-shadow:0 0 0 1px rgba(111,83,42,.8), 0 3px 8px rgba(0,0,0,.35), 0 0 12px rgba(233,191,122,.35);
+  transition:opacity .25s ease, filter .25s ease;
+}
+.tou-music-dock.is-playing .tou-music-dock-note{
+  animation:touDockNote 2.1s ease-in-out infinite;
+}
+@keyframes touDockNote{
+  0%,100%{ transform:translateY(0) rotate(-4deg); }
+  50%{ transform:translateY(-3px) rotate(4deg); }
+}
+
+.tou-music-dock-copy{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
+  min-width:0;
+}
+.tou-music-dock-copy b{
+  font-family:'Cormorant Garamond','Noto Serif SC',Georgia,serif;
+  font-size:.98rem;
+  font-weight:600;
+  letter-spacing:.06em;
+  line-height:1.1;
+  color:#F7E6BF;
+  max-width:210px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.tou-music-dock-copy em{
+  font-style:normal;
+  font-size:.56rem;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  line-height:1.25;
+  color:rgba(185,201,197,.7);
+  white-space:nowrap;
+}
+
+.tou-music-dock-bars{
+  flex:0 0 auto;
+  display:flex;
+  align-items:flex-end;
+  gap:2px;
+  width:14px;
+  height:16px;
+  margin-left:2px;
+}
+.tou-music-dock-bars i{
+  display:block;
+  width:2px;
+  height:6px;
+  border-radius:1px;
+  background:#E9BF7A;
+  opacity:.55;
+  transform-origin:bottom;
+}
+.tou-music-dock-bars i:nth-child(2){ height:11px; }
+.tou-music-dock-bars i:nth-child(3){ height:8px; }
+.tou-music-dock.is-playing .tou-music-dock-bars i{
+  animation:touDockBar 1.1s ease-in-out infinite;
+  opacity:.95;
+}
+.tou-music-dock.is-playing .tou-music-dock-bars i:nth-child(2){ animation-delay:.18s; }
+.tou-music-dock.is-playing .tou-music-dock-bars i:nth-child(3){ animation-delay:.36s; }
+@keyframes touDockBar{
+  0%,100%{ transform:scaleY(.45); }
+  50%{ transform:scaleY(1); }
+}
+
+.tou-music-dock.is-off .tou-music-dock-btn{
+  border-color:rgba(199,166,106,.28);
+  background:linear-gradient(180deg, rgba(24,40,33,.88), rgba(7,16,12,.92));
+}
+.tou-music-dock.is-off .tou-music-dock-note{
+  opacity:.5;
+  filter:saturate(.5);
+  animation:none;
+}
+.tou-music-dock.is-off .tou-music-dock-copy b{ color:rgba(243,235,221,.72); }
+.tou-music-dock.is-off .tou-music-dock-bars i{ opacity:.22; animation:none; }
+
+/* On the original light pages (Wishes, Atlas, Journal, Notes, Photos) the dock gets a
+   slightly stronger shadow so it separates from the pale backgrounds. */
+body:not([data-active-page="christmas"]) .tou-music-dock-btn{
+  background:linear-gradient(180deg, rgba(26,48,38,.95), rgba(8,20,15,.96));
+  box-shadow:
+    0 16px 34px rgba(0,0,0,.35),
+    0 0 0 1px rgba(199,166,106,.14),
+    inset 0 1px 0 rgba(255,238,198,.2);
+}
+
+@media (max-width: 520px){
+  .tou-music-dock{ bottom:12px; }
+  .tou-music-dock-btn{
+    min-height:42px;
+    gap:8px;
+    padding:6px 13px 6px 6px;
+    max-width:min(70vw, 238px);
+  }
+  .tou-music-dock-note{ width:28px; height:28px; font-size:1rem; }
+  .tou-music-dock-copy b{ font-size:.86rem; max-width:146px; }
+  .tou-music-dock-copy em{ font-size:.5rem; letter-spacing:.1em; max-width:146px; overflow:hidden; text-overflow:ellipsis; }
+  .tou-music-dock-bars{ width:11px; height:14px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .tou-music-dock{ animation:none; }
+  .tou-music-dock.is-playing .tou-music-dock-note{ animation:none; }
+  .tou-music-dock.is-playing .tou-music-dock-bars i{ animation:none; }
+  .tou-music-dock-btn{ transition:none; }
+}

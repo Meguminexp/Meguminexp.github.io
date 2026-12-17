@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-17T15:00:29.569Z",
+  "date": "2026-12-17T15:46:59.705Z",
   "passed": 23,
   "total": 23,
   "results": [
@@ -168,19 +168,21 @@
       "detail": {
         "called": 0,
         "idxAttr": 0,
-        "on": true,
+        "defaultOn": true,
         "off": true,
+        "onAgain": true,
         "glint": true
       }
     },
     {
-      "name": "main: optional sound defaults off, toggles; star feedback",
+      "name": "main: chapter music defaults on, toggles; star feedback",
       "pass": true,
       "detail": {
         "called": 0,
         "idxAttr": 0,
-        "on": true,
+        "defaultOn": true,
         "off": true,
+        "onAgain": true,
         "glint": true
       }
     },
@@ -233,7 +235,7 @@
           "overflowX": false,
           "scrollW": 390,
           "innerW": 390,
-          "barTop": 189
+          "barTop": 190
         },
         "cabinet": {
           "overflowX": false,
@@ -245,19 +247,19 @@
           "overflowX": false,
           "scrollW": 390,
           "innerW": 390,
-          "barTop": 186
+          "barTop": 187
         },
         "tea": {
           "overflowX": false,
           "scrollW": 390,
           "innerW": 390,
-          "barTop": 187
+          "barTop": 186
         },
         "letter": {
           "overflowX": false,
           "scrollW": 390,
           "innerW": 390,
-          "barTop": 186
+          "barTop": 187
         },
         "ribbon": {
           "overflowX": false,
@@ -284,7 +286,7 @@
             "overflowX": false,
             "scrollW": 390,
             "innerW": 390,
-            "barTop": 189
+            "barTop": 190
           },
           "cabinet": {
             "overflowX": false,
@@ -296,19 +298,19 @@
             "overflowX": false,
             "scrollW": 390,
             "innerW": 390,
-            "barTop": 186
+            "barTop": 187
           },
           "tea": {
             "overflowX": false,
             "scrollW": 390,
             "innerW": 390,
-            "barTop": 187
+            "barTop": 186
           },
           "letter": {
             "overflowX": false,
             "scrollW": 390,
             "innerW": 390,
-            "barTop": 186
+            "barTop": 187
           },
           "ribbon": {
             "overflowX": false,

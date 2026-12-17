@@ -4273,6 +4273,7 @@
     })();
     </script>
     <link rel="stylesheet" href="assets/winter-ribbon/winter-ribbon.css">
+    <link rel="stylesheet" href="assets/tree-of-us/music/tou-carols.css">
 </head>
 <body data-active-page="home">
 
@@ -4646,7 +4647,7 @@
             <header class="tou-topbar">
               <div class="tou-crumb"><span>Love Diary</span><i></i><span>Christmas</span></div>
               <div class="tou-top-actions">
-                <button class="tou-sound" id="touSoundBtn" type="button" aria-pressed="false" title="Optional chimes — off by default">Sound · Off</button>
+                <button class="tou-sound" id="touSoundBtn" type="button" aria-pressed="true" title="Chapter music is on — click to mute">Music · On</button>
                 <button class="tou-home-link" type="button" data-tou-home>Back to our world</button>
               </div>
             </header>
@@ -5784,8 +5785,13 @@
             if (pageName === 'christmas') {
                 if (window.touShowView) window.touShowView('main', { instant: true, noFocus: true, keepScroll: true });
                 if (window.renderChristmasRoom) setTimeout(window.renderChristmasRoom, 80);
-            } else if (window.WinterRibbon && window.WinterRibbon.pause) {
-                try { window.WinterRibbon.pause(); } catch (e) {}
+            } else {
+                if (window.WinterRibbon && window.WinterRibbon.pause) {
+                    try { window.WinterRibbon.pause(); } catch (e) {}
+                }
+                if (window.touSyncPageMusic) {
+                    try { window.touSyncPageMusic(pageName); } catch (e) {}
+                }
             }
             // 成就页：若 Firestore 尚未返回（或离线），先用默认成就集渲染，保证可点
             if (pageName === 'achievements') {
@@ -6092,9 +6098,11 @@
             const state = {
                 view: 'main',
                 cabinetFilter: 'all',
-                soundOn: false,
+                soundOn: true,
                 audioCtx: null,
-                zoneMeta: {}
+                zoneMeta: {},
+                musicKey: null,
+                musicUnlocked: false
             };
             window._touState = state;
 
@@ -6568,11 +6576,42 @@
                         try { heading.focus({ preventScroll: true }); } catch (e) {}
                     }
                 }
-                if (state.soundOn && name !== 'main') touChime('bell');
                 try { document.dispatchEvent(new CustomEvent('tou:view', { detail: { name: name } })); } catch (e) {}
+                if (touUserGestureActive()) state.musicUnlocked = true;
+                setMusicCue(name);
             };
 
-            // ---------- optional audio (off by default, no autoplay) ----------
+            // Called from showPage() so the original feature pages (photos, wishes,
+            // achievements, milktea journal, notes) continue or start their matching carol.
+            window.touSyncPageMusic = function (pageName) {
+                if (pageName === 'christmas') return; // touShowView('main') already synced
+                if (touUserGestureActive()) state.musicUnlocked = true;
+                setMusicCue(TOU_CUE_BY_PAGE[pageName] || null);
+            };
+
+            // ---------- chapter carols + gentle chimes ----------
+            // Original chapter cues start on entering a chapter / matching feature page
+            // through a real user gesture; page load itself stays silent. A persistent
+            // dock (and the top-bar Music button) lets the listener mute or resume.
+            const TOU_CUE_BY_VIEW = { canopy: 'canopy', cabinet: 'cabinet', wishes: 'wishes', tea: 'tea', letter: 'letter', ribbon: 'ribbon' };
+            const TOU_CUE_BY_PAGE = { photos: 'canopy', achievements: 'cabinet', wishes: 'wishes', milktea: 'tea', messages: 'letter' };
+
+            function touUserGestureActive() {
+                try {
+                    if (navigator.userActivation) return !!navigator.userActivation.isActive;
+                } catch (e) {}
+                return true;
+            }
+            function ensureChimeCtx() {
+                try {
+                    state.audioCtx = state.audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                    if (state.audioCtx.state === 'suspended') {
+                        const p = state.audioCtx.resume();
+                        if (p && p.catch) p.catch(function () {});
+                    }
+                } catch (e) {}
+                return state.audioCtx;
+            }
             function touChime(kind) {
                 if (!state.soundOn || !state.audioCtx) return;
                 try {
@@ -6594,20 +6633,100 @@
                 } catch (e) {}
             }
             window.touChime = touChime;
-            function toggleSound() {
-                state.soundOn = !state.soundOn;
+
+            function cueMeta(key) {
+                if (!key || key === 'ribbon') return null;
+                return (window.TOU_CAROLS_SCORE && window.TOU_CAROLS_SCORE.cues && window.TOU_CAROLS_SCORE.cues[key]) || null;
+            }
+            function updateMusicButton() {
                 const btn = document.getElementById('touSoundBtn');
+                if (!btn) return;
+                btn.setAttribute('aria-pressed', state.soundOn ? 'true' : 'false');
+                btn.textContent = state.soundOn ? 'Music · On' : 'Music · Off';
+                btn.title = state.soundOn ? 'Chapter music is on — click to mute' : 'Chapter music is muted — click to enable';
+            }
+            function updateMusicDock() {
+                const dock = document.getElementById('touMusicDock');
+                if (!dock) return;
+                const cue = cueMeta(state.musicKey);
+                const show = !!(cue && state.musicUnlocked);
+                dock.hidden = !show;
+                if (!show) { dock.classList.remove('is-playing', 'is-off'); return; }
+                const titleEl = document.getElementById('touMusicTitle');
+                const subEl = document.getElementById('touMusicSub');
+                const btn = dock.querySelector('[data-tou-music-toggle]');
+                const st = window.TouCarols ? window.TouCarols.getState() : null;
+                const active = state.soundOn && st && st.key === state.musicKey && (st.status === 'playing' || st.status === 'loading');
+                if (titleEl) titleEl.textContent = cue.title;
+                if (subEl) {
+                    if (!state.soundOn) subEl.textContent = 'Music off · tap to play';
+                    else if (st && st.key === state.musicKey && st.status === 'loading') subEl.textContent = 'Warming the music box…';
+                    else if (st && st.key === state.musicKey && st.status === 'playing' && st.useSynth) subEl.textContent = 'Soft synth fallback · tap to mute';
+                    else subEl.textContent = 'Tap to mute';
+                }
                 if (btn) {
                     btn.setAttribute('aria-pressed', state.soundOn ? 'true' : 'false');
-                    btn.textContent = state.soundOn ? 'Sound · On' : 'Sound · Off';
+                    btn.setAttribute('aria-label', cue.title + ' — ' + (state.soundOn ? 'chapter music on, tap to mute' : 'chapter music off, tap to play'));
                 }
+                dock.classList.toggle('is-playing', !!active && state.soundOn);
+                dock.classList.toggle('is-off', !state.soundOn);
+            }
+            function setMusicCue(key) {
+                const cueKey = TOU_CUE_BY_VIEW[key] || TOU_CUE_BY_PAGE[key] || key || null;
+                state.musicKey = cueKey;
+                if (cueKey === 'ribbon') {
+                    if (window.TouCarols) { try { window.TouCarols.stop(); } catch (e) {} }
+                    updateMusicDock();
+                    if (state.soundOn && state.musicUnlocked && window.WinterRibbon && window.WinterRibbon.play) {
+                        try { window.WinterRibbon.play(); } catch (e) {}
+                    }
+                    return;
+                }
+                if (window.WinterRibbon && window.WinterRibbon.pause) {
+                    try { window.WinterRibbon.pause(); } catch (e) {}
+                }
+                const cue = cueMeta(cueKey);
+                if (!cue) {
+                    state.musicKey = null;
+                    if (window.TouCarols) { try { window.TouCarols.stop(); } catch (e) {} }
+                    updateMusicDock();
+                    return;
+                }
+                if (!state.soundOn || !state.musicUnlocked) {
+                    if (window.TouCarols) { try { window.TouCarols.stop(); } catch (e) {} }
+                } else {
+                    try { window.TouCarols.play(cueKey); } catch (e) {}
+                }
+                updateMusicDock();
+            }
+            function toggleMusic() {
+                state.soundOn = !state.soundOn;
                 if (state.soundOn) {
-                    try {
-                        state.audioCtx = state.audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-                        if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
-                        touChime('bell');
-                    } catch (e) {}
+                    if (touUserGestureActive()) state.musicUnlocked = true;
+                    ensureChimeCtx();
+                    if (state.musicKey && state.musicKey !== 'ribbon' && window.TouCarols && state.musicUnlocked) {
+                        try { window.TouCarols.play(state.musicKey); } catch (e) {}
+                    }
+                    if (touUserGestureActive() && state.view !== 'main' && state.view !== 'ribbon') touChime('soft');
+                } else {
+                    if (window.TouCarols) { try { window.TouCarols.stop(); } catch (e) {} }
+                    if (state.musicKey === 'ribbon' && window.WinterRibbon && window.WinterRibbon.pause) {
+                        try { window.WinterRibbon.pause(); } catch (e) {}
+                    }
                 }
+                updateMusicButton();
+                updateMusicDock();
+            }
+            window.touToggleMusic = toggleMusic;
+            document.addEventListener('tou:musicchange', function () { updateMusicDock(); });
+            const touMusicDockEl = document.getElementById('touMusicDock');
+            if (touMusicDockEl) {
+                touMusicDockEl.addEventListener('click', function (e) {
+                    const btn = e.target.closest && e.target.closest('[data-tou-music-toggle]');
+                    if (!btn) return;
+                    e.preventDefault();
+                    toggleMusic();
+                });
             }
 
             // ---------- delegated events ----------
@@ -6623,7 +6742,7 @@
                 if (!app) return;
 
                 const soundBtn = e.target.closest('#touSoundBtn');
-                if (soundBtn) { toggleSound(); return; }
+                if (soundBtn) { toggleMusic(); return; }
 
                 const goto = e.target.closest('[data-tou-goto]');
                 if (goto) { e.preventDefault(); window.touShowView(goto.getAttribute('data-tou-goto')); return; }
@@ -6674,7 +6793,7 @@
                         void title.offsetWidth;
                         title.classList.add('is-glint');
                     }
-                    if (state.soundOn) touChime('bell');
+                    if (state.soundOn && touUserGestureActive()) { ensureChimeCtx(); touChime('bell'); }
                     return;
                 }
                 const delBtn = e.target.closest('.tou-keep-del');
@@ -7848,6 +7967,15 @@
   }, true);
 })();
 </script>
+<div class="tou-music-dock" id="touMusicDock" hidden>
+  <button class="tou-music-dock-btn" type="button" data-tou-music-toggle aria-pressed="true" aria-label="Chapter music — tap to mute">
+    <span class="tou-music-dock-note" aria-hidden="true">♪</span>
+    <span class="tou-music-dock-copy"><b id="touMusicTitle">Chapter music</b><em id="touMusicSub">Tap to mute</em></span>
+    <span class="tou-music-dock-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+  </button>
+</div>
+<script src="assets/tree-of-us/music/tou-carols-score.js"></script>
+<script src="assets/tree-of-us/music/tou-carols-engine.js"></script>
 <script src="assets/winter-ribbon/vendor/vexflow-bravura.js"></script>
 <script src="assets/winter-ribbon/winter-ribbon-score.js"></script>
 <script src="assets/winter-ribbon/winter-ribbon-engine.js"></script>

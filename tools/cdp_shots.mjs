@@ -57,6 +57,8 @@ await cdp.ready;
 await cdp.send('Page.enable');
 await cdp.send('Runtime.enable');
 await cdp.send('Log.enable');
+await cdp.send('Network.enable');
+await cdp.send('Network.setBlockedURLs', { urls: ['*firestore.googleapis.com*', '*firebaseio.com*', '*cloudinary.com*'] });
 
 const profileArgs = { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false };
 async function setViewport(width, height, mobile = false) {

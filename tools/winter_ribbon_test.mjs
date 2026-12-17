@@ -59,6 +59,9 @@ await waitJson(`http://127.0.0.1:${PORT}/json/version`);
 const target = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: 'PUT' })).json();
 const cdp = new CDP(target.webSocketDebuggerUrl); await cdp.ready;
 await cdp.send('Page.enable'); await cdp.send('Runtime.enable');
+await cdp.send('Network.enable');
+const BLOCKED = ['*firestore.googleapis.com*', '*firebaseio.com*', '*cloudinary.com*'];
+await cdp.send('Network.setBlockedURLs', { urls: BLOCKED });
 const logs = [];
 cdp.on('Runtime.consoleAPICalled', (p) => { if (p.type === 'error' || p.type === 'warning') logs.push(p.type + ': ' + p.args.map(a => a.value || a.description || '').join(' ').slice(0, 400)); });
 cdp.on('Runtime.exceptionThrown', (p) => logs.push('exception: ' + (p.exceptionDetails.text || '') + ' ' + (p.exceptionDetails.exception?.description || '').slice(0, 400)));
@@ -72,6 +75,11 @@ await setViewport(1440, 900, false);
 await cdp.send('Page.navigate', { url: base });
 await cdp.once('Page.loadEventFired');
 await sleep(1400);
+for (let i = 0; i < 80; i++) {
+  const ready = await cdp.evaluate(`!!(window.WinterRibbon && window.WINTER_RIBBON_SCORE && window.Vex && window.Vex.Flow && window.TouCarols)`);
+  if (ready) break;
+  await sleep(150);
+}
 await cdp.evaluate(`
   window._currentIdentity = { id: 'her', name: '狗狗雅', emoji: '🐶', kaomoji: '₍ᐢ. .ᐢ₎', color: '#f0a0c0' };
   document.getElementById('loginOverlay').classList.add('hidden');
@@ -313,8 +321,7 @@ console.log('mobilePlay', JSON.stringify(mobilePlay));
 
 // ---- fallback synth + loading cancellation (sample downloads blocked) ----
 await setViewport(1440, 900, false);
-await cdp.send('Network.enable');
-await cdp.send('Network.setBlockedURLs', { urls: ['*samples/*.mp3'] });
+await cdp.send('Network.setBlockedURLs', { urls: [...BLOCKED, '*samples/*.mp3'] });
 await cdp.send('Page.navigate', { url: base });
 await cdp.once('Page.loadEventFired');
 await sleep(1300);
@@ -351,7 +358,7 @@ const synthRes = await cdp.evaluate(`(async () => {
   return out;
 })()`);
 console.log('synthFallback', JSON.stringify(synthRes));
-await cdp.send('Network.setBlockedURLs', { urls: [] });
+await cdp.send('Network.setBlockedURLs', { urls: BLOCKED });
 
 console.log('logs', JSON.stringify(logs.slice(0, 20)));
 cdp.ws.close(); chrome.kill();
