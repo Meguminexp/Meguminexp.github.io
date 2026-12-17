@@ -7,7 +7,7 @@
 - **主场景 The Tree of Us**：冬夜场景 + `800×1040` 七层原创 SVG 主树 + 真实照片/成就/愿望/奶茶/便签挂饰 + 树顶星 + 灯串 + 树根时间刻字 + 树下礼物/茶桌/信封。
 - **五间独立 Branch Rooms**：The Memory Canopy / The Keepsake Cabinet / The Wish Ribbons / The Tea Hearth / The Letter Nook；各自独立构图与交互，可返回主树并跳转原功能页。
 - **三个功能页精修**：Wish Conservatory（种子纸袋 → 压花标本）、Keepsake Atlas（六章 + 三种装裱）、Boba Tasting Journal（手账封面 + 600 杯进度 + 品鉴卡 + 纸质表单/详情报告）。
-- **第 06 章 The Winter Ribbon（2026-12-17 追加）**：原创 32 小节圣诞钢琴曲《A Ribbon of Winterlight》+ VexFlow 真实大谱表纸带 + 对齐的自动钢琴穿孔轨道 + 黄铜读取器/木卷轴 + 51 键键盘 + 本地 Salamander 采样（失败时加法合成回退）。主树索引加入 `06 The Winter Ribbon`，树根新增音乐盒按钮。详见 [`THE_WINTER_RIBBON_NOTES.md`](THE_WINTER_RIBBON_NOTES.md)。
+- **第 06 章 The Winter Ribbon（2026-12-17 追加）**：原创 32 小节圣诞钢琴曲《A Ribbon of Winterlight》+ VexFlow 真实大谱表纸带 + 对齐的自动钢琴穿孔轨道 + 黄铜读取器/木卷轴 + 51 键键盘 + 本地 Salamander 采样（失败时加法合成回退）。主树索引加入 `06 The Winter Ribbon`，树根新增音乐盒按钮。纸带顶部新增一条随乐谱滚动的圣诞照片花环彩带：以原创酒红丝带/冬青/松针/金星铺底，用圆形挂坠、拍立得、椭圆相框点缀 `window.photosData` 的真实照片（无照片时仅留丝带）。详见 [`THE_WINTER_RIBBON_NOTES.md`](THE_WINTER_RIBBON_NOTES.md)。
 - **第 01–05 章原创圣诞配乐（2026-12-17 追加）**：为 Memory Canopy / Keepsake Cabinet / Wish Ribbons / Tea Hearth / Letter Nook 各谱一首原创循环小曲（Snowglobe Waltz、The Brass Nutcracker、Ribbons of Starlight、Cinnamon & Snow、A Letter by Candlelight），第 06 章保留为主旋律大曲；点进树的各章节或对应功能页（相册/成就/许愿/奶茶/便签）即自动播放相应音乐，底部出现 `♪ 曲名 · TAP TO MUTE` 浮条，主树顶栏开关默认 `Music · On`。详见 [`TREE_CAROLS_NOTES.md`](TREE_CAROLS_NOTES.md)。
 - **资产系统**：`assets/tree-of-us/` 共 44 个原创 SVG（environment/tree/ornaments/decorations/memories/tea/letters/materials），生成脚本 `tools/build_tou_assets.py` 可复现。
 - **文档**：`TREE_OF_US_CONCEPT.md`、`VISUAL_ART_DIRECTION.md`、`TREE_INFORMATION_ARCHITECTURE.md`、`ASSET_DESIGN_SPEC.md`、`INTERACTION_SPEC.md`、`PAGE_REDESIGN_PLAN.md`、`ASSET_MANIFEST.md`，并更新 `DESIGN_SPEC.md` 第 8/9/11 节。
@@ -153,6 +153,7 @@
 - 采样加载 17/17 成功；阻断采样时回退到加法合成（`useSynth:true`，状态提示安静回退），loading 中离开页面会中止启动。
 - `prefers-reduced-motion` 下背景雪花、音乐盒光晕、按钮过渡全部停用。
 - 仅有的控制台输出为既有离线 Firestore 日志与回退测试中故意阻断采样产生的预期 `console.warn`；无 JS 异常。
+- 照片花环：`photoGarland` 验证 24 个饰件、3 种相框、全部加载成功（0 破图）、与最近高音符头最小水平距 40.6 px、底边 74.3 px 不触碰 76 px 高音谱表顶线；`photoRefresh` 验证 `photosData` 变化时饰件 24→9→24 且不叠加容器。截图使用标注 sample 的占位图，未提交真实私人照片。
 
 ### 7.3 外部许可
 - VexFlow 4.2.3 MIT（`assets/winter-ribbon/vendor/LICENSE-vexflow.txt`）

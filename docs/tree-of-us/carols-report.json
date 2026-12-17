@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-17T15:49:12.854Z",
+  "date": "2026-12-17T16:03:59.032Z",
   "passed": 21,
   "total": 21,
   "results": [
@@ -122,7 +122,8 @@
           "activeNote": "—",
           "currentBar": "Bar 1 / 32",
           "totalSeconds": 63.3705,
-          "endSeconds": 64.3785
+          "endSeconds": 64.3785,
+          "photoOrnaments": 0
         },
         "debug": {
           "ctxT": null,
@@ -169,12 +170,12 @@
           "key": "canopy",
           "title": "Snowglobe Waltz",
           "status": "playing",
-          "positionSec": 0.8959999999999999,
+          "positionSec": 0.8746666666666667,
           "loopIndex": 0,
           "samplesLoaded": true,
           "samplesBuffered": 17,
           "useSynth": false,
-          "sourcesActive": 15,
+          "sourcesActive": 16,
           "ctxState": "running",
           "suspendedForHidden": false
         },
@@ -189,11 +190,12 @@
           "activeNote": "—",
           "currentBar": "Bar 1 / 32",
           "totalSeconds": 63.3705,
-          "endSeconds": 64.3785
+          "endSeconds": 64.3785,
+          "photoOrnaments": 0
         },
         "debug": {
-          "ctxT": 1.067,
-          "start": 0.171
+          "ctxT": 1.104,
+          "start": 0.229
         },
         "dock": {
           "hidden": false,
@@ -238,7 +240,7 @@
             "key": "cabinet",
             "title": "The Brass Nutcracker",
             "status": "playing",
-            "positionSec": 0.6933333333333331,
+            "positionSec": 0.6933333333333334,
             "loopIndex": 0,
             "samplesLoaded": true,
             "samplesBuffered": 17,
@@ -258,11 +260,12 @@
             "activeNote": "—",
             "currentBar": "Bar 1 / 32",
             "totalSeconds": 63.3705,
-            "endSeconds": 64.3785
+            "endSeconds": 64.3785,
+            "photoOrnaments": 0
           },
           "debug": {
-            "ctxT": 2.651,
-            "start": 1.957
+            "ctxT": 2.688,
+            "start": 1.995
           },
           "dock": {
             "hidden": false,
@@ -308,7 +311,7 @@
             "key": "wishes",
             "title": "Ribbons of Starlight",
             "status": "playing",
-            "positionSec": 0.6773333333333329,
+            "positionSec": 0.6773333333333333,
             "loopIndex": 0,
             "samplesLoaded": true,
             "samplesBuffered": 17,
@@ -328,11 +331,12 @@
             "activeNote": "—",
             "currentBar": "Bar 1 / 32",
             "totalSeconds": 63.3705,
-            "endSeconds": 64.3785
+            "endSeconds": 64.3785,
+            "photoOrnaments": 0
           },
           "debug": {
-            "ctxT": 4.261,
-            "start": 3.584
+            "ctxT": 4.315,
+            "start": 3.637
           },
           "dock": {
             "hidden": false,
@@ -398,11 +402,12 @@
             "activeNote": "—",
             "currentBar": "Bar 1 / 32",
             "totalSeconds": 63.3705,
-            "endSeconds": 64.3785
+            "endSeconds": 64.3785,
+            "photoOrnaments": 0
           },
           "debug": {
-            "ctxT": 5.792,
-            "start": 5.115
+            "ctxT": 5.84,
+            "start": 5.163
           },
           "dock": {
             "hidden": false,
@@ -468,11 +473,12 @@
             "activeNote": "—",
             "currentBar": "Bar 1 / 32",
             "totalSeconds": 63.3705,
-            "endSeconds": 64.3785
+            "endSeconds": 64.3785,
+            "photoOrnaments": 0
           },
           "debug": {
-            "ctxT": 7.291,
-            "start": 6.613
+            "ctxT": 7.403,
+            "start": 6.725
           },
           "dock": {
             "hidden": false,
@@ -506,12 +512,12 @@
       "name": "Wish Ribbons → Wish Conservatory keeps the same wish carol playing seamlessly",
       "pass": true,
       "detail": {
-        "before": 0.5759999999999987,
+        "before": 0.5733333333333324,
         "after": {
           "key": "wishes",
           "title": "Ribbons of Starlight",
           "status": "playing",
-          "positionSec": 1.7226666666666652,
+          "positionSec": 1.6853333333333325,
           "loopIndex": 0,
           "samplesLoaded": true,
           "samplesBuffered": 17,
@@ -557,11 +563,12 @@
           "activeNote": "—",
           "currentBar": "Bar 1 / 32",
           "totalSeconds": 63.3705,
-          "endSeconds": 64.3785
+          "endSeconds": 64.3785,
+          "photoOrnaments": 0
         },
         "debug": {
-          "ctxT": 11.44,
-          "start": 10.565
+          "ctxT": 11.483,
+          "start": 10.608
         },
         "dock": {
           "hidden": false,
@@ -604,7 +611,7 @@
           "key": "tea",
           "title": "Cinnamon & Snow",
           "status": "playing",
-          "positionSec": 0.8800000000000008,
+          "positionSec": 0.879999999999999,
           "loopIndex": 0,
           "samplesLoaded": true,
           "samplesBuffered": 17,
@@ -624,11 +631,12 @@
           "activeNote": "—",
           "currentBar": "Bar 1 / 32",
           "totalSeconds": 63.3705,
-          "endSeconds": 64.3785
+          "endSeconds": 64.3785,
+          "photoOrnaments": 0
         },
         "debug": {
-          "ctxT": 12.512,
-          "start": 11.632
+          "ctxT": 12.539,
+          "start": 11.659
         },
         "dock": {
           "hidden": false,
@@ -671,7 +679,7 @@
           "key": "letter",
           "title": "A Letter by Candlelight",
           "status": "playing",
-          "positionSec": 0.874666666666668,
+          "positionSec": 0.8746666666666663,
           "loopIndex": 0,
           "samplesLoaded": true,
           "samplesBuffered": 17,
@@ -691,11 +699,12 @@
           "activeNote": "—",
           "currentBar": "Bar 1 / 32",
           "totalSeconds": 63.3705,
-          "endSeconds": 64.3785
+          "endSeconds": 64.3785,
+          "photoOrnaments": 0
         },
         "debug": {
-          "ctxT": 13.573,
-          "start": 12.699
+          "ctxT": 13.6,
+          "start": 12.725
         },
         "dock": {
           "hidden": false,
@@ -720,7 +729,7 @@
         "milks": 5,
         "samplePhotos": true,
         "overflowX": true,
-        "scrollW": 1658,
+        "scrollW": 1671,
         "innerW": 1440
       }
     },
@@ -758,11 +767,12 @@
           "activeNote": "—",
           "currentBar": "Bar 1 / 32",
           "totalSeconds": 63.3705,
-          "endSeconds": 64.3785
+          "endSeconds": 64.3785,
+          "photoOrnaments": 0
         },
         "debug": {
-          "ctxT": 14.64,
-          "start": 13.765
+          "ctxT": 14.672,
+          "start": 13.797
         },
         "dock": {
           "hidden": false,
@@ -787,7 +797,7 @@
         "milks": 5,
         "samplePhotos": true,
         "overflowX": true,
-        "scrollW": 1582,
+        "scrollW": 1659,
         "innerW": 1440
       }
     },
@@ -825,11 +835,12 @@
           "activeNote": "—",
           "currentBar": "Bar 1 / 32",
           "totalSeconds": 63.3705,
-          "endSeconds": 64.3785
+          "endSeconds": 64.3785,
+          "photoOrnaments": 0
         },
         "debug": {
-          "ctxT": 15.355,
-          "start": 13.765
+          "ctxT": 15.381,
+          "start": 13.797
         },
         "dock": {
           "hidden": true,
@@ -854,7 +865,7 @@
         "milks": 5,
         "samplePhotos": true,
         "overflowX": true,
-        "scrollW": 1638,
+        "scrollW": 1467,
         "innerW": 1440
       }
     },
@@ -898,11 +909,12 @@
             "activeNote": "—",
             "currentBar": "Bar 1 / 32",
             "totalSeconds": 63.3705,
-            "endSeconds": 64.3785
+            "endSeconds": 64.3785,
+            "photoOrnaments": 0
           },
           "debug": {
-            "ctxT": 17.019,
-            "start": 13.765
+            "ctxT": 17.051,
+            "start": 13.797
           },
           "dock": {
             "hidden": false,
@@ -946,7 +958,7 @@
           "key": "wishes",
           "title": "Ribbons of Starlight",
           "status": "playing",
-          "positionSec": 0.42666666666666586,
+          "positionSec": 0.4266666666666694,
           "loopIndex": 0,
           "samplesLoaded": true,
           "samplesBuffered": 17,
@@ -966,11 +978,12 @@
           "activeNote": "—",
           "currentBar": "Bar 1 / 32",
           "totalSeconds": 63.3705,
-          "endSeconds": 64.3785
+          "endSeconds": 64.3785,
+          "photoOrnaments": 0
         },
         "debug": {
-          "ctxT": 17.627,
-          "start": 17.2
+          "ctxT": 17.675,
+          "start": 17.248
         },
         "dock": {
           "hidden": false,
@@ -1020,7 +1033,7 @@
           "key": "wishes",
           "title": "Ribbons of Starlight",
           "status": "playing",
-          "positionSec": 0.3253333333333366,
+          "positionSec": 0.32533333333333303,
           "loopIndex": 0,
           "samplesLoaded": true,
           "samplesBuffered": 17,
@@ -1056,20 +1069,21 @@
         },
         "ribbon": {
           "status": "playing",
-          "positionSec": 0.7626666666666666,
+          "positionSec": 0.7466666666666666,
           "layoutReady": true,
           "samplesLoaded": true,
           "samplesBuffered": 17,
-          "sourcesActive": 7,
+          "sourcesActive": 6,
           "useSynth": false,
           "activeNote": "G5 · Sol",
           "currentBar": "Bar 01 / 32",
           "totalSeconds": 63.3705,
-          "endSeconds": 64.3785
+          "endSeconds": 64.3785,
+          "photoOrnaments": 24
         },
         "debug": {
-          "ctxT": 20.203,
-          "start": 18.283
+          "ctxT": 20.24,
+          "start": 18.328
         },
         "dock": {
           "hidden": true,
@@ -1123,7 +1137,7 @@
         },
         "ribbon": {
           "status": "paused",
-          "positionSec": 1.248,
+          "positionSec": 1.2266666666666668,
           "layoutReady": true,
           "samplesLoaded": true,
           "samplesBuffered": 17,
@@ -1132,11 +1146,12 @@
           "activeNote": "G5 · Sol",
           "currentBar": "Bar 01 / 32",
           "totalSeconds": 63.3705,
-          "endSeconds": 64.3785
+          "endSeconds": 64.3785,
+          "photoOrnaments": 24
         },
         "debug": {
-          "ctxT": 21.195,
-          "start": 18.283
+          "ctxT": 21.232,
+          "start": 18.328
         },
         "dock": {
           "hidden": true,
@@ -1179,7 +1194,7 @@
           "key": "canopy",
           "title": "Snowglobe Waltz",
           "status": "playing",
-          "positionSec": 0.5760000000000005,
+          "positionSec": 0.5760000000000041,
           "loopIndex": 0,
           "samplesLoaded": true,
           "samplesBuffered": 17,
@@ -1190,7 +1205,7 @@
         },
         "ribbon": {
           "status": "paused",
-          "positionSec": 1.248,
+          "positionSec": 1.2266666666666668,
           "layoutReady": true,
           "samplesLoaded": true,
           "samplesBuffered": 17,
@@ -1199,11 +1214,12 @@
           "activeNote": "G5 · Sol",
           "currentBar": "Bar 01 / 32",
           "totalSeconds": 63.3705,
-          "endSeconds": 64.3785
+          "endSeconds": 64.3785,
+          "photoOrnaments": 24
         },
         "debug": {
-          "ctxT": 22.459,
-          "start": 21.883
+          "ctxT": 22.469,
+          "start": 21.893
         },
         "dock": {
           "hidden": false,
@@ -1246,7 +1262,7 @@
           "key": "wishes",
           "title": "Ribbons of Starlight",
           "status": "playing",
-          "positionSec": 0.6986666666666665,
+          "positionSec": 0.6879999999999997,
           "loopIndex": 0,
           "samplesLoaded": true,
           "samplesBuffered": 0,
@@ -1266,11 +1282,12 @@
           "activeNote": "—",
           "currentBar": "Bar 1 / 32",
           "totalSeconds": 63.3705,
-          "endSeconds": 64.3785
+          "endSeconds": 64.3785,
+          "photoOrnaments": 0
         },
         "debug": {
-          "ctxT": 1.877,
-          "start": 1.179
+          "ctxT": 1.888,
+          "start": 1.2
         },
         "dock": {
           "hidden": false,
@@ -1306,13 +1323,13 @@
     }
   ],
   "logs": [
-    "warning: [2026-12-17T15:48:32.997Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Listen' stream 0x3e216a5e transport errored: Qd",
-    "error: [2026-12-17T15:48:32.998Z]  @firebase/firestore: Firestore (10.8.0): Could not reach Cloud Firestore backend. Connection failed 1 times. Most recent error: FirebaseError: [code=unavailable]: The operation could not be completed\nThis typically indicates that your device does not have a healthy Intern",
-    "warning: [2026-12-17T15:48:33.017Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Write' stream 0x3e216a5f transport errored: Qd",
-    "warning: [2026-12-17T15:48:33.017Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Listen' stream 0x3e216a60 transport errored: Qd",
-    "warning: [2026-12-17T15:48:33.018Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Write' stream 0x3e216a61 transport errored: Qd",
-    "warning: [2026-12-17T15:48:33.982Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Listen' stream 0x3e216a62 transport errored: Qd",
-    "warning: [2026-12-17T15:48:34.384Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Write' stream 0x3e216a63 transport errored: Qd",
-    "warning: [2026-12-17T15:48:36.114Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Listen' stream 0x3e216a64 transport errored: Qd"
+    "warning: [2026-12-17T16:03:19.153Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Listen' stream 0x2a64d556 transport errored: Qd",
+    "error: [2026-12-17T16:03:19.154Z]  @firebase/firestore: Firestore (10.8.0): Could not reach Cloud Firestore backend. Connection failed 1 times. Most recent error: FirebaseError: [code=unavailable]: The operation could not be completed\nThis typically indicates that your device does not have a healthy Intern",
+    "warning: [2026-12-17T16:03:19.181Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Write' stream 0x2a64d557 transport errored: Qd",
+    "warning: [2026-12-17T16:03:19.182Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Listen' stream 0x2a64d558 transport errored: Qd",
+    "warning: [2026-12-17T16:03:19.185Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Write' stream 0x2a64d559 transport errored: Qd",
+    "warning: [2026-12-17T16:03:19.803Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Write' stream 0x2a64d55a transport errored: Qd",
+    "warning: [2026-12-17T16:03:20.337Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Listen' stream 0x2a64d55b transport errored: Qd",
+    "warning: [2026-12-17T16:03:21.684Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Write' stream 0x2a64d55c transport errored: Qd"
   ]
 }

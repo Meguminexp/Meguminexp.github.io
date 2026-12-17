@@ -15,7 +15,7 @@
   - **Bravura 音乐字体**（内嵌于 VexFlow build）— SIL Open Font License 1.1，保留字体名 "Bravura"，版权 Steinberg Media Technologies GmbH；全文见 `assets/winter-ribbon/vendor/LICENSE-bravura-OFL.txt`。
   - **Salamander Grand Piano V3 采样子集**（17 个本地 mp3，按最近音高变速移调）— Alexander Holm，**CC BY 3.0**（https://creativecommons.org/licenses/by/3.0/）；来源 https://github.com/sfzinstruments/SalamanderGrandPiano 与 https://github.com/tonejs/audio ；署名与许可见 `assets/winter-ribbon/samples/NOTICE-salamander-CC-BY-3.0.txt`，并在场景页脚 `.wr-credits` 展示：
     > Piano samples: Salamander Grand Piano V3 by Alexander Holm, licensed under Creative Commons Attribution 3.0 (CC BY 3.0). Selected samples are self-hosted and pitch-shifted for a compact web sampler.
-  - 乐曲《A Ribbon of Winterlight》、11 个 Winter Ribbon SVG 图形、CSS、引擎与生成脚本均为本项目原创。
+  - 乐曲《A Ribbon of Winterlight》、12 个 Winter Ribbon SVG 图形、CSS、引擎与生成脚本均为本项目原创。
 
 ## 1. The Tree of Us — 树与环境
 
@@ -129,8 +129,15 @@ for f in $(find assets/tree-of-us -name '*.svg'); do xmllint --noout "$f" || ech
 | `assets/winter-ribbon/graphics/subtle-snow.svg` | 420×420 SVG | 场景细雪平铺纹理 |
 | `assets/winter-ribbon/graphics/warm-bokeh.svg` | 暖光斑 SVG | 场景径向暖光 |
 | `assets/winter-ribbon/graphics/paper-guide.svg` | 360×36 SVG | 黄铜压纸导向条（由 `paper_guide()` 生成，当前未在场景 DOM 中单独引用，保留作可复现备用装饰） |
+| `assets/winter-ribbon/graphics/photo-garland-ribbon.svg` | 300×48 可横铺 SVG | 穿在乐谱纸带顶部的圣诞花环丝带：酒红绸带、金线、冬青红果、松针与金星；由 `photo_garland_ribbon()` 生成，作为纸带上真实照片饰件的花环底带 |
 
-### 8.2 音乐与运行时资源
+### 8.2 照片花环（运行时真实数据的装饰用法）
+
+- 第 06 章纸带顶部的照片饰件直接读取站点运行时的 `window.photosData`（真实照片 URL 由 Firebase/Cloudinary 提供，与相册/树冠同源），**不在仓库或生成脚本中复制、下载或编造任何照片**；无照片时只显示花环底带 `photo-garland-ribbon.svg`。
+- 测试与验收截图通过 DevTools 拦截线上数据并注入带 `sample image · for visual review only` 标注的 SVG 占位图，仅用于文档展示。
+- 照片在纸带上的位置/尺寸/相框完全由 CSS 与 `winter-ribbon-engine.js` 的 `buildPhotoGarland()` 生成；生成器不涉及任何照片素材。
+
+### 8.3 音乐与运行时资源
 
 | 文件 | 说明 | 许可 / 来源 |
 |---|---|---|
@@ -143,11 +150,11 @@ for f in $(find assets/tree-of-us -name '*.svg'); do xmllint --noout "$f" || ech
 | `assets/winter-ribbon/vendor/LICENSE-bravura-OFL.txt` | Bravura 音乐字体 OFL 1.1 全文与署名 | — |
 | `assets/winter-ribbon/README.md` | 资产来源/许可/署名汇总 | — |
 
-### 8.3 可复现生成
+### 8.4 可复现生成
 
 ```bash
 python3 tools/build_winter_ribbon_score.py      # 生成 winter-ribbon-score.js 并自检 32 小节
-python3 tools/build_winter_ribbon_assets.py     # 生成 11 个 Winter Ribbon SVG
+python3 tools/build_winter_ribbon_assets.py     # 生成 12 个 Winter Ribbon SVG
 for f in assets/winter-ribbon/graphics/*.svg; do xmllint --noout "$f" || echo "BAD $f"; done
 ```
 

@@ -83,12 +83,32 @@ for (let i = 0; i < 80; i++) {
 await cdp.evaluate(`
   window._currentIdentity = { id: 'her', name: '狗狗雅', emoji: '🐶', kaomoji: '₍ᐢ. .ᐢ₎', color: '#f0a0c0' };
   document.getElementById('loginOverlay').classList.add('hidden');
+  (() => {
+    const mk = (label, c1, c2, kind) => 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient></defs><rect width="420" height="300" fill="url(#g)"/><circle cx="318" cy="76" r="46" fill="rgba(255,255,255,.28)"/>' +
+      (kind === 'snow' ? '<g fill="rgba(255,255,255,.5)"><circle cx="60" cy="70" r="4"/><circle cx="130" cy="110" r="3"/><circle cx="220" cy="60" r="4"/><circle cx="280" cy="170" r="3"/><circle cx="350" cy="120" r="4"/><circle cx="90" cy="190" r="3"/></g>' : '') +
+      '<path d="M0 232 Q120 172 240 226 T420 200 V300 H0Z" fill="rgba(20,39,31,.32)"/><text x="24" y="48" font-family="Georgia" font-size="26" fill="rgba(255,255,255,.82)">'+label+'</text><text x="24" y="282" font-family="Georgia" font-size="13" fill="rgba(255,255,255,.55)">sample image · for visual review only</text></svg>');
+    window.photosData = [
+      {id:'p1',src:mk('Suzhou','#d8a56f','#7d4c45'),caption:'苏州的晚风',date:'2025.11.02',location:'苏州',timestamp:1762000000000,author:'her'},
+      {id:'p2',src:mk('First snow','#9db7a8','#2f4c3d','snow'),caption:'第一场雪',date:'2025.12.18',location:'南京',timestamp:1762100000000,author:'his'},
+      {id:'p3',src:mk('Birthday','#d9b0b8','#8b3440'),caption:'生日的蜡烛',date:'2026.01.09',location:'上海',timestamp:1762200000000,author:'her'},
+      {id:'p4',src:mk('By the sea','#b7c3d6','#3b516b'),caption:'海边的星期六',date:'2026.05.20',location:'青岛',timestamp:1762300000000,author:'his'},
+      {id:'p5',src:mk('Warm cup','#e2c58f','#8f6d3b'),caption:'一杯热的',date:'2026.06.11',location:'家',timestamp:1762400000000,author:'her'},
+      {id:'p6',src:mk('Picnic','#b6c9b0','#4c6a52'),caption:'公园野餐',date:'2026.09.07',location:'杭州',timestamp:1762500000000,author:'his'}
+    ];
+    if (window.renderChristmasRoom) window.renderChristmasRoom();
+  })();
   window.showPage('christmas');
   true
 `);
 await sleep(1000);
 await cdp.evaluate(`window.touShowView('ribbon', {instant:true, noFocus:true, keepScroll:true}); true`);
 await sleep(1800);
+for (let i = 0; i < 40; i++) {
+  const allLoaded = await cdp.evaluate(`(() => { const o = [...document.querySelectorAll('.wr-photo-orn')]; return o.length > 0 && o.every(x => x.classList.contains('is-loaded')); })()`);
+  if (allLoaded) break;
+  await sleep(100);
+}
 
 const state0 = await cdp.evaluate(`(() => {
   const s = window.WinterRibbon.getState();
@@ -99,11 +119,33 @@ const state0 = await cdp.evaluate(`(() => {
     machineH: Math.round(document.querySelector('.wr-machine').getBoundingClientRect().height),
     pageH: Math.round(document.documentElement.scrollHeight), innerW: innerWidth, scrollW: document.documentElement.scrollWidth,
     buildMs: st.lastBuildMs, anchors: st.anchors ? st.anchors.T.length : 0,
+    photos: (() => {
+      const world = document.getElementById('wrTapeWorld');
+      const g = world.querySelector('.wr-photo-garland');
+      const orns = [...world.querySelectorAll('.wr-photo-orn')];
+      const high = Object.values(st.eventsById).filter(x => x.y < 78).map(x => x.x);
+      let minD = 1e9;
+      orns.forEach(o => { const x = parseFloat(o.style.left); high.forEach(hx => { const d = Math.abs(hx - x); if (d < minD) minD = d; }); });
+      const wr = world.getBoundingClientRect();
+      const bounds = orns.map(o => { const b = o.querySelector('.wr-photo-frame').getBoundingClientRect(); return { top: b.top - wr.top, bottom: b.bottom - wr.top }; });
+      return { hasGarland: !!g, hasRibbon: !!(g && g.querySelector('.wr-photo-garland-ribbon')), count: orns.length,
+        loaded: orns.filter(o => o.classList.contains('is-loaded')).length, broken: orns.filter(o => o.classList.contains('is-broken')).length,
+        inWorld: !!g && g.parentNode === world, minObstacleDist: minD === 1e9 ? null : Number(minD.toFixed(1)),
+        maxBottom: bounds.length ? Number(Math.max(...bounds.map(b => b.bottom)).toFixed(1)) : null,
+        minTop: bounds.length ? Number(Math.min(...bounds.map(b => b.top)).toFixed(1)) : null,
+        shapes: [...new Set(orns.map(o => o.className.split(' ').find(c => c.startsWith('wr-photo-orn--'))))].join(',') };
+    })(),
     rects: (() => { const r=s=>{const e=document.querySelector(s); if(!e)return null; const b=e.getBoundingClientRect(); return {top:Math.round(b.top+scrollY), h:Math.round(b.height)};}; return {machine:r('.wr-machine'), keyboard:r('.wr-keyboard-wrap'), console:r('.wr-console'), play:r('#wrPlayBtn'), about:r('.wr-about')}; })(),
     align: (() => { let maxAnchor=0, worst=null; window.WINTER_RIBBON_SCORE.events.forEach(ev=>{ const g=st.eventsById[ev.id]; if(!g)return; const xs=st.anchors.X[ev.startEighth]; const d=Math.abs(g.x-xs); if(d>maxAnchor){maxAnchor=d;worst={id:ev.id,voice:ev.voice,bar:ev.measure,x:Number(g.x.toFixed(2)),anchor:Number(xs.toFixed(2))};} }); return {maxAnchorDiff:Number(maxAnchor.toFixed(2)), worst}; })()
 };
 })()`);
 console.log('initial', JSON.stringify(state0));
+const photosOk = state0.photos && state0.photos.hasGarland && state0.photos.hasRibbon && state0.photos.count === 24 &&
+  state0.photos.loaded === 24 && state0.photos.broken === 0 && state0.photos.inWorld &&
+  state0.photos.maxBottom <= 76 && state0.photos.minTop >= 8 &&
+  (state0.photos.minObstacleDist === null || state0.photos.minObstacleDist >= 39) &&
+  state0.photos.shapes.split(',').length === 3;
+console.log('photoGarland', JSON.stringify({ ok: photosOk, ...state0.photos }));
 await cdp.evaluate(`window.scrollTo(0,0); true`);
 await sleep(200);
 await cdp.screenshot(path.join(outDir, 'wr-desktop-main.png'), false);
@@ -112,6 +154,23 @@ await cdp.screenshot(path.join(outDir, 'wr-desktop-full.png'), true);
 const machineBox = await cdp.evaluate(`(() => { const r=document.querySelector('.wr-machine').getBoundingClientRect(); return {x:Math.max(0,r.left-20), y:r.top+window.scrollY-20, w:r.width+40, h:r.height+150}; })()`);
 const shotMachine = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { x: machineBox.x, y: machineBox.y, width: machineBox.w, height: machineBox.h, scale: 1 }, captureBeyondViewport: true });
 writeFileSync(path.join(outDir, 'wr-desktop-machine.png'), Buffer.from(shotMachine.data, 'base64'));
+
+// photo garland refresh hook follows window.photosData updates
+const photoRefresh = await cdp.evaluate(`(async () => {
+  const before = document.querySelectorAll('.wr-photo-orn').length;
+  const saved = window.photosData.slice();
+  window.photosData = saved.slice(0, 3);
+  window.WinterRibbon.refreshPhotos();
+  await new Promise(r => setTimeout(r, 180));
+  const after = document.querySelectorAll('.wr-photo-orn').length;
+  window.photosData = saved;
+  window.WinterRibbon.refreshPhotos();
+  await new Promise(r => setTimeout(r, 320));
+  const restored = document.querySelectorAll('.wr-photo-orn').length;
+  const restoredLoaded = [...document.querySelectorAll('.wr-photo-orn.is-loaded')].length;
+  return { before, after, restored, restoredLoaded, garlandCopies: document.querySelectorAll('.wr-photo-garland').length };
+})()`);
+console.log('photoRefresh', JSON.stringify(photoRefresh));
 
 // ---- functional playback checks ----
 const playRes = await cdp.evaluate(`(async () => {
@@ -361,5 +420,9 @@ console.log('synthFallback', JSON.stringify(synthRes));
 await cdp.send('Network.setBlockedURLs', { urls: BLOCKED });
 
 console.log('logs', JSON.stringify(logs.slice(0, 20)));
+const extraFailures = [];
+if (!photosOk) extraFailures.push('photo garland initial');
+if (!(photoRefresh.before === 24 && photoRefresh.after === 9 && photoRefresh.restored === 24 && photoRefresh.restoredLoaded === 24 && photoRefresh.garlandCopies === 1)) extraFailures.push('photo garland refresh');
+if (extraFailures.length) console.log('EXTRA FAILURES', JSON.stringify(extraFailures));
 cdp.ws.close(); chrome.kill();
 process.exit(0);

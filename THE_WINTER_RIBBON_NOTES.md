@@ -11,6 +11,7 @@
 
 - **一层真实的大谱表乐谱**：高音谱号 + 低音谱号、G 大调调号、6/8 拍号、小节线、连梁、附点、力度/声部关系全部由 VexFlow 逐小节排印为 32 段 SVG，横向拼成一张连续纸带。
 - **一层对齐的自动钢琴穿孔轨道**：右手（RH）和左手（LH）两条轨道，孔位与音符起点对齐、孔长与音符时值对应。
+- **一条穿在乐谱上的照片花环彩带**：纸带顶部空白边距横向穿行一条原创圣诞丝带（酒红绸带 + 金线 + 冬青红果 + 松针 + 金星，`graphics/photo-garland-ribbon.svg`），沿丝带悬挂站点真实照片（`window.photosData`，不复制、不伪造）：圆形黄铜挂坠、拍立得、椭圆相框三种形态交错，照片约 48–58 px（随纸带滚动），像圣诞彩带一样点缀在乐谱上；无照片时仅保留丝带花环。
 - **机械纸带装置**：胡桃木卷轴、黄铜齿轮、黄铜读取框（桌面宽框 / 移动端窄框）、读谱线、木质机座与下方键盘；演奏时卷轴和齿轮随同一时间轴转动。
 - **会发光的键盘**：C2–D6（MIDI 36–86，30 白键 + 21 黑键）共 51 键，当前正在发声的实际音高会同时点亮。
 - **声音**：本地托管的 Salamander Grand Piano V3 17 个钢琴采样（Web Audio 采样器，按最近音高变速移调），配合自写的前瞻调度器；采样不可用时自动退到安静的加法合成钢琴音色。
@@ -55,7 +56,8 @@
 - **对齐修复**：VexFlow 的 `Formatter.joinVoices()` 会把两只手当成同一谱表做横向避让，给高音谱表音符加 `x_shift`（最大约 13.9 px）。本实现只借用 joined tick context 来共享起音 x，渲染前将两个声部的 `x_shift` 清零，使左右手同一八分音符的符头中心重合。
 - **锚点与读谱线**：每个八分音符位置取该 tick 上所有符头中心的平均值作为锚点，用单调 PCHIP 三次 Hermite 插值把全局八分音符时间映射到纸带 x。实测最大锚点偏差 **1.75 px**（第 8 小节右手附点音符处；其余 0–1 px），读谱线落在两手符头中间。
 - **穿孔轨道**：RH 轨道 30 px、LH 轨道 38 px，孔高 4.4 px，按该声部音域（MIDI 最小–最大）映射 y；孔起点 = 该音符起音锚点 x，孔宽 = 起音至释放的纸带距离 − 1.6 px，最小 5 px。活跃状态下孔与符头同时变为金色。
-- **读谱与交互**：悬停/点击音符可看音名、唱名、声部、小节、时值；点击音符可直接跳转/预览；进度条可拖动跳转；播放/暂停/重播/静音/音量都使用原生按钮与 range 控件。
+- **照片彩带实现**：`buildPhotoGarland()` 在 `renderTape()` 之后把 `.wr-photo-garland` 挂进 `#wrTapeWorld`（随纸带平移），只在 `window.photosData` 有真实照片时添加照片饰件；`photosData` 变化时由 `renderChristmasRoom()` 调用 `WinterRibbon.refreshPhotos()` 即时刷新。每张照片按屏幕宽度均匀分布在 32 小节上方（跳过第 1 小节谱号/调号/拍号占用的左上角），用碰撞扫描避开高音区/加线上的右手音符（实测与最近高音符头的最小水平距 40.6 px，不遮挡音符），并由 3 种相框（`bauble / polaroid / oval`）循环点缀；照片加载失败自动变为星形占位，不会出现破图。照片较少（4–17 张）时循环铺成 24 个点位，≥18 张时最多 28 个点位均匀选取，避免过密。宽高/位置实测：饰件顶部 11 px、底边最高 74.3 px（高音谱表顶线在 76 px），不遮住五线谱与音符。
+- **读谱与交互**：悬停/点击音符可看音名、唱名、声部、小节、时值；点击音符可直接跳转/预览；进度条可拖动跳转；播放/暂停/重播/静音/音量都使用原生按钮与 range 控件。照片花环只是装饰层（`aria-hidden`、`pointer-events:none`），不影响点击音符或原有交互。
 
 ---
 
@@ -79,7 +81,7 @@
 | `assets/winter-ribbon/winter-ribbon-score.js` | 唯一乐曲数据（`window.WINTER_RIBBON_SCORE`） |
 | `assets/winter-ribbon/winter-ribbon-engine.js` | VexFlow 渲染、纸带/孔/键盘、PCHIP 映射、Web Audio 采样器/合成器、状态机与公共 API（`window.WinterRibbon`） |
 | `assets/winter-ribbon/winter-ribbon.css` | 场景全部布局、视觉、响应式与 `prefers-reduced-motion` 样式（含主树第 6 索引与树下音乐盒样式） |
-| `assets/winter-ribbon/graphics/*.svg` | 11 个原创 SVG（music-box、wooden-spool、brass-gear、brass-roller、brass-reader-frame 宽/窄、parchment-grain、subtle-snow、warm-bokeh、ribbon-crest、paper-guide） |
+| `assets/winter-ribbon/graphics/*.svg` | 12 个原创 SVG（music-box、wooden-spool、brass-gear、brass-roller、brass-reader-frame 宽/窄、parchment-grain、subtle-snow、warm-bokeh、ribbon-crest、paper-guide、photo-garland-ribbon 可平铺圣诞花环丝带） |
 | `assets/winter-ribbon/samples/*.mp3` | 17 个 Salamander Grand Piano V3 本地采样 + `NOTICE-salamander-CC-BY-3.0.txt` |
 | `assets/winter-ribbon/vendor/vexflow-bravura.js` | VexFlow 4.2.3（Bravura build），本地托管 |
 | `assets/winter-ribbon/vendor/LICENSE-vexflow.txt` | VexFlow MIT 许可全文 |
@@ -123,6 +125,8 @@ node tools/cdp_shots.mjs .refine-backup/tou http://127.0.0.1:8000/index.html
 |---|---|
 | 桌面 1440×900 布局 | 32 小节、348 孔、348 SVG 音符、51 键、193 锚点；纸带世界宽 11888 px；机器顶 269 / 高 394；键盘顶 735；控制台顶 823；Play 按钮顶 836 / 高 46，**纳入首屏**；无横向溢出（scrollW = innerW = 1440） |
 | 记谱对齐 | `maxAnchorDiff = 1.75 px`（第 8 小节 m08-rh-3）；次像素级别 |
+| 照片花环彩带 | `.wr-photo-garland` 在 `#wrTapeWorld` 内随纸带滚动；24 个照片饰件全部加载成功（0 破图）、3 种相框（bauble/polaroid/oval）；与最近高音符头最小水平距 40.6 px；饰件顶部 11 px / 底边 74.3 px，不触碰 76 px 的高音谱表顶线 |
+| 照片数据刷新 | 把 `window.photosData` 临时减为 3 张并调用 `WinterRibbon.refreshPhotos()` → 饰件数 24→9；恢复 6 张后 24 个饰件全部重新加载，花环容器仅 1 个（刷新不叠加） |
 | 音频与播放 | 17/17 采样解码成功（`useSynth:false`），点击 Play 后位置推进，1.9 s 时 2 个活跃音符 / 2 个活跃孔 / 2 个活跃键，读数牌 `G5 · Sol`，按钮变 `Pause` |
 | 暂停 / 继续 | 暂停后 500 ms 位置完全冻结（2.309→2.309），继续后恢复推进并保持同一时钟 |
 | 跳转 | `seekToEighth(102)` → `Bar 18 / 32`、`Section A′ · 重现 · Return`、`D/F#`；播放中拖动进度条到 20.00 s 保持 playing，位置 20.51 s、小节 11，暂停后位置 20.5067 s |
@@ -135,6 +139,8 @@ node tools/cdp_shots.mjs .refine-backup/tou http://127.0.0.1:8000/index.html
 | 采样失败回退 | 阻止全部 mp3 后重新点击 Play：`samplesBuffered:0`、`useSynth:true`、状态栏 `Playing with quiet synth fallback.`，继续推进且有 2 个活跃音符 |
 | 移动端 390×844 | 纸带布局宽 366 px（32 小节、348 孔、9514 px 世界宽）、纸带高 394 px、无横向溢出（scrollW=390）、整页高 1599 px（测试环境导航变量 177 px），播放正常、2 个活跃孔，场景内无破图（`wrBrokenImages: []`） |
 | 控制台 | 无脚本异常；仅有离线环境下的 Firestore 离线日志（既有）以及回退测试中故意阻断采样产生的 `console.warn` |
+
+> 说明：`winter_ribbon_test.mjs` 在测试中通过 DevTools 拦截 Firestore/Cloudinary，并注入 6 张带 `sample image · for visual review only` 标注的 SVG 占位照片，因此花环测试显示 24 个照片饰件；真实站点会直接使用 `window.photosData` 中的真实照片，仓库不保存或复制这些照片。
 
 > 说明：`maxAnchorDiff` 的 1.75 px 是 VexFlow 在某小节对两谱表符头做细微避让后、锚点取两手平均所留下的最大差；视觉上不可辨，读谱线误差 < 2 px。
 
@@ -160,7 +166,7 @@ node tools/cdp_shots.mjs .refine-backup/tou http://127.0.0.1:8000/index.html
 
 - `node --check`：`assets/winter-ribbon/winter-ribbon-engine.js`、`winter-ribbon-score.js`、`tools/winter_ribbon_test.mjs`、`tools/tree_verify.mjs`、`tools/cdp_shots.mjs` 均通过。
 - `python3 -m py_compile`：`tools/build_winter_ribbon_score.py`、`tools/build_winter_ribbon_assets.py` 通过。
-- `xmllint --noout`：Winter Ribbon 11 个 SVG 全部通过。
+- `xmllint --noout`：Winter Ribbon 12 个 SVG（含新增 `photo-garland-ribbon.svg`）全部通过。
 - `assets/winter-ribbon/vendor/vexflow-bravura.js` 确认为 4.2.3（文件头版本/提交哈希），无运行时 CDN 请求。
 
 ---
@@ -174,3 +180,4 @@ node tools/cdp_shots.mjs .refine-backup/tou http://127.0.0.1:8000/index.html
 5. 记谱对齐的最大残差为 1.75 px（见 7.1）；纸带锚点以两手符头平均值为准。
 6. 移动端 390×844 实测通过；768 px 平板断点未单独截图，仅由 899 px 以下样式覆盖。
 7. 第 01–05 章另有 5 首原创章节配乐（见 [`TREE_CAROLS_NOTES.md`](TREE_CAROLS_NOTES.md)）；它们复用本页的本地 Salamander 采样，并为每章配了不同的节拍、调性、合成音色与循环方式。
+8. 纸带照片花环的尺寸受乐谱上方空白边距限制（约 48–58 px），仅作为装饰铺在顶部；照片超过 28 张时会均匀选取代表照片循环/铺排，不会一次性把全部照片塞进纸带。装饰层不响应点击，查看原图请回树冠章节或相册。

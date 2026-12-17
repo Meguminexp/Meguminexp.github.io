@@ -6540,6 +6540,9 @@
                         if (again) { try { again.focus({ preventScroll: true }); } catch (e) {} }
                     });
                 }
+                if (window.WinterRibbon && window.WinterRibbon.refreshPhotos) {
+                    try { window.WinterRibbon.refreshPhotos(); } catch (e) {}
+                }
             };
 
             window.touRefreshAll = function () {

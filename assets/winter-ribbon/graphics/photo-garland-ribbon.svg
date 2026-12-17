@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 48" width="300" height="48" fill="none" ><defs>
+<linearGradient id="grRibbon" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#B24A59"/><stop offset=".45" stop-color="#8A2C3B"/><stop offset="1" stop-color="#5E1B27"/>
+</linearGradient>
+<linearGradient id="grLeaf" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#4F7C62"/><stop offset="1" stop-color="#244B38"/>
+</linearGradient>
+<linearGradient id="grBerry" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#D46A76"/><stop offset=".55" stop-color="#A33242"/><stop offset="1" stop-color="#6F1E2B"/>
+</linearGradient>
+</defs>
+<!-- pine needles tucked behind the ribbon -->
+<g stroke="#3B6B52" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".86">
+  <path d="M22 24 Q10 16 4 10 M22 24 Q12 20 3 19 M22 24 Q14 26 6 31 M22 24 Q28 16 34 11"/>
+  <path d="M120 22 Q110 13 103 10 M120 22 Q110 18 102 17 M120 22 Q112 25 105 30"/>
+  <path d="M214 22 Q224 12 232 9 M214 22 Q224 17 234 16 M214 22 Q223 25 232 30 M214 22 Q210 14 205 9"/>
+  <path d="M276 24 Q287 16 296 11 M276 24 Q286 20 297 19 M276 24 Q285 27 294 32"/>
+</g>
+<!-- holly clusters -->
+<g transform="translate(58 21)">
+  <path d="M0 0 C-7 -8 -17 -9 -23 -3 C-17 4 -7 5 0 0Z" fill="url(#grLeaf)" stroke="#1B3A2A" stroke-width=".6"/>
+  <path d="M1 -1 C8 -9 18 -10 24 -4 C18 3 8 4 1 -1Z" fill="url(#grLeaf)" stroke="#1B3A2A" stroke-width=".6"/>
+  <path d="M-1 2 C-3 10 -10 14 -17 13 C-15 6 -9 2 -1 2Z" fill="url(#grLeaf)" stroke="#1B3A2A" stroke-width=".6" opacity=".92"/>
+  <circle cx="-4" cy="-2" r="3" fill="url(#grBerry)" stroke="#5E1622" stroke-width=".5"/>
+  <circle cx="5" cy="1" r="2.6" fill="url(#grBerry)" stroke="#5E1622" stroke-width=".5"/>
+  <circle cx="1" cy="5" r="2.2" fill="url(#grBerry)" stroke="#5E1622" stroke-width=".5"/>
+  <circle cx="-2.6" cy="-3" r="1" fill="#FFF0CF" opacity=".55"/>
+</g>
+<g transform="translate(166 23) scale(.82)">
+  <path d="M0 0 C-7 -8 -17 -9 -23 -3 C-17 4 -7 5 0 0Z" fill="url(#grLeaf)" stroke="#1B3A2A" stroke-width=".6"/>
+  <path d="M1 -1 C8 -9 18 -10 24 -4 C18 3 8 4 1 -1Z" fill="url(#grLeaf)" stroke="#1B3A2A" stroke-width=".6"/>
+  <circle cx="-3" cy="0" r="2.8" fill="url(#grBerry)" stroke="#5E1622" stroke-width=".5"/>
+  <circle cx="5" cy="2" r="2.4" fill="url(#grBerry)" stroke="#5E1622" stroke-width=".5"/>
+  <circle cx="1" cy="-4" r="2.1" fill="url(#grBerry)" stroke="#5E1622" stroke-width=".5"/>
+</g>
+<!-- burgundy silk ribbon wave (tileable) -->
+<path d="M0 18 C50 6 100 30 150 18 C200 6 250 30 300 18" stroke="#4B141F" stroke-width="7.2" fill="none" stroke-linecap="round"/>
+<path d="M0 18 C50 6 100 30 150 18 C200 6 250 30 300 18" stroke="url(#grRibbon)" stroke-width="4.8" fill="none" stroke-linecap="round"/>
+<path d="M0 16.8 C50 4.8 100 28.8 150 16.8 C200 4.8 250 28.8 300 16.8" stroke="#F4DFAD" stroke-width=".8" fill="none" opacity=".55" stroke-linecap="round"/>
+<!-- thin gold cord -->
+<path d="M0 27 C50 15 100 39 150 27 C200 15 250 39 300 27" stroke="#E9BF7A" stroke-width="1" fill="none" opacity=".55"/>
+<!-- small brass stars and beads -->
+<g fill="#E9BF7A" opacity=".9">
+  <path d="M112 14 l1.6 3.2 3.5 .5 -2.5 2.4 .6 3.5 -3.2 -1.7 -3.2 1.7 .6 -3.5 -2.5 -2.4 3.5 -.5Z"/>
+  <path d="M252 32 l1.3 2.6 2.9 .4 -2.1 2 .5 2.9 -2.6 -1.4 -2.6 1.4 .5 -2.9 -2.1 -2 2.9 -.4Z"/>
+  <circle cx="16" cy="33" r="1.5"/><circle cx="136" cy="35" r="1.3"/><circle cx="192" cy="11" r="1.4"/><circle cx="290" cy="11" r="1.3"/>
+</g>
+<g fill="#F7E6BF" opacity=".6">
+  <circle cx="92" cy="30" r="1"/><circle cx="142" cy="9" r="1"/><circle cx="204" cy="36" r="1"/><circle cx="268" cy="20" r="1"/>
+</g>
+</svg>

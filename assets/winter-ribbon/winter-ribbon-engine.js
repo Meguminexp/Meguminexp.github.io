@@ -51,6 +51,9 @@
     currentLayoutWidth: 0,
     readX: 0,
     config: null,
+    worldW: 0,
+    measuresGeom: null,
+    photoGarland: null,
     anchors: null,
     eventsById: {},
     eventsTimed: [],
@@ -477,6 +480,138 @@
     return { wrapper: wrapper, width: width, geomById: geomById, events: mEvents, rhEvents: rhEvents, lhEvents: lhEvents };
   }
 
+  function pickPhotoSpread(list, count) {
+    if (list.length <= count) return list.slice();
+    var out = [];
+    var step = list.length / count;
+    for (var i = 0; i < count; i++) {
+      out.push(list[Math.min(list.length - 1, Math.floor((i + 0.5) * step))]);
+    }
+    return out;
+  }
+
+  // Decorate the moving paper roll with real memories (window.photosData) threaded
+  // along a Christmas ribbon in the blank top margin above the treble staff.
+  // Photos are never mocked: with no photos only the original ribbon is shown.
+  function buildPhotoGarland() {
+    if (!state.world) return;
+    var worldW = state.worldW;
+    var measuresGeom = state.measuresGeom;
+    if (!worldW || !measuresGeom || !measuresGeom.length) return;
+    var old = state.world.querySelector('.wr-photo-garland');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var garland = document.createElement('div');
+    garland.className = 'wr-photo-garland';
+    garland.setAttribute('aria-hidden', 'true');
+    var ribbon = document.createElement('div');
+    ribbon.className = 'wr-photo-garland-ribbon';
+    ribbon.style.width = worldW + 'px';
+    garland.appendChild(ribbon);
+
+    var photos = (Array.isArray(window.photosData) ? window.photosData : []).filter(function (p) {
+      return p && typeof p.src === 'string' && p.src;
+    });
+    if (photos.length) {
+      // Keep the ornaments clear of high notes / ledger lines reaching above the staff.
+      var obstacles = [];
+      Object.keys(state.eventsById).forEach(function (id) {
+        var g = state.eventsById[id];
+        if (g && g.y < 78) obstacles.push(g.x);
+      });
+      function minObstacleDist(x) {
+        var d = 1e9;
+        for (var i = 0; i < obstacles.length; i++) {
+          var v = Math.abs(x - obstacles[i]);
+          if (v < d) d = v;
+        }
+        return d;
+      }
+      function safeX(desired, minX, maxX) {
+        desired = clamp(desired, minX, maxX);
+        if (minObstacleDist(desired) >= 48) return desired;
+        var best = desired;
+        var bestD = minObstacleDist(desired);
+        for (var step = 8; step <= (maxX - minX); step += 8) {
+          var left = desired - step;
+          var right = desired + step;
+          if (left >= minX) {
+            var dl = minObstacleDist(left);
+            if (dl >= 48) return left;
+            if (dl > bestD) { bestD = dl; best = left; }
+          }
+          if (right <= maxX) {
+            var dr = minObstacleDist(right);
+            if (dr >= 48) return right;
+            if (dr > bestD) { bestD = dr; best = right; }
+          }
+        }
+        return best;
+      }
+      var totalMeasures = measuresGeom.length;
+      var startM = 0;
+      var endM = totalMeasures - 1;
+      var slotCount;
+      if (photos.length >= 18) slotCount = Math.min(photos.length, 28);
+      else if (photos.length >= 4) slotCount = 24;
+      else slotCount = Math.max(4, photos.length * 3);
+      var chosen = photos.length > slotCount ? pickPhotoSpread(photos, slotCount) : photos;
+      var shapes = ['bauble', 'polaroid', 'oval'];
+      var tilts = [-4, 3, -2, 4, -3, 2, 5, -5];
+      var fracs = [0.62, 0.42, 0.58, 0.76, 0.36];
+      var tops = [13, 15, 14, 16];
+      for (var i = 0; i < slotCount; i++) {
+        var mIdx = slotCount === 1
+          ? Math.floor((startM + endM) / 2)
+          : Math.round(startM + (i * (endM - startM)) / (slotCount - 1));
+        var mg = measuresGeom[mIdx];
+        if (!mg) continue;
+        var minX = mg.offset + 46;
+        var maxX = mg.offset + mg.width - 46;
+        if (mIdx === 0) minX = mg.offset + (mg.width >= 420 ? 200 : 160); // leave the opening clef/key/time area clear
+        if (maxX <= minX) { minX = mg.offset + 20; maxX = mg.offset + mg.width - 20; }
+        var desired = mg.offset + mg.width * fracs[i % fracs.length];
+        var x = safeX(desired, minX, maxX);
+        var photo = chosen.length <= slotCount ? photos[i % photos.length] : chosen[i];
+        if (!photo) continue;
+        var shape = shapes[i % shapes.length];
+        var orn = document.createElement('div');
+        orn.className = 'wr-photo-orn wr-photo-orn--' + shape;
+        orn.style.left = x.toFixed(2) + 'px';
+        orn.style.setProperty('--wr-photo-top', tops[i % tops.length] + 'px');
+        orn.style.setProperty('--wr-photo-tilt', tilts[i % tilts.length] + 'deg');
+        if (photo.id) orn.setAttribute('data-photo-id', String(photo.id));
+        var bow = document.createElement('span');
+        bow.className = 'wr-photo-bow';
+        var frame = document.createElement('span');
+        frame.className = 'wr-photo-frame';
+        var img = document.createElement('img');
+        img.className = 'wr-photo-img';
+        img.alt = '';
+        img.draggable = false;
+        img.decoding = 'async';
+        img.addEventListener('load', function () {
+          if (this.parentNode && this.parentNode.parentNode) this.parentNode.parentNode.classList.add('is-loaded');
+        });
+        img.addEventListener('error', function () {
+          if (this.parentNode && this.parentNode.parentNode) this.parentNode.parentNode.classList.add('is-broken');
+        });
+        img.src = photo.src;
+        if (img.complete && img.naturalWidth > 0) orn.classList.add('is-loaded');
+        frame.appendChild(img);
+        orn.appendChild(bow);
+        orn.appendChild(frame);
+        garland.appendChild(orn);
+      }
+    }
+    state.world.appendChild(garland);
+    state.photoGarland = garland;
+  }
+
+  function refreshPhotoGarland() {
+    if (!state.layoutReady || !state.world) return;
+    buildPhotoGarland();
+  }
+
   function renderTape() {
     if (!VF) { setStatus('Notation engine did not load; please refresh.', true); return; }
     var vw = state.viewport.clientWidth;
@@ -509,6 +644,8 @@
     }
     var musicEndX = offset;
     var worldW = musicEndX + cfg.endPad;
+    state.worldW = worldW;
+    state.measuresGeom = measuresGeom;
 
     // Anchors: one per eighth (the left hand plays every eighth), averaged with any right-hand
     // onset on the same tick so the reading line sits exactly on the shared musical beat.
@@ -614,6 +751,7 @@
     state.world.appendChild(holesSvg);
     state.world.appendChild(hitsSvg);
     state.world.appendChild(endPlate);
+    buildPhotoGarland();
     state.hitsSvg = hitsSvg;
 
     // layout read head
@@ -1312,9 +1450,11 @@
         samplesLoaded: state.samplesLoaded, samplesBuffered: Object.keys(audio.buffers).length, sourcesActive: audio.sources.size, useSynth: state.useSynth,
         activeNote: (document.getElementById('wrCurrentNote') || {}).textContent,
         currentBar: (document.getElementById('wrBarNow') || {}).textContent,
-        totalSeconds: SCORE.meta.totalSeconds, endSeconds: END_SECONDS
+        totalSeconds: SCORE.meta.totalSeconds, endSeconds: END_SECONDS,
+        photoOrnaments: state.photoGarland ? state.photoGarland.querySelectorAll('.wr-photo-orn').length : 0
       };
     },
+    refreshPhotos: refreshPhotoGarland,
     seekToEighth: function (e) { seekToSeconds(timeAtEighth(e)); },
     _debug: state
   };
