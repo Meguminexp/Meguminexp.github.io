@@ -1,0 +1,28 @@
+Salamander Grand Piano V3 — selected samples
+============================================
+
+The 17 MP3 files in this directory are a subset of the Salamander Grand Piano V3
+sample library by Alexander Holm.
+
+Source library: https://github.com/sfzinstruments/SalamanderGrandPiano
+Subset distribution: https://github.com/tonejs/audio (salamander/)
+License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+License URL: https://creativecommons.org/licenses/by/3.0/
+
+Required attribution
+--------------------
+"Piano samples: Salamander Grand Piano V3 by Alexander Holm, licensed under
+Creative Commons Attribution 3.0 (CC BY 3.0). Selected samples are self-hosted
+and pitch-shifted for a compact web sampler."
+
+Changes made
+------------
+- Selected 17 notes (C2, D#2, F#2, A2, C3, D#3, F#3, A3, C4, D#4, F#4, A4, C5,
+  D#5, F#5, A5, C6) from the full sample set and transcoded to compact MP3.
+- The page's sampler plays these files at pitch-shifted playback rates for
+  nearby notes; no other modifications were made.
+
+You are free to share and adapt these samples for any purpose, including
+commercially, as long as you give appropriate credit, provide a link to the
+license, and indicate if changes were made. The full legal code is available at
+the license URL above.

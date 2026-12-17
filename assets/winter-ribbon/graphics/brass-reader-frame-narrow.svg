@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 440" width="200" height="440" fill="none" ><defs><linearGradient id="wrBrass" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#F7E5B7"/><stop offset=".24" stop-color="#D9B87A"/>
+  <stop offset=".5" stop-color="#B08A4E"/><stop offset=".72" stop-color="#D5B170"/>
+  <stop offset=".9" stop-color="#8C6A38"/><stop offset="1" stop-color="#E5C88A"/></linearGradient><linearGradient id="wrBrassV" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#F4DFAD"/><stop offset=".35" stop-color="#C7A66A"/>
+  <stop offset=".68" stop-color="#8E6C39"/><stop offset="1" stop-color="#D8B77C"/></linearGradient>
+<mask id="readerCutN">
+  <rect width="200" height="440" fill="#fff"/>
+  <rect x="24" y="22" width="152" height="396" rx="13" fill="#000"/>
+</mask>
+<linearGradient id="readerEdgeN" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8E7BD"/><stop offset=".4" stop-color="#C7A66A"/><stop offset="1" stop-color="#7D5E31"/></linearGradient>
+<filter id="rdShN" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="7" flood-color="#04100B" flood-opacity=".5"/></filter>
+</defs>
+<g filter="url(#rdShN)">
+  <g mask="url(#readerCutN)">
+    <path d="M8 56 C12 32 36 16 100 10 C164 16 188 32 192 56 L194 384 C188 410 164 426 100 432 C36 426 12 410 6 384 Z" fill="url(#readerEdgeN)" stroke="#5B4322" stroke-width="2"/>
+    <path d="M20 60 C26 42 48 30 100 26 C152 30 174 42 180 60 L182 378 C174 398 150 412 100 416 C50 412 26 398 18 378 Z" fill="none" stroke="#6F532A" stroke-width="1.2" opacity=".65"/>
+    <path d="M26 66 C32 50 52 40 100 36 C148 40 168 50 174 66 L174 370 C166 388 144 398 100 402 C56 398 34 388 26 370 Z" fill="none" stroke="#FFF4D4" stroke-width="1" opacity=".4"/>
+  </g>
+  <rect x="24" y="22" width="152" height="396" rx="13" fill="none" stroke="#4E381B" stroke-width="4"/>
+  <rect x="28" y="26" width="144" height="388" rx="10" fill="none" stroke="#F8E7BD" stroke-width="1.2" opacity=".8"/>
+  <!-- star crest -->
+  <path d="M100 2 L111 22 L132 28 L116 40 L119 62 L100 50 L81 62 L84 40 L68 28 L89 22 Z" fill="url(#wrBrass)" stroke="#6F532A" stroke-width="1.2"/>
+  <circle cx="100" cy="36" r="4" fill="#8B3440" stroke="#F4DFAD" stroke-width="1"/>
+  <g fill="url(#wrBrass)" stroke="#6F532A" stroke-width=".8">
+    <circle cx="14" cy="112" r="4"/><circle cx="186" cy="112" r="4"/>
+    <circle cx="14" cy="220" r="4"/><circle cx="186" cy="220" r="4"/>
+    <circle cx="14" cy="330" r="4"/><circle cx="186" cy="330" r="4"/>
+    <circle cx="58" cy="14" r="3"/><circle cx="142" cy="14" r="3"/>
+  </g>
+  <path d="M48 404 C70 412 130 412 152 404 L146 428 C126 436 74 436 54 428 Z" fill="url(#wrBrass)" stroke="#6F532A" stroke-width="1.3"/>
+  <path d="M66 411 C84 417 116 417 134 411" stroke="#FFF4D4" stroke-width="1" opacity=".55"/>
+  <path d="M74 420 C88 424 112 424 126 420" stroke="#6F532A" stroke-width="1" opacity=".55"/>
+  <g stroke="#F4DFAD" stroke-width="1" opacity=".5" fill="none" stroke-linecap="round">
+    <path d="M8 120 C2 140 2 156 9 172 M192 120 C198 140 198 156 191 172"/>
+    <path d="M8 290 C2 310 2 326 9 342 M192 290 C198 310 198 326 191 342"/>
+  </g>
+</g></svg>

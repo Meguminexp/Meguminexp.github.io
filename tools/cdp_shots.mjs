@@ -2,7 +2,7 @@
 /**
  * Local visual verification harness (Chrome DevTools Protocol).
  * Usage: node tools/cdp_shots.mjs <outDir> [baseUrl]
- * Captures The Tree of Us main + 5 branch views at desktop (1440x900) and mobile (390x844)
+ * Captures The Tree of Us main + 6 chapter views at desktop (1440x900) and mobile (390x844)
  * using clearly-labelled runtime-only sample data (never written to Firebase).
  */
 import { spawn } from 'node:child_process';
@@ -133,7 +133,7 @@ await sleep(11500);
 const res = await cdp.evaluate(loginAndInject);
 console.log('login/inject:', JSON.stringify(res));
 
-const views = ['main', 'canopy', 'cabinet', 'wishes', 'tea', 'letter'];
+const views = ['main', 'canopy', 'cabinet', 'wishes', 'tea', 'letter', 'ribbon'];
 for (const v of views) {
   await cdp.evaluate(`window.touShowView('${v}', {instant:true, noFocus:true, keepScroll:true}); true`);
   await sleep(750);

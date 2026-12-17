@@ -319,7 +319,7 @@ await sleep(950);
 v = await cdp.evaluate(`(async () => {
   const nav = document.querySelector('.nav-container').getBoundingClientRect();
   const navVar = getComputedStyle(document.documentElement).getPropertyValue('--tou-mobile-nav').trim();
-  const views = ['main','canopy','cabinet','wishes','tea','letter'];
+  const views = ['main','canopy','cabinet','wishes','tea','letter','ribbon'];
   const report = {};
   for (const name of views) {
     window.touShowView(name, {instant:true, noFocus:true, keepScroll:true});
@@ -342,8 +342,8 @@ v = await cdp.evaluate(`(async () => {
   return {navH: Math.round(nav.height), navVar, starTop: Math.round(star.top), starVisible: star.top >= 0 && star.bottom > 0, report, minNodeW: Math.min(...nodeWidths)};
 })()`);
 const allNoOverflow = Object.values(v.report).every(x => !x.overflowX);
-const allBarsClear = ['canopy','cabinet','wishes','tea','letter'].every(k => v.report[k].barTop >= v.navH + 2);
-check('mobile: no horizontal overflow across all 6 views', allNoOverflow, v.report);
+const allBarsClear = ['canopy','cabinet','wishes','tea','letter','ribbon'].every(k => v.report[k].barTop >= v.navH + 2);
+check('mobile: no horizontal overflow across all 7 views', allNoOverflow, v.report);
 const navVarNum = parseFloat(v.navVar);
 check('mobile: fixed nav height applied; branch bars clear the nav', Math.abs(navVarNum - v.navH) <= 2 && allBarsClear, {navH:v.navH,navVar:v.navVar,report:v.report});
 check('mobile: star topper visible below nav; ornament touch targets >= 40px', v.starVisible && v.minNodeW >= 40, {starTop:v.starTop,minNodeW:v.minNodeW});

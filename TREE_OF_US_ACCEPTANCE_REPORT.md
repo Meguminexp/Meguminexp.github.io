@@ -7,6 +7,7 @@
 - **主场景 The Tree of Us**：冬夜场景 + `800×1040` 七层原创 SVG 主树 + 真实照片/成就/愿望/奶茶/便签挂饰 + 树顶星 + 灯串 + 树根时间刻字 + 树下礼物/茶桌/信封。
 - **五间独立 Branch Rooms**：The Memory Canopy / The Keepsake Cabinet / The Wish Ribbons / The Tea Hearth / The Letter Nook；各自独立构图与交互，可返回主树并跳转原功能页。
 - **三个功能页精修**：Wish Conservatory（种子纸袋 → 压花标本）、Keepsake Atlas（六章 + 三种装裱）、Boba Tasting Journal（手账封面 + 600 杯进度 + 品鉴卡 + 纸质表单/详情报告）。
+- **第 06 章 The Winter Ribbon（2026-12-17 追加）**：原创 32 小节圣诞钢琴曲《A Ribbon of Winterlight》+ VexFlow 真实大谱表纸带 + 对齐的自动钢琴穿孔轨道 + 黄铜读取器/木卷轴 + 51 键键盘 + 本地 Salamander 采样（失败时加法合成回退）。主树索引加入 `06 The Winter Ribbon`，树根新增音乐盒按钮。详见 [`THE_WINTER_RIBBON_NOTES.md`](THE_WINTER_RIBBON_NOTES.md)。
 - **资产系统**：`assets/tree-of-us/` 共 44 个原创 SVG（environment/tree/ornaments/decorations/memories/tea/letters/materials），生成脚本 `tools/build_tou_assets.py` 可复现。
 - **文档**：`TREE_OF_US_CONCEPT.md`、`VISUAL_ART_DIRECTION.md`、`TREE_INFORMATION_ARCHITECTURE.md`、`ASSET_DESIGN_SPEC.md`、`INTERACTION_SPEC.md`、`PAGE_REDESIGN_PLAN.md`、`ASSET_MANIFEST.md`，并更新 `DESIGN_SPEC.md` 第 8/9/11 节。
 
@@ -24,6 +25,10 @@
 | 03 The Wish Ribbons（整页） | [`docs/tree-of-us/after-wishes-desktop.jpg`](docs/tree-of-us/after-wishes-desktop.jpg) |
 | 04 The Tea Hearth | [`docs/tree-of-us/after-tea-desktop.jpg`](docs/tree-of-us/after-tea-desktop.jpg) |
 | 05 The Letter Nook | [`docs/tree-of-us/after-letter-desktop.jpg`](docs/tree-of-us/after-letter-desktop.jpg) |
+| 06 The Winter Ribbon（首屏） | [`docs/winter-ribbon/desktop-main.jpg`](docs/winter-ribbon/desktop-main.jpg) |
+| 06 The Winter Ribbon（整页） | [`docs/winter-ribbon/desktop-full.jpg`](docs/winter-ribbon/desktop-full.jpg) |
+| 06 The Winter Ribbon（纸带/谱面特写） | [`docs/winter-ribbon/desktop-mechanism.jpg`](docs/winter-ribbon/desktop-mechanism.jpg) |
+| 06 The Winter Ribbon（播放中同步高亮） | [`docs/winter-ribbon/desktop-playing.jpg`](docs/winter-ribbon/desktop-playing.jpg) |
 
 > Before 截图包含旧版本实际照片，出于隐私不提交至仓库；保存在本机 gitignore 的 `.refine-backup/tree-fixed.png`（旧树页面）。After 全部截图见 `docs/tree-of-us/`。
 
@@ -45,6 +50,8 @@
 | Tea Hearth | [`docs/tree-of-us/after-tea-mobile.jpg`](docs/tree-of-us/after-tea-mobile.jpg) |
 | Letter Nook | [`docs/tree-of-us/after-letter-mobile.jpg`](docs/tree-of-us/after-letter-mobile.jpg) |
 | Boba Tasting Journal | [`docs/tree-of-us/after-boba-journal-mobile.jpg`](docs/tree-of-us/after-boba-journal-mobile.jpg) |
+| The Winter Ribbon 首屏 | [`docs/winter-ribbon/mobile-main.jpg`](docs/winter-ribbon/mobile-main.jpg) |
+| The Winter Ribbon 整页 | [`docs/winter-ribbon/mobile-full.jpg`](docs/winter-ribbon/mobile-full.jpg) |
 
 ## 3. 自动化验收（真实浏览器渲染）
 
@@ -71,8 +78,8 @@
 | 16 | Wish Conservatory 5 个种子袋 + 2 个压花 + 统计 | PASS |
 | 17 | Boba Journal 封面/进度/卡片/表单/详情全部工作 | PASS |
 | 18 | Keepsake Atlas 六章 + 121 卡 + 六条章节描述 | PASS |
-| 19 | 六个树视图在 390px 无横向溢出 | PASS |
-| 20 | 移动端导航高度变量避让，章节栏不被遮挡（navH 190 / var 190） | PASS |
+| 19 | 七个树视图（含第 06 章 ribbon）在 390px 无横向溢出 | PASS |
+| 20 | 移动端导航高度变量避让，章节栏不被遮挡（navH 176 / var 177，含 ribbon） | PASS |
 | 21 | 移动端星顶可见；挂饰触控宽度 ≥ 40px | PASS |
 | 22 | 0 数据空状态：空挂饰/空章节/空信纸/0 cups，无假内容 | PASS |
 | 23 | 外观固定原色、切换控件已移除、本地季节键已清理 + 停用弹窗保持关闭 | PASS |
@@ -119,3 +126,26 @@
 5. **超长便签**：Letter Nook 显示最新便签；超过 96 字时显示 5 行节选 + 「节选 · 在便签角落读全文 →」入口，全文仍在原便签页，避免信封构图被长文撑坏。
 6. **真实照片/个人内容未在本次仓库内**：截图使用标注为 sample 的占位图；上线后真实内容外观取决于实际照片比例与数量，但所有挂饰使用 `object-fit: cover` 裁切且点击始终打开原图。
 7. **移动端全局浮层**：原有猫猫触发器与悄悄话瓶仍保留在功能页（圣诞页已隐藏以保持场景）；它们属于既有功能，未删除。
+
+
+## 7. 追加验收：第 06 章 The Winter Ribbon（2026-12-17）
+
+新增场景的完整实现说明、同步验证、外部依赖许可与已知限制见 [`THE_WINTER_RIBBON_NOTES.md`](THE_WINTER_RIBBON_NOTES.md)；本报告只补充它与主树回归的关系。
+
+### 7.1 主树变更
+- 索引新增 `06 The Winter Ribbon · A Music Box · 32 bars`；树根新增 `.tou-node-music` 黄铜音乐盒按钮（点击进入 `ribbon` 视图）。
+- 1440×900 下主场景仍完整落入首屏（pageHeight = 900，无横向溢出）；移动端导航变量覆盖新增 `ribbon` 视图（navH 176 / var 177）。
+- `tools/tree_verify.mjs` 的移动端检查扩为 **7 个视图**（main + 五间章节 + ribbon），结果仍为 **23 / 23 通过**；最新报告已写入 [`docs/tree-of-us/verification-report.json`](docs/tree-of-us/verification-report.json)。
+- 主树首屏截图已更新为含第 06 章与音乐盒的版本：[`docs/tree-of-us/after-main-desktop.jpg`](docs/tree-of-us/after-main-desktop.jpg)、[`docs/tree-of-us/after-main-mobile.jpg`](docs/tree-of-us/after-main-mobile.jpg)。
+
+### 7.2 Winter Ribbon 专项（`tools/winter_ribbon_test.mjs`）
+- 32 小节 VexFlow 大谱表 / 348 音符 / 348 穿孔 / 51 键 / 193 锚点；桌面与移动端无横向溢出。
+- 实际点击播放、暂停（位置完全冻结）、继续、跳转、播放中拖动进度条、悬停提示、Restart、自然结束（`Fin` + `Replay`，1:04 与进度条 64.38 一致）、静音/音量全部通过。
+- 采样加载 17/17 成功；阻断采样时回退到加法合成（`useSynth:true`，状态提示安静回退），loading 中离开页面会中止启动。
+- `prefers-reduced-motion` 下背景雪花、音乐盒光晕、按钮过渡全部停用。
+- 仅有的控制台输出为既有离线 Firestore 日志与回退测试中故意阻断采样产生的预期 `console.warn`；无 JS 异常。
+
+### 7.3 外部许可
+- VexFlow 4.2.3 MIT（`assets/winter-ribbon/vendor/LICENSE-vexflow.txt`）
+- Bravura 字体 SIL OFL 1.1（`assets/winter-ribbon/vendor/LICENSE-bravura-OFL.txt`）
+- Salamander Grand Piano V3 采样子集 CC BY 3.0（`assets/winter-ribbon/samples/NOTICE-salamander-CC-BY-3.0.txt`，署名同时显示在场景页脚）

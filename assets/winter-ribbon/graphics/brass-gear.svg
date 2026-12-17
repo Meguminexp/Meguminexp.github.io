@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" fill="none" ><defs><linearGradient id="wrBrass" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#F7E5B7"/><stop offset=".24" stop-color="#D9B87A"/>
+  <stop offset=".5" stop-color="#B08A4E"/><stop offset=".72" stop-color="#D5B170"/>
+  <stop offset=".9" stop-color="#8C6A38"/><stop offset="1" stop-color="#E5C88A"/></linearGradient></defs>
+<circle cx="100" cy="100" r="63" fill="url(#wrBrass)" stroke="#6F532A" stroke-width="1.2"/>
+<path d="M161.7 93.8 L169.7 93.0 L169.7 107.0 L161.7 106.2 Z" fill="url(#wrBrass)" stroke="#6F532A" stroke-width=".8"/><path d="M158.3 121.2 L165.8 123.9 L159.7 136.5 L152.9 132.3 Z" fill="url(#wrBrass)" stroke="#6F532A" stroke-width=".8"/><path d="M143.3 144.4 L148.9 150.1 L138.0 158.8 L133.6 152.1 Z" fill="url(#wrBrass)" stroke="#6F532A" stroke-width=".8"/><path d="M119.8 158.8 L122.3 166.3 L108.7 169.5 L107.7 161.5 Z" fill="url(#wrBrass)" stroke="#6F532A" stroke-width=".8"/><path d="M92.3 161.5 L91.3 169.5 L77.7 166.3 L80.2 158.8 Z" fill="url(#wrBrass)" stroke="#6F532A" stroke-width=".8"/><path d="M66.4 152.1 L62.0 158.8 L51.1 150.1 L56.7 144.4 Z" fill="url(#wrBrass)" stroke="#6F532A" stroke-width=".8"/><path d="M47.1 132.3 L40.3 136.5 L34.2 123.9 L41.7 121.2 Z" fill="url(#wrBrass)" stroke="#6F532A" stroke-width=".8"/><path d="M38.3 106.2 L30.3 107.0 L30.3 93.0 L38.3 93.8 Z" fill="url(#wrBrass)" stroke="#6F532A" stroke-width=".8"/><path d="M41.7 78.8 L34.2 76.1 L40.3 63.5 L47.1 67.7 Z" fill="url(#wrBrass)" stroke="#6F532A" stroke-width=".8"/><path d="M56.7 55.6 L51.1 49.9 L62.0 41.2 L66.4 47.9 Z" fill="url(#wrBrass)" stroke="#6F532A" stroke-width=".8"/><path d="M80.2 41.2 L77.7 33.7 L91.3 30.5 L92.3 38.5 Z" fill="url(#wrBrass)" stroke="#6F532A" stroke-width=".8"/><path d="M107.7 38.5 L108.7 30.5 L122.3 33.7 L119.8 41.2 Z" fill="url(#wrBrass)" stroke="#6F532A" stroke-width=".8"/><path d="M133.6 47.9 L138.0 41.2 L148.9 49.9 L143.3 55.6 Z" fill="url(#wrBrass)" stroke="#6F532A" stroke-width=".8"/><path d="M152.9 67.7 L159.7 63.5 L165.8 76.1 L158.3 78.8 Z" fill="url(#wrBrass)" stroke="#6F532A" stroke-width=".8"/>
+<circle cx="100" cy="100" r="48" fill="#3C2816" stroke="#C7A66A" stroke-width="1.4"/>
+<g stroke="url(#wrBrass)" stroke-width="7" stroke-linecap="round">
+  <path d="M100 58 V142 M58 100 H142 M70 70 L130 130 M130 70 L70 130"/>
+</g>
+<circle cx="100" cy="100" r="16" fill="url(#wrBrass)" stroke="#6F532A" stroke-width="1.2"/>
+<circle cx="100" cy="100" r="6" fill="#3C2816"/>
+<path d="M52 68 C66 48 88 38 112 40" stroke="#FFF4D4" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>
+</svg>

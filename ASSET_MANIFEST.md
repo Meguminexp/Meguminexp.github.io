@@ -10,6 +10,12 @@
 - **用户照片 / 奶茶图 / 文本**：全部通过 Firebase Firestore 与 Cloudinary 原 URL 读取，不在仓库中复制或篡改；圣诞素材不嵌入任何用户真实照片。
 - **AI 生成素材**：无。执行时图片生成服务不可用，全部资产改由手绘/程序化 SVG + CSS 完成，因此不存在 AI 版权或水印风险。
 - **外部参考**：仅作为设计方向观察（古典圣诞树插画、圣诞村落树、Wish Tree 互动、分层纸艺），未复制任何受版权保护的画面、构图文件或代码。
+- **The Winter Ribbon 外部依赖（2026-12-17 新增）**：
+  - **VexFlow 4.2.3（Bravura build）** — MIT，本地文件 `assets/winter-ribbon/vendor/vexflow-bravura.js`，全文见 `assets/winter-ribbon/vendor/LICENSE-vexflow.txt`。
+  - **Bravura 音乐字体**（内嵌于 VexFlow build）— SIL Open Font License 1.1，保留字体名 "Bravura"，版权 Steinberg Media Technologies GmbH；全文见 `assets/winter-ribbon/vendor/LICENSE-bravura-OFL.txt`。
+  - **Salamander Grand Piano V3 采样子集**（17 个本地 mp3，按最近音高变速移调）— Alexander Holm，**CC BY 3.0**（https://creativecommons.org/licenses/by/3.0/）；来源 https://github.com/sfzinstruments/SalamanderGrandPiano 与 https://github.com/tonejs/audio ；署名与许可见 `assets/winter-ribbon/samples/NOTICE-salamander-CC-BY-3.0.txt`，并在场景页脚 `.wr-credits` 展示：
+    > Piano samples: Salamander Grand Piano V3 by Alexander Holm, licensed under Creative Commons Attribution 3.0 (CC BY 3.0). Selected samples are self-hosted and pitch-shifted for a compact web sampler.
+  - 乐曲《A Ribbon of Winterlight》、11 个 Winter Ribbon SVG 图形、CSS、引擎与生成脚本均为本项目原创。
 
 ## 1. The Tree of Us — 树与环境
 
@@ -102,3 +108,47 @@ for f in $(find assets/tree-of-us -name '*.svg'); do xmllint --noout "$f" || ech
 ```
 
 脚本无第三方依赖，随机种子固定，重复运行生成一致结果。
+
+
+## 8. The Winter Ribbon — 第 06 章（2026-12-17 新增）
+
+### 8.1 原创图形资产
+
+全部由 `tools/build_winter_ribbon_assets.py` 使用 Python 标准库程序化生成（随机种子/几何参数固定），通过 `xmllint --noout`；许可随项目仓库发布，项目自有。
+
+| 文件 | 规格 | 用途 |
+|---|---|---|
+| `assets/winter-ribbon/graphics/music-box.svg` | 240×190 SVG | 树下黄铜发条音乐盒按钮（主树 `.tou-node-music`） |
+| `assets/winter-ribbon/graphics/wooden-spool.svg` | 220×254 SVG | 胡桃木纸带卷轴（左右各一，随演奏旋转） |
+| `assets/winter-ribbon/graphics/brass-gear.svg` | 64×64 SVG | 黄铜齿轮（左右各一，随演奏旋转） |
+| `assets/winter-ribbon/graphics/brass-roller.svg` | 128×32 SVG | 黄铜压纸滚轴（上下固定） |
+| `assets/winter-ribbon/graphics/brass-reader-frame.svg` | 320×440 SVG | 黄铜读取框（桌面，带半透明读谱窗、铆钉、底部托片） |
+| `assets/winter-ribbon/graphics/brass-reader-frame-narrow.svg` | 182×400 SVG | 黄铜读取框（移动端窄版） |
+| `assets/winter-ribbon/graphics/ribbon-crest.svg` | 星徽与花线 | 章节标题上方装饰 + 纸带末尾 Fin 牌 |
+| `assets/winter-ribbon/graphics/parchment-grain.svg` | 220×220 SVG | 羊皮纸纤维纹理平铺 |
+| `assets/winter-ribbon/graphics/subtle-snow.svg` | 420×420 SVG | 场景细雪平铺纹理 |
+| `assets/winter-ribbon/graphics/warm-bokeh.svg` | 暖光斑 SVG | 场景径向暖光 |
+| `assets/winter-ribbon/graphics/paper-guide.svg` | 360×36 SVG | 黄铜压纸导向条（由 `paper_guide()` 生成，当前未在场景 DOM 中单独引用，保留作可复现备用装饰） |
+
+### 8.2 音乐与运行时资源
+
+| 文件 | 说明 | 许可 / 来源 |
+|---|---|---|
+| `assets/winter-ribbon/winter-ribbon-score.js` | 原创曲目《A Ribbon of Winterlight》唯一数据（32 小节 / 348 事件 / 时间表 / 和弦 / 踏板），由 `tools/build_winter_ribbon_score.py` 生成 | 项目原创 |
+| `assets/winter-ribbon/winter-ribbon-engine.js` | 记谱渲染、纸带/孔/键盘、Web Audio 采样器 + 加法合成回退、状态机 | 项目原创 |
+| `assets/winter-ribbon/winter-ribbon.css` | 场景样式、主树第 06 章/音乐盒集成样式、响应式与 reduced-motion | 项目原创 |
+| `assets/winter-ribbon/samples/{C2,Ds2,Fs2,A2,C3,Ds3,Fs3,A3,C4,Ds4,Fs4,A4,C5,Ds5,Fs5,A5,C6}.mp3` | 17 个 Salamander Grand Piano V3 采样子集（约 1.2 MB） | CC BY 3.0，Alexander Holm；见 `samples/NOTICE-salamander-CC-BY-3.0.txt` |
+| `assets/winter-ribbon/vendor/vexflow-bravura.js` | VexFlow 4.2.3（Bravura build） | MIT；见 `vendor/LICENSE-vexflow.txt` |
+| `assets/winter-ribbon/vendor/LICENSE-vexflow.txt` | VexFlow MIT 许可全文 | — |
+| `assets/winter-ribbon/vendor/LICENSE-bravura-OFL.txt` | Bravura 音乐字体 OFL 1.1 全文与署名 | — |
+| `assets/winter-ribbon/README.md` | 资产来源/许可/署名汇总 | — |
+
+### 8.3 可复现生成
+
+```bash
+python3 tools/build_winter_ribbon_score.py      # 生成 winter-ribbon-score.js 并自检 32 小节
+python3 tools/build_winter_ribbon_assets.py     # 生成 11 个 Winter Ribbon SVG
+for f in assets/winter-ribbon/graphics/*.svg; do xmllint --noout "$f" || echo "BAD $f"; done
+```
+
+详细实现、同步验证与已知限制见 [`THE_WINTER_RIBBON_NOTES.md`](THE_WINTER_RIBBON_NOTES.md)。

@@ -4272,6 +4272,7 @@
         try { localStorage.removeItem('love_diary_season'); } catch (e) {}
     })();
     </script>
+    <link rel="stylesheet" href="assets/winter-ribbon/winter-ribbon.css">
 </head>
 <body data-active-page="home">
 
@@ -4684,6 +4685,11 @@
                     <span class="tou-index-name">The Letter Nook<em>Notes</em></span>
                     <span class="tou-index-count" data-tou-count="messages">—</span>
                   </button>
+                  <button class="tou-index-item tou-index-item--music" type="button" data-tou-goto="ribbon" data-zone-link="ribbon">
+                    <span class="tou-index-no">06</span>
+                    <span class="tou-index-name">The Winter Ribbon<em>A Music Box</em></span>
+                    <span class="tou-index-count">32 bars</span>
+                  </button>
                 </nav>
 
                 <button class="tou-follow" type="button" data-tou-goto="canopy">Follow the lights <span aria-hidden="true">↓</span></button>
@@ -4721,6 +4727,14 @@
                   <div class="tou-zone" data-zone="letter" style="--gx:55%;--gy:96%">
                     <span class="tou-zone-glow"></span>
                     <div class="tou-zone-nodes" id="touZoneLetter"></div>
+                  </div>
+                  <div class="tou-zone" data-zone="ribbon" style="--gx:34%;--gy:94%">
+                    <span class="tou-zone-glow"></span>
+                    <div class="tou-zone-nodes">
+                      <button class="tou-node-music" type="button" data-tou-goto="ribbon" aria-label="The Winter Ribbon — wind the little music box under the tree">
+                        <img src="assets/winter-ribbon/graphics/music-box.svg" alt="">
+                      </button>
+                    </div>
                   </div>
 
                   <img class="tou-base-gifts" src="assets/tree-of-us/decorations/gift-boxes.svg" alt="" aria-hidden="true">
@@ -4939,6 +4953,11 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- ================= 06 THE WINTER RIBBON ================= -->
+        <div class="tou-view tou-view-ribbon" data-tou-view="ribbon" hidden>
+          <div id="winterRibbonRoot"></div>
         </div>
 
       </div>
@@ -5765,6 +5784,8 @@
             if (pageName === 'christmas') {
                 if (window.touShowView) window.touShowView('main', { instant: true, noFocus: true, keepScroll: true });
                 if (window.renderChristmasRoom) setTimeout(window.renderChristmasRoom, 80);
+            } else if (window.WinterRibbon && window.WinterRibbon.pause) {
+                try { window.WinterRibbon.pause(); } catch (e) {}
             }
             // 成就页：若 Firestore 尚未返回（或离线），先用默认成就集渲染，保证可点
             if (pageName === 'achievements') {
@@ -6494,7 +6515,8 @@
                     cabinet: { no: '02', title: 'The Keepsakes', sub: 'Achievement ornaments', count: `${lit} / ${achAll.length} collected` },
                     wishes: { no: '03', title: 'The Ribbons', sub: 'Wishes', count: `${wishesAll.length} ${wishesAll.length === 1 ? 'wish' : 'wishes'}` },
                     tea: { no: '04', title: 'The Tea Hearth', sub: 'Little rituals', count: `${teas.length} ${teas.length === 1 ? 'cup' : 'cups'}` },
-                    letter: { no: '05', title: 'The Letter Nook', sub: 'Notes', count: `${msgs.length} ${msgs.length === 1 ? 'note' : 'notes'}` }
+                    letter: { no: '05', title: 'The Letter Nook', sub: 'Notes', count: `${msgs.length} ${msgs.length === 1 ? 'note' : 'notes'}` },
+                    ribbon: { no: '06', title: 'The Winter Ribbon', sub: 'A music box', count: '32 bars' }
                 };
 
                 renderMainTree(photos, photoIdx, achAll, wishesAll, teas, msgs);
@@ -6547,6 +6569,7 @@
                     }
                 }
                 if (state.soundOn && name !== 'main') touChime('bell');
+                try { document.dispatchEvent(new CustomEvent('tou:view', { detail: { name: name } })); } catch (e) {}
             };
 
             // ---------- optional audio (off by default, no autoplay) ----------
@@ -7825,5 +7848,8 @@
   }, true);
 })();
 </script>
+<script src="assets/winter-ribbon/vendor/vexflow-bravura.js"></script>
+<script src="assets/winter-ribbon/winter-ribbon-score.js"></script>
+<script src="assets/winter-ribbon/winter-ribbon-engine.js"></script>
 </body>
 </html>

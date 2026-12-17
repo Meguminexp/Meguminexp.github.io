@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-17T13:54:35.497Z",
+  "date": "2026-12-17T15:00:29.569Z",
   "passed": 23,
   "total": 23,
   "results": [
@@ -220,7 +220,7 @@
       }
     },
     {
-      "name": "mobile: no horizontal overflow across all 6 views",
+      "name": "mobile: no horizontal overflow across all 7 views",
       "pass": true,
       "detail": {
         "main": {
@@ -233,7 +233,7 @@
           "overflowX": false,
           "scrollW": 390,
           "innerW": 390,
-          "barTop": 190
+          "barTop": 189
         },
         "cabinet": {
           "overflowX": false,
@@ -245,7 +245,7 @@
           "overflowX": false,
           "scrollW": 390,
           "innerW": 390,
-          "barTop": 187
+          "barTop": 186
         },
         "tea": {
           "overflowX": false,
@@ -257,7 +257,13 @@
           "overflowX": false,
           "scrollW": 390,
           "innerW": 390,
-          "barTop": 187
+          "barTop": 186
+        },
+        "ribbon": {
+          "overflowX": false,
+          "scrollW": 390,
+          "innerW": 390,
+          "barTop": 191
         }
       }
     },
@@ -278,7 +284,7 @@
             "overflowX": false,
             "scrollW": 390,
             "innerW": 390,
-            "barTop": 190
+            "barTop": 189
           },
           "cabinet": {
             "overflowX": false,
@@ -290,7 +296,7 @@
             "overflowX": false,
             "scrollW": 390,
             "innerW": 390,
-            "barTop": 187
+            "barTop": 186
           },
           "tea": {
             "overflowX": false,
@@ -302,7 +308,13 @@
             "overflowX": false,
             "scrollW": 390,
             "innerW": 390,
-            "barTop": 187
+            "barTop": 186
+          },
+          "ribbon": {
+            "overflowX": false,
+            "scrollW": 390,
+            "innerW": 390,
+            "barTop": 191
           }
         }
       }

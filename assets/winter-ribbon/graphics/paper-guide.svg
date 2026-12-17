@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 36" width="360" height="36" fill="none" ><defs><linearGradient id="wrBrassV" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#F4DFAD"/><stop offset=".35" stop-color="#C7A66A"/>
+  <stop offset=".68" stop-color="#8E6C39"/><stop offset="1" stop-color="#D8B77C"/></linearGradient></defs>
+<rect x="4" y="13" width="352" height="10" rx="5" fill="url(#wrBrassV)" stroke="#6F532A" stroke-width="1"/>
+<g fill="#F4DFAD" opacity=".55"><circle cx="24" cy="18" r="2"/><circle cx="336" cy="18" r="2"/><circle cx="96" cy="18" r="1.4"/><circle cx="264" cy="18" r="1.4"/></g>
+<path d="M18 16 H342" stroke="#FFF4D4" stroke-width="1.4" opacity=".35" stroke-linecap="round"/>
+</svg>
