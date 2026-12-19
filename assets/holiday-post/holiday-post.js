@@ -20,7 +20,8 @@ const IDENTITY_NAMES = { her: '狗狗雅', his: '羊羊金' };
 const REF_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const REF_RE = /^LHP-[A-Z2-9]{4}-[A-Z2-9]{4}$/;
 const COUPON_DOC_ID = 'winter-gift';
-const NO_EXPIRY = "No expiration — redeem whenever you're ready.";
+const NO_EXPIRY = '长期有效，准备好了随时兑换。';
+const MEMORY_PHOTO_TITLE = '互相的礼物';
 const SCRATCH_REVEAL_THRESHOLD = 0.45;
 
 // ---------------------------------------------------------------------------
@@ -53,8 +54,8 @@ function resolveConfig() {
     recipientId,
     recipientName: clean(raw.recipientName) || IDENTITY_NAMES[recipientId],
     senderName,
-    editionName: clean(raw.editionName) || 'The Winter Gift Certificate',
-    redemptionInstructions: clean(raw.redemptionInstructions) || `Present this ticket to ${senderName} when you're ready to receive your gift.`,
+    editionName: clean(raw.editionName) || '冬日礼物券',
+    redemptionInstructions: clean(raw.redemptionInstructions) || `准备好领取礼物时，把这张券交给${senderName}。`,
     expiryText: clean(raw.expiryText), // empty string = no expiration, by design
     issueDate: clean(raw.issueDate)
   };
@@ -150,6 +151,7 @@ let postofficeEl = null;
 let certStageEl = null;
 let liveEl = null;
 let navEl = null;
+const discoveryUi = { photoIndex: null, photoBack: false, wishOpen: false, ritualOut: false, keepsakeOut: false, melodyOut: false };
 
 // ---------------------------------------------------------------------------
 // Derived helpers
@@ -171,10 +173,15 @@ function achievementsExist() {
 }
 function spreadRef(ref) { return String(ref || '').replace(/-/g, ' '); }
 
-function syncNoteText() {
-  if (state.sync === 'online') return 'Synced with our little post office — collected seals and your letter are kept safe for you.';
-  if (state.sync === 'connecting') return 'Checking the post office… your progress is kept on this device meanwhile.';
-  return 'Kept on this device — the post office is offline. It will sync when the connection is back.';
+function syncStatusLabel() {
+  if (state.sync === 'online') return '已同步';
+  if (state.sync === 'connecting') return '同步中…';
+  return '本机保存';
+}
+function syncStatusDetail() {
+  if (state.sync === 'online') return '进度与信件已同步到云端。';
+  if (state.sync === 'connecting') return '正在连接；此前的进度保存在本机。';
+  return '离线或云端不可用，进度暂时保存在本机，恢复后会自动同步。';
 }
 
 function issueDateText(coupon) {
@@ -182,7 +189,7 @@ function issueDateText(coupon) {
   const d = new Date(coupon.issuedAt);
   if (isNaN(d.getTime())) return '';
   try {
-    return new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'long', year: 'numeric' }).format(d);
+    return new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }).format(d);
   } catch (e) {
     return d.toISOString().slice(0, 10);
   }
@@ -400,7 +407,7 @@ function adoptCoupon(coupon, source) {
     resetEnvelope();
   }
   if (source === 'cloud' && refChanged && merged.referenceNumber) {
-    announce(`Your gift certificate is ready. Reference ${spreadRef(merged.referenceNumber)}.`);
+    announce(`礼物券已签发，编号 ${spreadRef(merged.referenceNumber)}。`);
   }
   // The hint may have been scratched locally while the cloud coupon was still on its way; keep the reveal and sync it.
   if (merged.scratchRevealed && source === 'cloud' && !coupon.scratchRevealed) pushScratchRevealToCloud();
@@ -502,12 +509,12 @@ function updateNav() {
     if (label) label.textContent = '有一封新信';
     if (countEl) { countEl.hidden = true; countEl.textContent = ''; }
     navEl.setAttribute('aria-label', '有一封新信 — 打开节日邮局');
-    navEl.title = 'A letter is waiting at The Little Holiday Post';
+    navEl.title = '有一封新信';
   } else if (issued) {
     if (label) label.textContent = '节日邮局';
     if (countEl) { countEl.hidden = true; countEl.textContent = ''; }
     navEl.setAttribute('aria-label', '节日邮局 — 查看你的礼物信');
-    navEl.title = 'The Little Holiday Post';
+    navEl.title = '节日邮局';
   } else {
     if (label) label.textContent = '节日邮局';
     if (count > 0) {
@@ -517,79 +524,253 @@ function updateNav() {
       if (countEl) { countEl.hidden = true; countEl.textContent = ''; }
       navEl.setAttribute('aria-label', '节日邮局 — 打开节日邮册');
     }
-    navEl.title = 'The Little Holiday Post';
+    navEl.title = '节日邮局';
   }
 }
 
 // ---------------------------------------------------------------------------
-// Discoverable seals
+// Discoverable seals — only the stamp itself, no visible labels or copy
 // ---------------------------------------------------------------------------
-function widgetMarkup(stamp, variant, collected) {
-  const complete = countStamps() >= STAMP_TOTAL;
-  const title = collected ? 'Seal collected' : 'Collect this seal';
-  const note = collected
-    ? (complete ? 'Five little seals — a letter is waiting at the little post office.' : 'Tucked safely into your holiday passport.')
-    : stamp.discoveryNote;
-  const aria = collected
-    ? `${stamp.name} seal collected.`
-    : `Collect this seal — ${stamp.name}. ${stamp.discoveryNote}`;
-  return `<button type="button" class="hp-seal hp-seal--${variant} ${collected ? 'is-collected' : ''}" data-hp-collect="${stamp.id}" data-hp-variant="${variant}"${collected ? ' aria-disabled="true"' : ''} aria-label="${escAttr(aria)}" style="--hp-tilt:${stamp.tilt}deg">
+function bareStampMarkup(stamp, collected) {
+  const label = collected ? `${stamp.zh}邮戳已收集` : `收集${stamp.zh}邮戳`;
+  return `<button type="button" class="hp-seal hp-seal--bare${collected ? ' is-collected' : ''}" data-hp-collect="${stamp.id}" data-hp-variant="bare"${collected ? ' aria-disabled="true"' : ''} aria-label="${escAttr(label)}" style="--hp-tilt:${stamp.tilt}deg">
       <span class="hp-seal__stamp">
         <img src="${stamp.asset}" alt="" aria-hidden="true" draggable="false">
         <span class="hp-seal__ink" aria-hidden="true"></span>
       </span>
-      <span class="hp-seal__copy">
-        <span class="hp-seal__eyebrow">SEAL ${esc(stamp.number)} · ${esc(stamp.category)}</span>
-        <span class="hp-seal__title">${title}${collected ? '<span class="hp-seal__tick" aria-hidden="true"> ✓</span>' : ''}</span>
-        <span class="hp-seal__note">${esc(note)}</span>
-      </span>
     </button>`;
 }
-
-function renderMount(mount, stampId, variant, visible) {
+function renderBareStamp(mount, stampId) {
   if (!mount) return;
-  if (!activeRecipient || !visible) {
-    mount.innerHTML = '';
-    mount.setAttribute('hidden', '');
-    return;
-  }
-  mount.removeAttribute('hidden');
-  const existing = mount.querySelector('.hp-seal');
-  if (existing && existing.classList.contains('is-stamping')) return; // let the ink settle
   const stamp = STAMP_MAP[stampId];
   if (!stamp) return;
-  mount.innerHTML = widgetMarkup(stamp, variant, !!state.stamps[stampId]);
+  const existing = mount.querySelector('.hp-seal');
+  if (existing && existing.classList.contains('is-stamping')) return; // let the ink settle
+  mount.innerHTML = bareStampMarkup(stamp, !!state.stamps[stampId]);
+}
+function stampingInside(mount) { return !!(mount && mount.querySelector('.hp-seal.is-stamping')); }
+
+// ---- Memory · only behind the photo titled “互相的礼物” ----
+function isMemoryPhoto(photo) {
+  return !!(photo && typeof photo.caption === 'string' && photo.caption.includes(MEMORY_PHOTO_TITLE));
+}
+function memoryPhotoIndex() {
+  const photos = Array.isArray(window.photosData) ? window.photosData : [];
+  let best = -1, bestKey = Infinity;
+  photos.forEach((photo, i) => {
+    if (!isMemoryPhoto(photo)) return;
+    const ts = Number(photo.timestamp);
+    const key = Number.isFinite(ts) && ts > 0 ? ts : i;
+    if (best < 0 || key < bestKey) { best = i; bestKey = key; }
+  });
+  return best;
+}
+function currentMemoryTarget() {
+  if (discoveryUi.photoIndex == null) return null;
+  const targetIndex = memoryPhotoIndex();
+  if (targetIndex < 0 || targetIndex !== discoveryUi.photoIndex) return null;
+  return (window.photosData || [])[targetIndex] || null;
+}
+function syncMemoryDiscovery() {
+  const stage = document.getElementById('hpPhotoStage');
+  const flip = document.getElementById('hpPhotoFlip');
+  const back = document.getElementById('hpPhotoBack');
+  const mount = document.getElementById('hpPhotoMount');
+  const eligible = !!(activeRecipient && currentMemoryTarget());
+  if (stage) {
+    stage.classList.toggle('hp-photo-memory', eligible);
+    stage.classList.toggle('is-flipped', eligible && discoveryUi.photoBack);
+  }
+  if (flip) {
+    flip.hidden = !eligible || discoveryUi.photoBack;
+    flip.setAttribute('aria-label', '翻到照片背面');
+  }
+  if (back) back.hidden = !eligible || !discoveryUi.photoBack;
+  if (mount) {
+    if (!eligible) { mount.innerHTML = ''; mount.hidden = true; }
+    else { mount.hidden = false; renderBareStamp(mount, 'memory'); }
+  }
+}
+function toggleMemoryFlip(back, opts = {}) {
+  if (!activeRecipient || !currentMemoryTarget()) return;
+  discoveryUi.photoBack = !!back;
+  syncMemoryDiscovery();
+  if (opts.focus) {
+    const target = back
+      ? (document.querySelector('#hpPhotoMount .hp-seal') || document.getElementById('hpPhotoFlipBack'))
+      : document.getElementById('hpPhotoFlip');
+    if (target) { try { target.focus({ preventScroll: true }); } catch (e) {} }
+  }
 }
 
-function getMelodyMount() {
-  const header = document.querySelector('#winterRibbonRoot .wr-header');
-  if (!header) return null;
-  let mount = document.getElementById('hpMelodyMount');
-  if (!mount || mount.parentElement !== header) {
-    if (mount) mount.remove();
-    mount = document.createElement('div');
-    mount.id = 'hpMelodyMount';
-    mount.className = 'hp-mount hp-mount--melody';
-    header.appendChild(mount);
+// ---- Wish · the conservatory label flips to its back ----
+function syncWishDiscovery() {
+  const art = document.getElementById('hpWishStage');
+  const flip = document.getElementById('hpWishFlip');
+  const back = document.getElementById('hpWishBack');
+  const mount = document.getElementById('hpWishMount');
+  const eligible = !!(activeRecipient && wishesExist());
+  if (art) {
+    art.classList.toggle('hp-wish-eligible', eligible);
+    art.classList.toggle('hp-wish-open', eligible && discoveryUi.wishOpen);
   }
+  if (flip) {
+    flip.disabled = !eligible;
+    flip.hidden = eligible && discoveryUi.wishOpen;
+    flip.setAttribute('aria-label', eligible ? '翻看标签背面' : 'Wish Conservatory · 种子与压花');
+  }
+  if (back) back.hidden = !eligible || !discoveryUi.wishOpen;
+  if (mount) {
+    if (!eligible) { mount.innerHTML = ''; mount.hidden = true; }
+    else { mount.hidden = false; renderBareStamp(mount, 'wish'); }
+  }
+}
+function toggleWishTag(open, opts = {}) {
+  if (!activeRecipient || !wishesExist()) return;
+  discoveryUi.wishOpen = !!open;
+  syncWishDiscovery();
+  if (opts.focus) {
+    const target = open
+      ? (document.querySelector('#hpWishMount .hp-seal') || document.getElementById('hpWishFlipBack'))
+      : document.getElementById('hpWishFlip');
+    if (target) { try { target.focus({ preventScroll: true }); } catch (e) {} }
+  }
+}
+
+// ---- Little Ritual · coaster tucked under the tasting slip ----
+function ritualMarkup() {
+  const out = discoveryUi.ritualOut;
+  return `<div class="hp-coaster${out ? ' is-out' : ''}${state.stamps.ritual ? ' is-collected' : ''}">
+      <span class="hp-coaster__ring" aria-hidden="true"></span>
+      <span class="hp-coaster__stain" aria-hidden="true"></span>
+      <button type="button" class="hp-coaster__pull" id="hpCoasterPull"${out ? ' hidden' : ''} aria-label="抽出杯垫"><span aria-hidden="true">✦</span></button>
+      <div class="hp-coaster__stamp"${out ? '' : ' hidden'}><div class="hp-mount hp-mount--ritual-stamp" id="hpRitualStampMount"></div></div>
+    </div>`;
+}
+function syncRitualDiscovery() {
+  const mount = document.getElementById('hpMilkTeaMount');
+  if (!mount) return;
+  const box = mount.closest('.mt-modal-box');
+  const eligible = !!activeRecipient;
+  if (box) box.classList.toggle('hp-has-ritual', eligible);
+  if (!eligible) { mount.innerHTML = ''; mount.hidden = true; return; }
+  mount.hidden = false;
+  if (stampingInside(mount)) return;
+  mount.innerHTML = ritualMarkup();
+  renderBareStamp(document.getElementById('hpRitualStampMount'), 'ritual');
+}
+function toggleRitualCoaster(out, opts = {}) {
+  if (!activeRecipient) return;
+  discoveryUi.ritualOut = !!out;
+  const mount = document.getElementById('hpMilkTeaMount');
+  if (!mount) return;
+  const coaster = mount.querySelector('.hp-coaster');
+  if (!coaster) { syncRitualDiscovery(); return; }
+  coaster.classList.toggle('is-out', discoveryUi.ritualOut);
+  const pull = mount.querySelector('#hpCoasterPull');
+  const wrap = mount.querySelector('.hp-coaster__stamp');
+  if (pull) pull.hidden = discoveryUi.ritualOut;
+  if (wrap) wrap.hidden = !discoveryUi.ritualOut;
+  if (!state.stamps.ritual) {
+    const stamp = mount.querySelector('.hp-seal');
+    if (stamp) stamp.setAttribute('aria-hidden', discoveryUi.ritualOut ? 'false' : 'true');
+  }
+  if (opts.focus) {
+    const target = discoveryUi.ritualOut ? mount.querySelector('.hp-seal') : pull;
+    if (target) { try { target.focus({ preventScroll: true }); } catch (e) {} }
+  }
+}
+
+// ---- Keepsake / Melody · perforated stamp edge peeking from behind a frame / booklet ----
+function peekMarkup(kind, out) {
+  const isKeep = kind === 'keepsake';
+  return `<div class="hp-peek hp-peek--${kind}${out ? ' is-out' : ''}${state.stamps[kind] ? ' is-collected' : ''}">
+      <button type="button" class="hp-peek__pull" data-hp-peek-pull="${kind}"${out ? ' hidden' : ''} aria-label="${isKeep ? '抽出珍藏邮戳' : '抽出旋律邮戳'}"><span class="hp-teeth" aria-hidden="true"></span></button>
+      <div class="hp-peek__stamp"${out ? '' : ' hidden'}><div class="hp-mount hp-mount--peek-stamp" id="hp${isKeep ? 'Keepsake' : 'Melody'}StampMount"></div></div>
+    </div>`;
+}
+function syncKeepsakeDiscovery() {
+  const mount = document.getElementById('hpKeepsakeMount');
+  if (!mount) return;
+  const eligible = !!(activeRecipient && achievementsExist());
+  if (!eligible) { mount.innerHTML = ''; mount.hidden = true; return; }
+  mount.hidden = false;
+  if (stampingInside(mount)) return;
+  mount.innerHTML = peekMarkup('keepsake', discoveryUi.keepsakeOut);
+  renderBareStamp(document.getElementById('hpKeepsakeStampMount'), 'keepsake');
+}
+function getMelodyMount() {
+  let mount = document.getElementById('hpMelodyMount');
+  if (mount) return mount;
+  const host = document.querySelector('#winterRibbonRoot .wr-program') || document.querySelector('#winterRibbonRoot .wr-header');
+  if (!host) return null;
+  mount = document.createElement('div');
+  mount.id = 'hpMelodyMount';
+  mount.className = 'hp-mount hp-mount--melody';
+  (host.querySelector('.wr-program__seam') || host).appendChild(mount);
   return mount;
+}
+function syncMelodyDiscovery() {
+  const mount = getMelodyMount();
+  if (!mount) return;
+  if (!activeRecipient) { mount.innerHTML = ''; mount.hidden = true; return; }
+  mount.hidden = false;
+  if (stampingInside(mount)) return;
+  mount.innerHTML = peekMarkup('melody', discoveryUi.melodyOut);
+  renderBareStamp(document.getElementById('hpMelodyStampMount'), 'melody');
+}
+function togglePeek(kind, out, opts = {}) {
+  if (!activeRecipient) return;
+  if (kind === 'keepsake') discoveryUi.keepsakeOut = !!out;
+  else if (kind === 'melody') discoveryUi.melodyOut = !!out;
+  else return;
+  const outer = document.getElementById(kind === 'keepsake' ? 'hpKeepsakeMount' : 'hpMelodyMount');
+  if (!outer) return;
+  const wrap = outer.querySelector('.hp-peek');
+  if (!wrap) { refreshDiscovery(); return; }
+  wrap.classList.toggle('is-out', !!out);
+  const pull = wrap.querySelector('.hp-peek__pull');
+  const box = wrap.querySelector('.hp-peek__stamp');
+  if (pull) pull.hidden = !!out;
+  if (box) box.hidden = !out;
+  if (opts.focus) {
+    const target = out ? wrap.querySelector('.hp-seal') : pull;
+    if (target) { try { target.focus({ preventScroll: true }); } catch (e) {} }
+  }
 }
 
 function refreshDiscovery() {
-  if (!activeRecipient) { clearMounts(); return; }
-  renderMount(document.getElementById('hpPhotoMount'), 'memory', 'pinned', true);
-  renderMount(document.getElementById('hpMilkTeaMount'), 'ritual', 'panel', true);
-  renderMount(document.getElementById('hpWishMount'), 'wish', 'pinned', wishesExist());
-  renderMount(document.getElementById('hpKeepsakeMount'), 'keepsake', 'pinned', achievementsExist());
-  renderMount(getMelodyMount(), 'melody', 'pinned', true);
+  if (!activeRecipient) { resetDiscoveryUi(); return; }
+  syncMemoryDiscovery();
+  syncWishDiscovery();
+  syncRitualDiscovery();
+  syncKeepsakeDiscovery();
+  syncMelodyDiscovery();
+  updateSyncNote();
 }
 
-function clearMounts() {
+function resetDiscoveryUi() {
+  discoveryUi.photoIndex = null;
+  discoveryUi.photoBack = false;
+  discoveryUi.wishOpen = false;
+  discoveryUi.ritualOut = false;
+  discoveryUi.keepsakeOut = false;
+  discoveryUi.melodyOut = false;
+  const stage = document.getElementById('hpPhotoStage');
+  if (stage) stage.classList.remove('hp-photo-memory', 'is-flipped');
+  ['hpPhotoFlip', 'hpPhotoBack', 'hpWishBack'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.hidden = true;
+  });
+  const wishFlip = document.getElementById('hpWishFlip');
+  if (wishFlip) { wishFlip.disabled = true; wishFlip.hidden = false; wishFlip.setAttribute('aria-label', 'Wish Conservatory · 种子与压花'); }
+  const wishArt = document.getElementById('hpWishStage');
+  if (wishArt) wishArt.classList.remove('hp-wish-eligible', 'hp-wish-open');
+  const box = document.querySelector('.mt-modal-box');
+  if (box) box.classList.remove('hp-has-ritual');
   ['hpPhotoMount', 'hpWishMount', 'hpMilkTeaMount', 'hpKeepsakeMount', 'hpMelodyMount'].forEach((id) => {
-    const m = document.getElementById(id);
-    if (!m) return;
-    m.innerHTML = '';
-    m.setAttribute('hidden', '');
+    const mount = document.getElementById(id);
+    if (mount) { mount.innerHTML = ''; mount.hidden = true; }
   });
 }
 
@@ -611,33 +792,25 @@ function collectStamp(buttonEl, stampId) {
 
   const count = countStamps();
   const complete = count >= STAMP_TOTAL;
-  const variant = buttonEl.getAttribute('data-hp-variant') || 'pinned';
-  const mount = buttonEl.closest('.hp-mount');
 
   buttonEl.classList.add('is-stamping', 'is-collected');
   buttonEl.setAttribute('aria-disabled', 'true');
-  buttonEl.setAttribute('aria-label', `${stamp.name} seal collected.`);
+  buttonEl.setAttribute('aria-label', `${stamp.zh}邮戳已收集`);
 
   updateNav();
-  refreshDiscovery(); // other seals immediately reflect the new state; the clicked one keeps its ink animation
-  if (mount && mount.querySelector('.hp-seal.is-stamping') !== buttonEl) {
-    // refreshDiscovery rendered a fresh widget for this mount (e.g. first render) — make sure the animation stays on it.
-    const fresh = mount.querySelector('.hp-seal');
-    if (fresh) { fresh.classList.add('is-stamping'); buttonEl = fresh; }
-  }
+  refreshDiscovery(); // re-renders every other seal; the clicked one keeps its ink animation
 
   announce(complete
-    ? `All five seals collected. A letter is waiting at the little post office.`
-    : `${stamp.name} collected. ${count} of ${STAMP_TOTAL} seals.`);
+    ? '五枚邮戳集齐了，有一封新信在邮局等你。'
+    : `${stamp.zh}邮戳已收起，${count} / ${STAMP_TOTAL}。`);
 
   queueCloudStamp(stampId, ts);
 
   const timer = setTimeout(() => {
     stampTimers.delete(stampId);
-    const liveMount = buttonEl.closest('.hp-mount');
-    if (!liveMount) return;
-    buttonEl.classList.remove('is-stamping');
-    renderMount(liveMount, stampId, variant, true);
+    if (buttonEl && buttonEl.isConnected) buttonEl.classList.remove('is-stamping');
+    refreshDiscovery();
+    if (overlayState.open && overlayState.stage === 'passport') renderPassport();
   }, prefersReducedMotion() ? 160 : 720);
   stampTimers.set(stampId, timer);
 
@@ -732,56 +905,37 @@ function renderPassport() {
 
   const slots = HOLIDAY_STAMPS.map((s) => {
     const has = !!state.stamps[s.id];
-    return `<div class="hp-slot${has ? ' is-collected' : ''}" role="listitem" aria-label="${escAttr(s.name)} — ${has ? 'collected' : 'not yet found'}">
+    return `<div class="hp-slot${has ? ' is-collected' : ''}" role="listitem" aria-label="${escAttr(s.name)}，${has ? '已收集' : '未找到'}">
         <span class="hp-slot__frame">
           <span class="hp-slot__ghost" aria-hidden="true"></span>
           <img class="hp-slot__stamp" src="${s.asset}" alt="" aria-hidden="true" draggable="false" style="--hp-tilt:${s.tilt}deg">
         </span>
-        <span class="hp-slot__cap">
-          <span class="hp-slot__no">${s.number} · ${esc(s.category)}</span>
-          <span class="hp-slot__name">${esc(s.name)}</span>
-          <span class="hp-slot__line">${esc(s.line)}</span>
+        <span class="hp-slot__cap${has ? '' : ' is-empty'}">
+          <span class="hp-slot__no">${s.number}</span>${has ? `<span class="hp-slot__name">${esc(s.zh)}</span>` : ''}
         </span>
       </div>`;
   }).join('');
 
-  const chartLead = complete
-    ? 'Every line has found its place.'
-    : count === 0
-      ? 'A quiet star is waiting to be drawn.'
-      : 'Each seal you find adds a golden line to the winter star.';
-  const status = complete
-    ? 'Your little collection is complete.'
-    : count === 0
-      ? 'The first seal is closer than you think.'
-      : `${STAMP_TOTAL - count} little ${STAMP_TOTAL - count === 1 ? 'seal is' : 'seals are'} still tucked away in our little world.`;
-
   passportEl.innerHTML = `
     <header class="hp-passport__masthead">
-      <p class="hp-eyebrow">The Little Holiday Post</p>
-      <h2 id="hpPassportTitle">The Holiday Passport</h2>
-      <p class="hp-passport__sub">Five little seals, one special delivery.</p>
+      <p class="hp-eyebrow">THE LITTLE HOLIDAY POST</p>
+      <h2 id="hpPassportTitle">节日邮册</h2>
     </header>
-    <div class="hp-book">
+    <div class="hp-book${complete ? ' is-complete' : ''}">
       <div class="hp-page hp-page--left">
-        <div class="hp-page__running"><span>Vol. I</span><span>Five little seals</span><span>Winter</span></div>
-        <div class="hp-slots" role="list" aria-label="The five holiday seals">${slots}</div>
-        <p class="hp-page__folio" aria-hidden="true">— i —</p>
+        <div class="hp-slots" role="list" aria-label="五枚节日邮戳">${slots}</div>
       </div>
       <div class="hp-page hp-page--right">
-        <div class="hp-page__running"><span>A little star chart</span><span>${count} / ${STAMP_TOTAL}</span></div>
-        <div class="hp-chart-head">
-          <h3 class="hp-chart-title">The Winter Star</h3>
-          <p class="hp-chart-lead">${esc(chartLead)}</p>
+        <div class="hp-star-head">
+          <span class="hp-star-en">THE WINTER STAR</span>
+          <span class="hp-star-count" id="hpPassportProgress">${count} / ${STAMP_TOTAL}</span>
         </div>
-        <div class="hp-chart" role="img" aria-label="Winter star chart: ${count} of ${STAMP_TOTAL} seals collected.">${chartSvg()}</div>
-        <p class="hp-chart-status${complete ? ' is-complete' : ''}" id="hpChartStatus">${esc(status)}</p>
+        <h3 class="hp-chart-title">冬日星图</h3>
+        <div class="hp-chart" role="img" aria-label="冬日星图：已找到 ${count} / ${STAMP_TOTAL} 枚邮戳">${chartSvg()}</div>
         <div class="hp-passport-actions">
-          ${complete ? `<button type="button" class="hp-btn hp-btn--primary" id="hpGoPostOffice">${state.coupon ? 'Open your letter' : 'Go to the little post office'} <span aria-hidden="true">→</span></button>` : ''}
-          <p class="hp-sync-note" data-sync="${state.sync}" id="hpSyncNote">${esc(syncNoteText())}</p>
-          <button type="button" class="hp-btn hp-btn--ghost" id="hpPassportClose">Back to our little world</button>
+          ${complete ? `<p class="hp-complete-line">集齐了。</p><button type="button" class="hp-btn hp-btn--primary" id="hpGoPostOffice">去邮局 <span aria-hidden="true">→</span></button>` : ''}
+          <p class="hp-sync-mini" id="hpSyncNote" data-sync="${state.sync}" title="${escAttr(syncStatusDetail())}" aria-label="同步状态：${escAttr(syncStatusLabel())}。${escAttr(syncStatusDetail())}"><i aria-hidden="true"></i><span>${esc(syncStatusLabel())}</span></p>
         </div>
-        <p class="hp-page__folio" aria-hidden="true">— ii —</p>
       </div>
     </div>`;
 
@@ -794,8 +948,13 @@ function renderPassport() {
 function updateSyncNote() {
   const el = document.getElementById('hpSyncNote');
   if (!el) return;
-  el.textContent = syncNoteText();
+  const label = syncStatusLabel();
+  const detail = syncStatusDetail();
+  const text = el.querySelector('span');
+  if (text) text.textContent = label;
   el.setAttribute('data-sync', state.sync);
+  el.setAttribute('title', detail);
+  el.setAttribute('aria-label', `同步状态：${label}。${detail}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -805,19 +964,16 @@ function buildPostOffice() {
   if (!postofficeEl) return;
   postofficeEl.innerHTML = `
     <header class="hp-po-head">
-      <p class="hp-eyebrow">The Little Holiday Post</p>
-      <h2 id="hpPoTitle">A Special Delivery</h2>
-      <p class="hp-po-sub">For someone special.</p>
+      <p class="hp-eyebrow">THE LITTLE HOLIDAY POST</p>
+      <h2 id="hpPoTitle">有一封新信</h2>
     </header>
-    <div class="hp-po-scene" id="hpPoScene" role="img" aria-label="A cream envelope sealed with burgundy wax, addressed to ${escAttr(cfg.recipientName)} from ${escAttr(cfg.senderName)}.">
+    <div class="hp-po-scene" id="hpPoScene" role="img" aria-label="一只用酒红蜡封封好的奶油色信封，收件人是${escAttr(cfg.recipientName)}，寄件人是${escAttr(cfg.senderName)}。">
       <div class="hp-env" id="hpEnv">
         <div class="hp-env__back" aria-hidden="true"></div>
         <div class="hp-env__sheet" id="hpEnvSheet" aria-hidden="true">
           <div class="hp-env__sheet-inner">
             <img class="hp-env__crest" src="${BASE}stamps/melody.svg" alt="">
-            <p class="hp-env__sheet-brand">THE LITTLE HOLIDAY POST</p>
             <p class="hp-env__sheet-title">A Gift for You</p>
-            <p class="hp-env__sheet-sub">for ${esc(cfg.recipientName)}</p>
           </div>
         </div>
         <div class="hp-env__front" aria-hidden="true"></div>
@@ -830,15 +986,14 @@ function buildPostOffice() {
           <img class="hp-env__seal-half hp-env__seal-right" src="${BASE}stationery/wax-seal-right.svg" alt="">
         </div>
         <div class="hp-env__address" aria-hidden="true">
-          <span class="hp-env__to">For ${esc(cfg.recipientName)}</span>
-          <span class="hp-env__from">from ${esc(cfg.senderName)}</span>
+          <span class="hp-env__to">给 ${esc(cfg.recipientName)}</span>
+          <span class="hp-env__from">${esc(cfg.senderName)} 寄</span>
         </div>
       </div>
     </div>
     <div class="hp-po-actions">
-      <p class="hp-po-note" id="hpPoNote">A little letter, sealed for you.</p>
-      <button class="hp-btn hp-btn--gold" id="hpOpenLetter" type="button">Open your letter</button>
-      <button class="hp-po-link" id="hpLookPassport" type="button"><span aria-hidden="true">←</span> Look inside the passport</button>
+      <button class="hp-btn hp-btn--gold" id="hpOpenLetter" type="button">拆信</button>
+      <button class="hp-po-link" id="hpLookPassport" type="button"><span aria-hidden="true">←</span> 翻翻邮册</button>
     </div>`;
 }
 
@@ -854,9 +1009,7 @@ function resetEnvelope() {
   if (env) env.classList.remove('is-opening');
   if (postofficeEl) postofficeEl.classList.remove('is-opening');
   const btn = document.getElementById('hpOpenLetter');
-  if (btn) { btn.disabled = false; btn.textContent = 'Open your letter'; }
-  const note = document.getElementById('hpPoNote');
-  if (note) note.textContent = state.coupon ? 'Your letter is waiting just where you left it.' : 'A little letter, sealed for you.';
+  if (btn) { btn.disabled = false; btn.textContent = '拆信'; }
 }
 
 function openEnvelope() {
@@ -865,17 +1018,17 @@ function openEnvelope() {
   const env = document.getElementById('hpEnv');
   const btn = document.getElementById('hpOpenLetter');
   ensureCoupon(); // instant local issuance; cloud keeps one canonical reference
-  if (btn) { btn.disabled = true; btn.textContent = 'Opening…'; }
+  if (btn) btn.disabled = true;
   if (env) env.classList.add('is-opening');
   if (postofficeEl) postofficeEl.classList.add('is-opening');
-  announce('Opening your letter.');
+  announce('正在拆开信封。');
   const swapMs = prefersReducedMotion() ? 140 : 1420;
   revealTimers.push(setTimeout(() => {
     overlayState.opening = false;
     if (!overlayState.open) return;
     overlayState.face = 'front';
     setStage('certificate', { arriving: true });
-    if (state.coupon) announce(`Your letter is open. Gift certificate reference ${spreadRef(state.coupon.referenceNumber)}.`);
+    if (state.coupon) announce(`信已拆开。礼物券编号 ${spreadRef(state.coupon.referenceNumber)}。`);
   }, swapMs));
 }
 
@@ -904,12 +1057,11 @@ function stubChartSvg() {
 }
 
 function stubMarkup(coupon) {
-  return `<aside class="hp-cert__stub" aria-label="Certificate stub">
-      <span class="hp-cert__stub-kicker">FIVE SEALS</span>
+  return `<aside class="hp-cert__stub" aria-label="票根">
       ${stubChartSvg()}
-      <span class="hp-cert__stub-brand" aria-hidden="true">The Little Holiday Post</span>
+      <span class="hp-cert__stub-brand" aria-hidden="true">THE LITTLE HOLIDAY POST</span>
       <span class="hp-cert__stub-meta">
-        <span class="hp-cert__stub-edition">Winter Edition</span>
+        <span class="hp-cert__stub-edition">冬日限定</span>
         <span class="hp-cert__stub-ref">${esc(coupon.referenceNumber)}</span>
       </span>
     </aside>`;
@@ -1104,10 +1256,10 @@ function paintFoil(ctx, w, h, dpr) {
   foilStar(ctx, cx, ry + 0.7, 5.2 * s, 'rgba(255,247,224,.65)', 0.85);
   foilStar(ctx, cx, ry, 5.2 * s, dark, 0.9);
 
-  ctx.font = `600 ${(21.5 * s).toFixed(1)}px "Cormorant Garamond", Georgia, 'Times New Roman', serif`;
-  drawTrackedText(ctx, 'SCRATCH TO REVEAL', cx, h * 0.495, 3.2 * s, dark, { color: light, dx: 0, dy: 1.25 * s });
-  ctx.font = `600 ${(8.4 * s).toFixed(1)}px "Cormorant Garamond", Georgia, 'Times New Roman', serif`;
-  drawTrackedText(ctx, 'RUB THE GOLD TO PEEK AT YOUR HINT', cx, h * 0.635, 1.9 * s, 'rgba(76,52,22,.84)', { color: light, dx: 0, dy: 1 * s });
+  ctx.font = `600 ${(27 * s).toFixed(1)}px "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif`;
+  drawTrackedText(ctx, '刮开看看', cx, h * 0.505, 7 * s, dark, { color: light, dx: 0, dy: 1.4 * s });
+  ctx.font = `600 ${(8.6 * s).toFixed(1)}px "Cormorant Garamond", Georgia, 'Times New Roman', serif`;
+  drawTrackedText(ctx, 'SCRATCH TO REVEAL', cx, h * 0.635, 2.8 * s, 'rgba(76,52,22,.84)', { color: light, dx: 0, dy: 1 * s });
 
   const by = h * 0.765;
   ctx.save();
@@ -1142,16 +1294,13 @@ function paintFoil(ctx, w, h, dpr) {
 
 function scratchMarkup(coupon) {
   const revealed = !!coupon.scratchRevealed;
-  const label = revealed
-    ? `Gift hint revealed: ${GIFT_HINT.en}.`
-    : 'Scratch the gold foil to reveal your gift hint.';
+  const label = revealed ? `小惊喜已揭晓：${GIFT_HINT.zh}。` : '刮开金箔，看看你的小惊喜。';
   return `<button type="button" class="hp-scratch${revealed ? ' is-revealed' : ''}" id="hpScratch" data-hp-scratch${revealed ? ' aria-disabled="true"' : ''} aria-label="${escAttr(label)}" aria-describedby="hpScratchHelp">
       <span class="hp-scratch__hint"${revealed ? '' : ' aria-hidden="true"'}>
         <img class="hp-scratch__tree" src="${BASE}stationery/hint-tree.svg" alt="" aria-hidden="true" draggable="false">
         <span class="hp-scratch__hint-copy">
-          <span class="hp-scratch__hint-eyebrow">A LITTLE HINT</span>
-          <span class="hp-scratch__hint-title">${esc(GIFT_HINT.en)}</span>
-          <span class="hp-scratch__hint-zh">${esc(GIFT_HINT.zh)}</span>
+          <span class="hp-scratch__hint-title">${esc(GIFT_HINT.zh)}</span>
+          <span class="hp-scratch__hint-en">${esc(GIFT_HINT.en)}</span>
         </span>
         <span class="hp-scratch__glint" aria-hidden="true"></span>
         <span class="hp-scratch__spark hp-scratch__spark--a" aria-hidden="true">✦</span>
@@ -1159,8 +1308,7 @@ function scratchMarkup(coupon) {
       </span>
       ${revealed ? '' : '<canvas class="hp-scratch__foil" aria-hidden="true"></canvas><span class="hp-scratch__dust" aria-hidden="true"></span>'}
     </button>
-    <span class="hp-sr" id="hpScratchHelp">${revealed ? 'Your little hint is revealed.' : 'Scratch with a finger or mouse, or press Enter or Space to reveal.'}</span>
-    <p class="hp-cert__gift-caption"><span class="hp-gift-copy--before">Scratch the gold foil to reveal a little hint.</span><span class="hp-gift-copy--after">A little hint of what's waiting for you.</span></p>`;
+    <span class="hp-sr" id="hpScratchHelp">${revealed ? '小惊喜已揭晓。' : '用手指或鼠标刮开金箔，也可以按回车或空格直接揭晓。'}</span>`;
 }
 
 function scratchStorageKey() { return SCRATCH_STORE_PREFIX + (cfg.recipientId || 'her'); }
@@ -1202,7 +1350,7 @@ function initScratchCard() {
     pushScratchRevealToCloud();
     root.classList.add('is-revealed');
     root.setAttribute('aria-disabled', 'true');
-    root.setAttribute('aria-label', `Gift hint revealed: ${GIFT_HINT.en}.`);
+    root.setAttribute('aria-label', `小惊喜已揭晓：${GIFT_HINT.zh}。`);
     const hint = root.querySelector('.hp-scratch__hint');
     if (hint) hint.removeAttribute('aria-hidden');
     return;
@@ -1351,17 +1499,17 @@ function initScratchCard() {
     root.classList.remove('is-scratching');
     root.classList.add('is-revealed');
     root.setAttribute('aria-disabled', 'true');
-    root.setAttribute('aria-label', `Gift hint revealed: ${GIFT_HINT.en}.`);
+    root.setAttribute('aria-label', `小惊喜已揭晓：${GIFT_HINT.zh}。`);
     const hint = root.querySelector('.hp-scratch__hint');
     if (hint) hint.removeAttribute('aria-hidden');
     const help = document.getElementById('hpScratchHelp');
-    if (help) help.textContent = 'Your little hint is revealed.';
+    if (help) help.textContent = '小惊喜已揭晓。';
     canvas.style.pointerEvents = 'none';
     if (state.coupon && !state.coupon.scratchRevealed) {
       state.coupon.scratchRevealed = true;
       persistLocal();
       pushScratchRevealToCloud();
-      announce(`Gift hint revealed: ${GIFT_HINT.en}.`);
+      announce(`小惊喜揭晓：${GIFT_HINT.zh}（${GIFT_HINT.en}）。`);
     }
     hideTimer = setTimeout(() => {
       if (destroyed) return;
@@ -1511,35 +1659,33 @@ function frontMarkup(coupon) {
         <img class="hp-cert__sprig" src="${BASE}stationery/sprig-pine.svg" alt="" aria-hidden="true">
         <header class="hp-cert__top">
           <span class="hp-cert__brand"><span class="hp-cert__star" aria-hidden="true">✦</span> THE LITTLE HOLIDAY POST</span>
-          <span class="hp-cert__delivery">SPECIAL DELIVERY · NO. 001</span>
         </header>
         <div class="hp-cert__title-wrap">
           <p class="hp-cert__title">A Gift for You</p>
-          <p class="hp-cert__subtitle">CHRISTMAS &amp; NEW YEAR GIFT CERTIFICATE</p>
+          <p class="hp-cert__subtitle">圣诞 · 新年礼物券</p>
         </div>
         <div class="hp-cert__cols">
           <div class="hp-cert__recipient">
-            <p class="hp-micro">PRESENTED TO</p>
+            <p class="hp-micro">赠予</p>
             <p class="hp-cert__name">${esc(cfg.recipientName)}</p>
             <div class="hp-cert__from">
-              <p class="hp-micro">FROM</p>
+              <p class="hp-micro">来自</p>
               <p class="hp-cert__sender">${esc(cfg.senderName)}</p>
             </div>
-            <button type="button" class="hp-cert__turn hp-noprint" data-hp-face-btn="back">See redemption details <span aria-hidden="true">↻</span></button>
+            <button type="button" class="hp-cert__turn hp-noprint" data-hp-face-btn="back">看兑换说明 <span aria-hidden="true">↻</span></button>
           </div>
           <div class="hp-cert__gift${coupon.scratchRevealed ? ' is-revealed' : ''}">
             <img class="hp-cert__gift-sprig" src="${BASE}stationery/sprig-holly.svg" alt="" aria-hidden="true">
             <div class="hp-cert__gift-inner">
-              <p class="hp-micro hp-micro--gold">YOUR LITTLE SURPRISE</p>
+              <p class="hp-micro hp-micro--gold">你的小惊喜</p>
               ${scratchMarkup(coupon)}
-              <p class="hp-cert__gift-note"><span aria-hidden="true">✦</span> A little something, especially for you.</p>
             </div>
             <img class="hp-cert__seal" src="${BASE}stationery/foil-seal.svg" alt="" aria-hidden="true">
           </div>
         </div>
         <footer class="hp-cert__foot">
-          <span>REFERENCE NO. <b>${esc(coupon.referenceNumber)}</b></span>
-          <span>ISSUED <b>${esc(issue.toUpperCase())}</b></span>
+          <span>编号 <b>${esc(coupon.referenceNumber)}</b></span>
+          <span>签发 <b>${esc(issue)}</b></span>
         </footer>
       </div>
       ${stubMarkup(coupon)}
@@ -1549,41 +1695,35 @@ function frontMarkup(coupon) {
 function backMarkup(coupon) {
   const issue = issueDateText(coupon);
   const expiry = cfg.expiryText || NO_EXPIRY;
-  const statusText = coupon.status === 'redeemed' ? 'Redeemed' : 'Issued · not yet redeemed';
   return `<div class="hp-face hp-face--back" data-hp-face="back">
       <div class="hp-cert__main hp-cert__main--back">
         <span class="hp-cert__spine" aria-hidden="true"></span>
         <header class="hp-cert__top">
           <span class="hp-cert__brand"><span class="hp-cert__star" aria-hidden="true">✦</span> THE LITTLE HOLIDAY POST</span>
-          <span class="hp-cert__delivery">A LITTLE NOTE</span>
         </header>
         <div class="hp-back">
-          <p class="hp-back__title">A Little Note</p>
-          <p class="hp-back__who">FOR ${esc(cfg.recipientName.toUpperCase())} <span aria-hidden="true">·</span> FROM ${esc(cfg.senderName.toUpperCase())}</p>
-          <p class="hp-back__lead">This little ticket is yours.</p>
+          <p class="hp-back__title">兑换说明</p>
           <div class="hp-back__grid">
             <div class="hp-back__block">
-              <p class="hp-micro">HOW TO REDEEM</p>
+              <p class="hp-micro">如何兑换</p>
               <p class="hp-back__text">${esc(cfg.redemptionInstructions)}</p>
             </div>
             <div class="hp-back__block">
-              <p class="hp-micro">VALID UNTIL</p>
+              <p class="hp-micro">有效期</p>
               <p class="hp-back__text hp-back__text--expiry">${esc(expiry)}</p>
             </div>
           </div>
           <div class="hp-back__seals" aria-hidden="true">
             <span class="hp-back__seals-rule"></span>
             <span class="hp-back__seals-row">${HOLIDAY_STAMPS.map(s => `<img src="${s.asset}" alt="">`).join('')}</span>
-            <span class="hp-back__seals-caption">Five little seals · one special delivery</span>
+            <span class="hp-back__seals-rule"></span>
           </div>
-          <p class="hp-back__closing">A little something, especially for you.</p>
-          <button type="button" class="hp-cert__turn hp-cert__turn--back hp-noprint" data-hp-face-btn="front"><span aria-hidden="true">↺</span> Back to front</button>
+          <button type="button" class="hp-cert__turn hp-cert__turn--back hp-noprint" data-hp-face-btn="front">翻回正面 <span aria-hidden="true">↺</span></button>
         </div>
         <img class="hp-postmark" src="${BASE}stationery/postmark-winter.svg" alt="" aria-hidden="true">
         <footer class="hp-cert__foot hp-cert__foot--back">
-          <span>REFERENCE NO. <b>${esc(coupon.referenceNumber)}</b></span>
-          <span>ISSUED <b>${esc(issue.toUpperCase())}</b></span>
-          <span>STATUS <b>${esc(statusText)}</b></span>
+          <span>编号 <b>${esc(coupon.referenceNumber)}</b></span>
+          <span>签发 <b>${esc(issue)}</b></span>
         </footer>
       </div>
       ${stubMarkup(coupon)}
@@ -1594,9 +1734,8 @@ function certStageMarkup() {
   const face = overlayState.face === 'back' ? 'back' : 'front';
   return `
     <div class="hp-cert-topbar hp-noprint">
-      <button type="button" class="hp-link-btn" id="hpBackToEnvelope"><span aria-hidden="true">←</span> Back to the envelope</button>
+      <button type="button" class="hp-link-btn" id="hpBackToEnvelope"><span aria-hidden="true">←</span> 回到信封</button>
       <h2 class="hp-cert-topbar__title" id="hpCertHeading">${esc(cfg.editionName)}</h2>
-      <span class="hp-cert-topbar__aside">A little something, especially for you.</span>
     </div>
     <div class="hp-cert-wrap">
       <div class="hp-cert-viewport" id="hpCertViewport" data-face="${face}">
@@ -1606,13 +1745,13 @@ function certStageMarkup() {
         </div>
       </div>
       <div class="hp-cert-controls hp-noprint">
-        <div class="hp-seg" role="group" aria-label="Certificate side">
-          <button type="button" class="hp-seg__btn" data-hp-face-btn="front" aria-pressed="${face === 'front'}">View front</button>
-          <button type="button" class="hp-seg__btn" data-hp-face-btn="back" aria-pressed="${face === 'back'}">View redemption details</button>
+        <div class="hp-seg" role="group" aria-label="礼物券正反面">
+          <button type="button" class="hp-seg__btn" data-hp-face-btn="front" aria-pressed="${face === 'front'}">看正面</button>
+          <button type="button" class="hp-seg__btn" data-hp-face-btn="back" aria-pressed="${face === 'back'}">看兑换说明</button>
         </div>
         <button type="button" class="hp-btn hp-btn--paper" id="hpPrintBtn">
           <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" focusable="false"><path d="M5 7V2.8h10V7M5 14H3.2A1.2 1.2 0 0 1 2 12.8V8.2A1.2 1.2 0 0 1 3.2 7h13.6A1.2 1.2 0 0 1 18 8.2v4.6a1.2 1.2 0 0 1-1.2 1.2H15M5 11.5h10v5.7H5z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"/><circle cx="15.2" cy="9.2" r=".7" fill="currentColor"/></svg>
-          Print / Save as PDF
+          打印 / 存为 PDF
         </button>
       </div>
     </div>`;
@@ -1663,7 +1802,7 @@ function setFace(face, opts = {}) {
     if (b) { try { b.focus({ preventScroll: true }); } catch (e) {} }
   }
   if (changed) {
-    announce(face === 'front' ? 'Showing the front of your gift certificate.' : 'Showing redemption details on the back of your gift certificate.');
+    announce(face === 'front' ? '正在显示礼物券正面。' : '正在显示兑换说明。');
   }
 }
 
@@ -1873,7 +2012,7 @@ function syncIdentity() {
   state = { stamps: {}, coupon: null, sync: 'idle' };
 
   if (!nextActive) {
-    clearMounts();
+    resetDiscoveryUi();
     updateNav();
     return;
   }
@@ -1882,6 +2021,7 @@ function syncIdentity() {
   state.stamps = stored.stamps;
   state.coupon = stored.coupon;
   state.sync = 'connecting';
+  resetDiscoveryUi();
   refreshDiscovery();
   updateNav();
   startCloudSession();
@@ -1894,7 +2034,7 @@ function overlaySkeleton() {
   return `<div class="hp-overlay" id="hpOverlay" hidden>
       <div class="hp-backdrop" aria-hidden="true"></div>
       <div class="hp-viewport" id="hpViewport" role="dialog" aria-modal="true" aria-labelledby="hpPassportTitle" tabindex="-1">
-        <button class="hp-close" id="hpClose" type="button" aria-label="Close the holiday post"><span aria-hidden="true">×</span></button>
+        <button class="hp-close" id="hpClose" type="button" aria-label="关闭节日邮局"><span aria-hidden="true">×</span></button>
         <div class="hp-stage" id="hpStage" data-stage="passport">
           <section class="hp-passport" id="hpPassport" aria-labelledby="hpPassportTitle"></section>
           <section class="hp-postoffice" id="hpPostOffice" aria-labelledby="hpPoTitle" hidden></section>
@@ -1937,18 +2077,21 @@ function onRootClick(e) {
 function initObservers() {
   const wishList = document.getElementById('wishList');
   if (wishList) {
-    new MutationObserver(() => { if (activeRecipient) renderMount(document.getElementById('hpWishMount'), 'wish', 'pinned', wishesExist()); })
-      .observe(wishList, { childList: true });
+    new MutationObserver(() => { if (activeRecipient) syncWishDiscovery(); }).observe(wishList, { childList: true });
   }
   const ribbonRoot = document.getElementById('winterRibbonRoot');
   if (ribbonRoot) {
-    new MutationObserver(() => { if (activeRecipient) renderMount(getMelodyMount(), 'melody', 'pinned', true); })
-      .observe(ribbonRoot, { childList: true });
+    new MutationObserver(() => { if (activeRecipient) syncMelodyDiscovery(); }).observe(ribbonRoot, { childList: true });
   }
   const achGrid = document.getElementById('achievementGrid');
   if (achGrid) {
-    new MutationObserver(() => { if (activeRecipient) renderMount(document.getElementById('hpKeepsakeMount'), 'keepsake', 'pinned', achievementsExist()); })
-      .observe(achGrid, { childList: true });
+    new MutationObserver(() => { if (activeRecipient) syncKeepsakeDiscovery(); }).observe(achGrid, { childList: true });
+  }
+  // the static photo modal & milk-tea modal live outside the page sections
+  const photoStage = document.getElementById('hpPhotoStage');
+  if (photoStage) {
+    const detail = photoStage.closest('.photo-modal');
+    if (detail) new MutationObserver(() => { if (activeRecipient) syncMemoryDiscovery(); }).observe(detail, { attributes: true, attributeFilter: ['class'] });
   }
 }
 
@@ -1972,11 +2115,65 @@ function init() {
     collectStamp(seal, seal.getAttribute('data-hp-collect'));
   });
 
+  // Light discovery gestures: flipped photo / flipped wish label / pulled coaster / peeking stamp tags
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (!(t instanceof Element)) return;
+    if (t.closest('.hp-seal')) return; // collecting is handled above
+    if (t.closest('#hpPhotoFlip') || (t.id === 'pmImg' && activeRecipient && currentMemoryTarget() && !discoveryUi.photoBack)) {
+      e.preventDefault(); toggleMemoryFlip(true, { focus: false }); return;
+    }
+    if (t.closest('#hpPhotoFlipBack') || (t.closest('#hpPhotoBack') && discoveryUi.photoBack)) {
+      e.preventDefault(); toggleMemoryFlip(false, { focus: t.closest('#hpPhotoFlipBack') !== null }); return;
+    }
+    if (t.closest('#hpWishFlip') || t.closest('#hpWishPlate')) {
+      if (activeRecipient && wishesExist() && !discoveryUi.wishOpen) { e.preventDefault(); toggleWishTag(true, { focus: t.closest('#hpWishFlip') !== null }); }
+      return;
+    }
+    if (t.closest('#hpWishFlipBack') || (t.closest('#hpWishBack') && discoveryUi.wishOpen)) {
+      e.preventDefault(); toggleWishTag(false, { focus: t.closest('#hpWishFlipBack') !== null }); return;
+    }
+    if (t.closest('#hpCoasterPull')) {
+      e.preventDefault(); toggleRitualCoaster(true, { focus: true }); return;
+    }
+    const peekPull = t.closest('[data-hp-peek-pull]');
+    if (peekPull) {
+      e.preventDefault(); togglePeek(peekPull.getAttribute('data-hp-peek-pull'), true, { focus: true }); return;
+    }
+  });
+
   window.addEventListener('love:identity', syncIdentity);
   window.addEventListener('love:cloud-ready', () => { if (activeRecipient) startCloudSession(); });
-  window.addEventListener('love:page', () => { if (activeRecipient) { refreshDiscovery(); } });
-  window.addEventListener('love:photo-open', () => { if (activeRecipient) renderMount(document.getElementById('hpPhotoMount'), 'memory', 'pinned', true); });
-  window.addEventListener('love:milktea-open', () => { if (activeRecipient) renderMount(document.getElementById('hpMilkTeaMount'), 'ritual', 'panel', true); });
+  window.addEventListener('love:page', (e) => {
+    if (!activeRecipient) return;
+    const page = e && e.detail && e.detail.page;
+    if (page) {
+      discoveryUi.photoBack = false;
+      discoveryUi.wishOpen = false;
+      discoveryUi.ritualOut = false;
+      discoveryUi.keepsakeOut = false;
+      discoveryUi.melodyOut = false;
+    }
+    refreshDiscovery();
+  });
+  window.addEventListener('love:photo-open', (e) => {
+    const idx = e && e.detail && typeof e.detail.index === 'number' ? e.detail.index : null;
+    discoveryUi.photoIndex = idx;
+    discoveryUi.photoBack = false;
+    if (activeRecipient) syncMemoryDiscovery();
+  });
+  document.addEventListener('tou:view', () => {
+    if (!activeRecipient) return;
+    discoveryUi.melodyOut = false;
+    syncMelodyDiscovery();
+  });
+  window.addEventListener('love:milktea-open', () => {
+    if (!activeRecipient) return;
+    discoveryUi.ritualOut = !!state.stamps.ritual;
+    const mount = document.getElementById('hpMilkTeaMount');
+    if (mount) mount.innerHTML = '';
+    syncRitualDiscovery();
+  });
   window.addEventListener('online', () => {
     if (!activeRecipient) return;
     cloudRetryCount = 0;

@@ -158,6 +158,46 @@
   }
 
   // ------------------------------------------------------------------
+  // Programme booklet — six tracks, each with its original winter poem
+  // ------------------------------------------------------------------
+  var PROGRAM_TRACKS = [
+    { no: '01', zh: '雪景球圆舞曲', en: 'Snowglobe Waltz',
+      poemZh: '雪落进玻璃球里，小灯还亮着。<br>我们轻轻转一圈，旧时光也跟着转回来。',
+      poemEn: 'Snow settles in the glass while the little lights stay on. <br>One gentle turn, and all our yesterdays turn back with us.' },
+    { no: '02', zh: '黄铜胡桃夹子', en: 'The Brass Nutcracker',
+      poemZh: '黄铜小兵守在柜子前，替我们记得每一件完成的小事。<br>发条拧紧一点，就有一枚纪念章轻轻点头。',
+      poemEn: 'A little brass soldier keeps watch over our cabinet of small wins. <br>One turn of the key, and another keepsake nods.' },
+    { no: '03', zh: '星光丝带', en: 'Ribbons of Starlight',
+      poemZh: '把还没说出口的心愿系在丝带上，交给窗外的星。<br>风经过的时候，它们会替我们小声许愿。',
+      poemEn: 'We tie our half-spoken wishes to ribbons and hand them to the stars. <br>When the wind passes, it whispers them back for us.' },
+    { no: '04', zh: '肉桂与雪', en: 'Cinnamon & Snow',
+      poemZh: '炉火很小，奶茶很暖，窗外的雪下得不急不缓。<br>肉桂香漫开的时候，冬天就有了可以停靠的地方。',
+      poemEn: 'The hearth is small, the tea is warm, and the snow outside takes its time. <br>When cinnamon fills the room, winter finally has somewhere to rest.' },
+    { no: '05', zh: '烛光来信', en: 'A Letter by Candlelight',
+      poemZh: '烛火靠在纸页边上，我们写下那些当面说不出口的话。<br>字迹很轻，却没有一句会走散。',
+      poemEn: 'A candle leans close to the page while we write what is hard to say aloud. <br>The ink is light, but not one word will go astray.' },
+    { no: '06', zh: '冬日微光', en: 'A Ribbon of Winterlight',
+      poemZh: '长长的纸带卷过冬夜，每一个小孔都藏着一声琴音。<br>当它们连成一条光，冬天便慢慢亮了起来。',
+      poemEn: 'A long paper ribbon rolls through the winter night; every tiny hole holds a piano note. <br>When they join into one line of light, the whole winter begins to glow.' }
+  ];
+
+  function programMarkup() {
+    var items = PROGRAM_TRACKS.map(function (t) {
+      return '<li class="wr-program__item" data-wr-track="' + t.no + '">'
+        + '<p class="wr-program__no">' + t.no + '</p>'
+        + '<h4 class="wr-program__name"><span class="wr-program__zh">' + t.zh + '</span><span class="wr-program__en" lang="en">' + t.en + '</span></h4>'
+        + '<p class="wr-program__poem">' + t.poemZh + '</p>'
+        + '<p class="wr-program__poem wr-program__poem--en" lang="en">' + t.poemEn + '</p>'
+        + '</li>';
+    }).join('');
+    return '<section class="wr-program" aria-labelledby="wrProgramTitle">'
+      + '<div class="wr-program__head"><h3 class="wr-program__title" id="wrProgramTitle">曲目册</h3></div>'
+      + '<ol class="wr-program__list">' + items + '</ol>'
+      + '<div class="hp-mount hp-mount--melody" id="hpMelodyMount" hidden></div>'
+      + '</section>';
+  }
+
+  // ------------------------------------------------------------------
   // Build component DOM (independent scene inside #winterRibbonRoot)
   // ------------------------------------------------------------------
   function buildDOM() {
@@ -181,20 +221,20 @@
 
           <header class="wr-header">
             <img class="wr-crest" src="assets/winter-ribbon/graphics/ribbon-crest.svg" alt="" aria-hidden="true">
-            <p class="tou-kicker">A Ribbon of Winterlight · 原创圣诞钢琴圆舞曲</p>
+            <p class="tou-kicker">原创圣诞钢琴圆舞曲</p>
             <h2 class="wr-title">The Winter Ribbon</h2>
             <p class="wr-title-zh">冬日微光</p>
-            <p class="wr-subtitle">An Original Christmas Piano Waltz, Written in Notes and Woven in Paper.</p>
-            <div class="wr-meta" aria-label="Composition details">
-              <span><b>G Major</b> · G 大调</span><i></i>
-              <span><b>6/8</b> 摇曳的复合拍</span><i></i>
+            <div class="wr-meta" aria-label="乐曲信息">
+              <span><b>G 大调</b></span><i></i>
+              <span><b>6/8</b></span><i></i>
               <span><b>♩ = 92</b></span><i></i>
-              <span><b>32 bars</b> · 约 ${formatTime(END_SECONDS)}</span><i></i>
-              <span><b>A – B – A′ – Coda</b></span>
+              <span><b>32 小节</b></span><i></i>
+              <span><b>约 ${formatTime(END_SECONDS)}</b></span><i></i>
+              <span><b>A–B–A′–Coda</b></span>
             </div>
           </header>
 
-          <section class="wr-machine" id="wrMachine" aria-label="Player-piano paper roll mechanism">
+          <section class="wr-machine" id="wrMachine" aria-label="自动钢琴纸卷装置">
             <div class="wr-deck" aria-hidden="true"></div>
             <div class="wr-spool wr-spool-left" aria-hidden="true"><img src="assets/winter-ribbon/graphics/wooden-spool.svg" alt=""></div>
             <div class="wr-spool wr-spool-right" aria-hidden="true"><img src="assets/winter-ribbon/graphics/wooden-spool.svg" alt=""></div>
@@ -203,7 +243,7 @@
             <img class="wr-roller wr-roller-left" src="assets/winter-ribbon/graphics/brass-roller.svg" alt="" aria-hidden="true">
             <img class="wr-roller wr-roller-right" src="assets/winter-ribbon/graphics/brass-roller.svg" alt="" aria-hidden="true">
             <div class="wr-tape-viewport" id="wrTapeViewport" role="img"
-                 aria-label="Grand staff sheet music of A Ribbon of Winterlight with aligned player-piano perforations">
+                 aria-label="《冬日微光》的五线谱纸卷，下方是与音符对齐的自动钢琴打孔">
               <div class="wr-tape-world" id="wrTapeWorld"></div>
             </div>
             <div class="wr-reader" id="wrReader" aria-hidden="true">
@@ -212,7 +252,7 @@
               <span class="wr-read-line"></span>
               <div class="wr-reading-plaque">
                 <span class="wr-reading-note" id="wrCurrentNote">—</span>
-                <em id="wrCurrentSub">G Major · 6/8 · ready</em>
+                <em id="wrCurrentSub">G 大调 · 6/8 · 待播放</em>
               </div>
             </div>
             <div class="wr-note-tip" id="wrNoteTip" role="status"></div>
@@ -222,38 +262,37 @@
             <div class="wr-keyboard" id="wrKeyboard"></div>
           </section>
 
-          <section class="wr-console" aria-label="Playback controls">
+          <section class="wr-console" aria-label="播放控件">
             <div class="wr-transport">
-              <button class="wr-play" id="wrPlayBtn" type="button" aria-label="Play A Ribbon of Winterlight">
+              <button class="wr-play" id="wrPlayBtn" type="button" aria-label="播放《冬日微光》">
                 <svg class="wr-ico-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 1.8 L13.4 8 L3.2 14.2 Z" fill="currentColor"/></svg>
                 <svg class="wr-ico-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.6" height="12" rx=".6" fill="currentColor"/><rect x="9.4" y="2" width="3.6" height="12" rx=".6" fill="currentColor"/></svg>
-                <span id="wrPlayLabel">Play</span>
+                <span id="wrPlayLabel">播放</span>
               </button>
-              <button class="wr-restart" id="wrRestartBtn" type="button" aria-label="Restart from the beginning">↺ Restart</button>
-              <button class="wr-mute" id="wrMuteBtn" type="button" aria-pressed="false" aria-label="Mute">Sound on</button>
-              <label class="wr-vol"><span>Volume</span><input id="wrVolume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volume"></label>
+              <button class="wr-restart" id="wrRestartBtn" type="button" aria-label="从头重播">↺ 重播</button>
+              <button class="wr-mute" id="wrMuteBtn" type="button" aria-pressed="false" aria-label="静音">声音 开</button>
+              <label class="wr-vol"><span>音量</span><input id="wrVolume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="音量"></label>
             </div>
             <div class="wr-progress-row">
               <span class="wr-time" id="wrTimeNow">0:00</span>
               <div class="wr-progress-wrap">
                 <div class="wr-sections" id="wrSections" aria-hidden="true"></div>
-                <input class="wr-progress" id="wrProgress" type="range" min="0" max="${END_SECONDS.toFixed(2)}" step="0.01" value="0" aria-label="Seek through the music">
+                <input class="wr-progress" id="wrProgress" type="range" min="0" max="${END_SECONDS.toFixed(2)}" step="0.01" value="0" aria-label="拖动进度">
               </div>
               <span class="wr-time" id="wrTimeTotal">${formatTime(END_SECONDS)}</span>
             </div>
             <div class="wr-status-row">
-              <span class="wr-status" id="wrStatus" role="status">Press play to wind the paper roll.</span>
-              <span class="wr-section-now" id="wrSectionNow">Section A · 初见</span>
-              <span class="wr-bar-now" id="wrBarNow">Bar 1 / 32</span>
-              <span class="wr-chord-now" id="wrChordNow">Gadd9</span>
+              <span class="wr-status" id="wrStatus" role="status">点击播放</span>
+              <span class="wr-section-now" id="wrSectionNow">A 段 · 初见</span>
+              <span class="wr-bar-now" id="wrBarNow">第 1 / 32 小节</span>
+              <span class="wr-chord-now" id="wrChordNow">G 大调 · 6/8 · 待播放</span>
             </div>
           </section>
 
+          ${programMarkup()}
+
           <footer class="wr-about">
-            <p>
-              A ribbon of music flows from the walnut spool through the brass reader: the upper and lower staves are the readable score, and the two perforated lanes below encode the same notes by pitch and duration. Every highlight, hole, key and sound comes from one score.
-              <span class="wr-credits">Piano samples: Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0 (selected, self-hosted). Notation: VexFlow 4 / Bravura, MIT / SIL OFL. Original waltz composed for this site.</span>
-            </p>
+            <p class="wr-credits">素材与许可：钢琴采样 Salamander Grand Piano V3（Alexander Holm，CC BY 3.0，已节选与移调）· 记谱 VexFlow / Bravura</p>
             <button class="tou-cta-line" type="button" data-tou-goto="main">Return to the tree <span aria-hidden="true">↩</span></button>
           </footer>
         </div>
@@ -979,7 +1018,7 @@
   }
 
   function renderTape() {
-    if (!VF) { setStatus('Notation engine did not load; please refresh.', true); return; }
+    if (!VF) { setStatus('乐谱未能载入，请刷新页面。', true); return; }
     var vw = state.viewport.clientWidth;
     if (!vw) return; // hidden; will render when visible
     state.renderToken = (state.renderToken || 0) + 1; // cancel any progressive warm-up
@@ -1058,7 +1097,11 @@
   }
 
   function durationLabel(d) {
-    return d === 1 ? 'eighth note' : d === 2 ? 'quarter note' : d === 3 ? 'dotted quarter' : d + ' eighths';
+    return d === 1 ? '八分音符' : d === 2 ? '四分音符' : d === 3 ? '附点四分音符' : d + ' 个八分音符';
+  }
+  function sectionLabelZh(sec) {
+    var shortName = String(sec.name || '').split('·')[0].trim();
+    return (sec.label === 'Coda' ? '尾声' : sec.label + ' 段') + ' · ' + shortName;
   }
 
   function updateReadingPlaque(activeEvents, showActive) {
@@ -1071,11 +1114,11 @@
         subText = 'A Ribbon of Winterlight';
       } else {
         noteText = '—';
-        subText = 'G Major · 6/8 · ready';
+        subText = 'G 大调 · 6/8 · 待播放';
       }
     } else if (!activeEvents.length) {
       noteText = '—';
-      subText = 'rest';
+      subText = '休止';
     } else {
       var rh = null, lh = null;
       for (var i = 0; i < activeEvents.length; i++) {
@@ -1086,7 +1129,7 @@
       var main = rh || lh;
       var sol = SOLFEGE[main.pitch[0]] + (main.pitch.indexOf('#') >= 0 ? '♯' : '');
       noteText = main.pitch + ' · ' + sol;
-      subText = 'Bar ' + pad2(main.measure) + ' · ' + (main.voice === 'RH' ? 'right hand' : 'left hand') + ' · ' + durationLabel(main.durationEighths) + (rh && lh ? ' · LH ' + lh.pitch : '');
+      subText = '第 ' + pad2(main.measure) + ' 小节 · ' + (main.voice === 'RH' ? '右手' : '左手') + ' · ' + durationLabel(main.durationEighths) + (rh && lh ? ' · 左手 ' + lh.pitch : '');
     }
     if (state.lastUi.plaqueNote !== noteText) {
       ui.currentNote.textContent = noteText;
@@ -1134,11 +1177,12 @@
     if (ui.timeNow && last.timeText !== timeText) { ui.timeNow.textContent = timeText; last.timeText = timeText; }
     var measureNum = clamp(Math.floor(posEighth / 6) + 1, 1, SCORE.meta.measures);
     var sec = SCORE.sections.find(function (s) { return measureNum >= s.startMeasure && measureNum <= s.endMeasure; }) || SCORE.sections[0];
-    var secText = 'Section ' + sec.label + ' · ' + sec.name;
+    var secText = sectionLabelZh(sec);
     if (ui.sectionNow && last.secText !== secText) { ui.sectionNow.textContent = secText; last.secText = secText; }
-    var barText = 'Bar ' + pad2(measureNum) + ' / ' + SCORE.meta.measures;
+    var barText = '第 ' + measureNum + ' / ' + SCORE.meta.measures + ' 小节';
     if (ui.barNow && last.barText !== barText) { ui.barNow.textContent = barText; last.barText = barText; }
-    var chordText = (state.chordBySlot && state.chordBySlot[Math.min(Math.floor(posEighth), SCORE.meta.totalEighths - 1)]) || '';
+    var chordSlot = (state.chordBySlot && state.chordBySlot[Math.min(Math.floor(posEighth), SCORE.meta.totalEighths - 1)]) || '';
+    var chordText = (state.status === 'playing' || (state.status === 'paused' && state.started)) ? chordSlot : 'G 大调 · 6/8 · 待播放';
     if (ui.chordNow && last.chordText !== chordText) { ui.chordNow.textContent = chordText; last.chordText = chordText; }
     if (last.sectionId !== sec.id) {
       last.sectionId = sec.id;
@@ -1167,16 +1211,17 @@
       playBtn.classList.toggle('is-loading', state.status === 'loading');
       playBtn.disabled = state.status === 'loading';
       if (playLabel) {
-        if (state.status === 'loading') playLabel.textContent = 'Loading…';
-        else if (state.status === 'playing') playLabel.textContent = 'Pause';
-        else if (state.status === 'ended') playLabel.textContent = 'Replay';
-        else playLabel.textContent = 'Play';
+        if (state.status === 'loading') playLabel.textContent = '正在准备…';
+        else if (state.status === 'playing') playLabel.textContent = '暂停';
+        else if (state.status === 'ended') playLabel.textContent = '重播';
+        else playLabel.textContent = '播放';
       }
-      playBtn.setAttribute('aria-label', state.status === 'playing' ? 'Pause' : state.status === 'ended' ? 'Replay from the beginning' : 'Play A Ribbon of Winterlight');
+      playBtn.setAttribute('aria-label', state.status === 'playing' ? '暂停' : state.status === 'ended' ? '从头重播' : state.status === 'loading' ? '正在准备…' : '播放《冬日微光》');
     }
     if (muteBtn) {
       muteBtn.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
-      muteBtn.textContent = state.muted ? 'Muted' : 'Sound on';
+      muteBtn.textContent = state.muted ? '声音 关' : '声音 开';
+      muteBtn.setAttribute('aria-label', state.muted ? '取消静音' : '静音');
     }
   }
 
@@ -1250,7 +1295,7 @@
         if (info.loaded === lastShown) return;
         lastShown = info.loaded;
         if (state.status === 'loading' || state.status === 'idle') {
-          setStatus('Loading piano samples… ' + info.loaded + ' / ' + info.total);
+          setStatus('正在准备… ' + info.loaded + ' / ' + info.total);
         }
       }).then(function (loadedCount) {
         var ts = TP.getState();
@@ -1259,14 +1304,10 @@
         state.useSynth = ts.useSynth;
         audio.loadingPromise = null;
         if (state.useSynth) {
-          setStatus('Piano samples unavailable — using a quiet synth fallback.', true);
+          setStatus('轻音色模式', false);
           return false;
         }
-        if (loadedCount < SAMPLE_NOTES.length) {
-          setStatus('Piano loaded (' + loadedCount + ' / ' + SAMPLE_NOTES.length + ' samples; others use soft synth).', false);
-        } else {
-          setStatus('Piano samples ready.', false);
-        }
+        setStatus('点击播放', false);
         return true;
       });
       return audio.loadingPromise;
@@ -1279,7 +1320,7 @@
         .then(function (buf) {
           audio.buffers[s.midi] = buf;
           loaded++;
-          setStatus('Loading piano samples… ' + loaded + ' / ' + SAMPLE_NOTES.length);
+          setStatus('正在准备… ' + loaded + ' / ' + SAMPLE_NOTES.length);
           return true;
         })
         .catch(function (err) {
@@ -1305,13 +1346,13 @@
       state.useSynth = Object.keys(audio.buffers).length === 0;
       audio.loadingPromise = null;
       if (state.useSynth) {
-        setStatus('Piano samples unavailable — using a quiet synth fallback.', true);
+        setStatus('轻音色模式', false);
         return false;
       }
       if (loaded < SAMPLE_NOTES.length) {
-        setStatus('Piano loaded (' + loaded + ' / ' + SAMPLE_NOTES.length + ' samples; others use soft synth).', false);
+        setStatus('点击播放', false);
       } else {
-        setStatus('Piano samples ready.', false);
+        setStatus('点击播放', false);
       }
       return true;
     })();
@@ -1445,7 +1486,7 @@
     stopAllSources();
     updateVisual(false);
     updateButtons();
-    setStatus('Fin — the paper roll rests. Press Replay to wind it again.', false);
+    setStatus('点击播放', false);
   }
 
   function pausePlayback() {
@@ -1458,7 +1499,7 @@
     stopAllSources();
     updateVisual(false);
     updateButtons();
-    setStatus('Paused — the paper waits at bar ' + pad2(clamp(Math.floor(eighthAtTime(Math.min(state.positionSec, SCORE.meta.totalSeconds)) / 6) + 1, 1, 32)) + '.', false);
+    setStatus('点击播放', false);
   }
 
   async function playPlayback() {
@@ -1481,7 +1522,7 @@
     if (!state.samplesLoaded && !state.useSynth) {
       state.status = 'loading';
       updateButtons();
-      setStatus('Loading piano samples…', false);
+      setStatus('正在准备…', false);
       await loadSamples();
       if (state.status !== 'loading') return; // left the page / seeked during loading
     }
@@ -1496,7 +1537,7 @@
     scheduleFrom(state.positionSec);
     state.status = 'playing';
     updateButtons();
-    setStatus(state.useSynth ? 'Playing with quiet synth fallback.' : 'The brass reader is moving — let the ribbon play.', false);
+    setStatus(state.useSynth ? '轻音色模式' : '正在演奏', false);
     startScheduler();
     startRaf();
   }
@@ -1515,7 +1556,7 @@
       state.status = 'ended';
       state.positionSec = END_SECONDS;
       updateVisual(false); updateButtons();
-      setStatus('Fin — the paper roll rests. Press Replay to wind it again.', false);
+      setStatus('点击播放', false);
       return;
     }
     if (wasPlaying) {
@@ -1530,7 +1571,7 @@
       }
       state.status = 'playing';
       updateButtons();
-      setStatus(state.useSynth ? 'Playing with quiet synth fallback.' : 'The brass reader is moving — let the ribbon play.', false);
+      setStatus(state.useSynth ? '轻音色模式' : '正在演奏', false);
       startScheduler();
       startRaf();
     } else {
@@ -1543,7 +1584,7 @@
       }
       updateVisual(false);
       updateButtons();
-      if (!opts.silent) setStatus('Paused at ' + formatTime(Math.min(sec, SCORE.meta.totalSeconds)) + ' — press Play to continue.', false);
+      if (!opts.silent) setStatus('点击播放', false);
     }
   }
 
@@ -1561,7 +1602,7 @@
       try { var rr = audio.ctx.resume(); if (rr && rr.catch) rr.catch(function () {}); } catch (e) {}
     }
     if (!state.samplesLoaded && !state.useSynth) {
-      state.status = 'loading'; updateButtons(); setStatus('Loading piano samples…', false);
+      state.status = 'loading'; updateButtons(); setStatus('正在准备…', false);
       await loadSamples();
       if (state.status !== 'loading') return; // left the page during loading
     }
@@ -1573,7 +1614,7 @@
     if (audio.ctx) audio.playStartCtxTime = audio.ctx.currentTime;
     scheduleFrom(0);
     updateButtons();
-    setStatus(state.useSynth ? 'Playing with quiet synth fallback.' : 'The brass reader is moving — let the ribbon play.', false);
+    setStatus(state.useSynth ? '轻音色模式' : '正在演奏', false);
     startScheduler(); startRaf();
   }
 
@@ -1586,7 +1627,7 @@
       state.positionSec = 0;
       cancelAnimationFrame(state.rafId);
       updateButtons();
-      setStatus('Press play to wind the paper roll.', false);
+      setStatus('点击播放', false);
     }
   }
 
@@ -1642,7 +1683,7 @@
         state.positionSec = t;
         if (state.status === 'paused' && audio.ctx) { audio.playStartCtxTime = audio.ctx.currentTime - t; scheduleFrom(t); }
         updateVisual(false); updateButtons();
-        setStatus('Previewing ' + g.event.pitch + ' · ' + SOLFEGE[g.event.pitch[0]] + (g.event.pitch.indexOf('#') >= 0 ? '♯' : '') + ' at bar ' + pad2(g.event.measure) + ' — press Play to continue.', false);
+        setStatus('试听 ' + g.event.pitch + ' · ' + SOLFEGE[g.event.pitch[0]] + (g.event.pitch.indexOf('#') >= 0 ? '♯' : '') + ' · 第 ' + g.event.measure + ' 小节 · 点击播放继续', false);
       }
     });
     window.addEventListener('resize', function () {
@@ -1703,7 +1744,7 @@
     if (!state.layoutReady) {
       try { renderTape(); } catch (e) {
         console.warn('Winter Ribbon render failed', e);
-        setStatus('Could not draw the paper roll: ' + (e && e.message ? e.message : 'unknown error'), true);
+        setStatus('纸卷绘制失败，请刷新页面。', true);
         return false;
       }
     }

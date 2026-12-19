@@ -232,7 +232,7 @@ check('score: 5 original carols with data, titles and main theme metadata',
 let s0 = await musicSnapshot();
 check('initial: main tree silent, music defaults on, dock hidden, nothing unlocked',
   s0.activeView === 'main' && s0.carols.status === 'idle' && s0.soundOn === true && s0.musicUnlocked === false &&
-  s0.dock.hidden === true && s0.soundBtn.text.includes('Music') && s0.soundBtn.pressed === 'true',
+  s0.dock.hidden === true && s0.soundBtn.text === '音乐 · 开' && s0.soundBtn.pressed === 'true',
   s0);
 
 // 3) real click into chapter 01 → autoplay Snowglobe Waltz
@@ -244,7 +244,7 @@ check('chapter 01 click: snowglobe waltz autoplays with piano samples and dock',
   !!startedCanopy && c1.activeView === 'canopy' && c1.carols.key === 'canopy' && c1.carols.status === 'playing' &&
   c1.carols.title === 'Snowglobe Waltz' && c1.carols.useSynth === false && c1.carols.samplesBuffered === 17 &&
   c1.carols.positionSec > 0.4 && c1.carols.sourcesActive > 0 && c1.dock.hidden === false &&
-  c1.dock.playing === true && c1.dock.title === 'Snowglobe Waltz' && c1.dock.sub === 'Tap to mute' && c1.musicKey === 'canopy' &&
+  c1.dock.playing === true && c1.dock.title === '雪景球圆舞曲' && c1.dock.sub === '点按静音' && c1.musicKey === 'canopy' &&
   c1.photos === 6 && c1.samplePhotos === true, 
   c1);
 await cdp.screenshot(path.join(outDir, 'canopy-desktop-playing.png'));
@@ -252,6 +252,9 @@ await cdp.screenshot(path.join(outDir, 'canopy-desktop-playing.png'));
 // 4) every chapter switches its cue (back to tree, then real click)
 const expected = {
   cabinet: 'The Brass Nutcracker', wishes: 'Ribbons of Starlight', tea: 'Cinnamon & Snow', letter: 'A Letter by Candlelight'
+};
+const expectedZh = {
+  cabinet: '黄铜胡桃夹子', wishes: '星光丝带', tea: '肉桂与雪', letter: '烛光来信'
 };
 for (const [view, title] of Object.entries(expected)) {
   await realClick('.tou-view.is-active .tou-back');
@@ -264,7 +267,7 @@ for (const [view, title] of Object.entries(expected)) {
   check(`chapter ${view}: click plays "${title}" and returning to tree stops music`,
     stoppedOk && snap.activeView === view && snap.carols.key === view && snap.carols.status === 'playing' &&
     snap.carols.title === title && snap.carols.useSynth === false && snap.dock.hidden === false &&
-    snap.dock.playing === true && snap.dock.title === title && snap.musicKey === view,
+    snap.dock.playing === true && snap.dock.title === expectedZh[view] && snap.dock.sub === '点按静音' && snap.musicKey === view,
     { stoppedOk, snap });
   if (view === 'cabinet' || view === 'wishes' || view === 'tea' || view === 'letter') {
     await cdp.screenshot(path.join(outDir, `${view}-desktop-playing.png`));
@@ -310,10 +313,10 @@ await realClick('.tou-index-item[data-tou-goto="wishes"]');
 await sleep(600);
 const mutedChapter = await musicSnapshot();
 check('muted main: entering a chapter keeps it silent and shows dock as off',
-  backMain.activeView === 'main' && backMain.carols.status === 'idle' && mutedSnap.soundOn === false && mutedSnap.soundBtn.text.includes('Off') &&
+  backMain.activeView === 'main' && backMain.carols.status === 'idle' && mutedSnap.soundOn === false && mutedSnap.soundBtn.text === '音乐 · 关' &&
   mutedChapter.activeView === 'wishes' && mutedChapter.carols.status === 'idle' && mutedChapter.carols.key === null &&
   mutedChapter.musicKey === 'wishes' && mutedChapter.dock.hidden === false && mutedChapter.dock.off === true &&
-  mutedChapter.dock.sub.includes('Music off') && mutedChapter.dock.pressed === 'false',
+  mutedChapter.dock.title === '星光丝带' && mutedChapter.dock.sub === '音乐关闭 · 点按播放' && mutedChapter.dock.pressed === 'false',
   { backMain: backMain.activeView, mutedSnap: mutedSnap.soundBtn, mutedChapter });
 
 await realClick('#touMusicDock [data-tou-music-toggle]');
@@ -322,7 +325,7 @@ await sleep(500);
 const resumedSnap = await musicSnapshot();
 check('dock tap: resumes the current chapter carol and updates label',
   !!resumed && resumedSnap.soundOn === true && resumedSnap.carols.key === 'wishes' && resumedSnap.carols.status === 'playing' &&
-  resumedSnap.dock.playing === true && resumedSnap.dock.sub === 'Tap to mute' && resumedSnap.dock.pressed === 'true',
+  resumedSnap.dock.playing === true && resumedSnap.dock.title === '星光丝带' && resumedSnap.dock.sub === '点按静音' && resumedSnap.dock.pressed === 'true',
   resumedSnap);
 await realClick('#touMusicDock [data-tou-music-toggle]');
 await sleep(350);
@@ -391,7 +394,7 @@ const fallbackSnap = await musicSnapshot();
 check('blocked samples: quiet additive synth fallback still autoplays the wish carol',
   !!fallbackStarted && fallbackSnap.carols.key === 'wishes' && fallbackSnap.carols.status === 'playing' &&
   fallbackSnap.carols.useSynth === true && fallbackSnap.carols.samplesBuffered === 0 &&
-  fallbackSnap.dock.playing === true && fallbackSnap.dock.sub.includes('synth'),
+  fallbackSnap.dock.playing === true && fallbackSnap.dock.title === '星光丝带' && fallbackSnap.dock.sub === '轻音色模式 · 点按静音',
   fallbackSnap);
 await cdp.send('Network.setBlockedURLs', { urls: BLOCKED });
 

@@ -413,6 +413,15 @@ const mobileState = await cdp.evaluate(`(() => {
     totalH: Math.round(document.documentElement.scrollHeight) };
 })()`);
 console.log('mobile', JSON.stringify(mobileState));
+const mobileCopy = await cdp.evaluate(`(() => ({
+  cols: getComputedStyle(document.querySelector('.wr-program__list')).gridTemplateColumns.split(' ').length,
+  tracks: document.querySelectorAll('.wr-program__item').length,
+  overflow: document.documentElement.scrollWidth - innerWidth,
+  peekVisible: (() => { const p = document.querySelector('.wr-program #hpMelodyMount'); if (!p) return false; const r = p.getBoundingClientRect(); return r.width > 0 && r.right <= innerWidth + 1; })()
+}))()`);
+console.log('mobileCopy', JSON.stringify(mobileCopy));
+if (!(mobileCopy.cols === 1 && mobileCopy.tracks === 6 && mobileCopy.overflow <= 0)) copyExtra.push({ reason: 'mobile-program-single-column', mobileCopy });
+
 const wrBroken = await cdp.evaluate(`[...document.querySelectorAll('#winterRibbonRoot img')].filter(i => { const r=i.getBoundingClientRect(); return (r.width||r.height) && (!i.complete || i.naturalWidth===0); }).map(i => ({src:i.getAttribute('src'), cls:i.className}))`);
 console.log('wrBrokenImages', JSON.stringify(wrBroken));
 // mobile play briefly
@@ -467,6 +476,69 @@ const synthRes = await cdp.evaluate(`(async () => {
 console.log('synthFallback', JSON.stringify(synthRes));
 await cdp.send('Network.setBlockedURLs', { urls: BLOCKED });
 
+// ---- copy, controls and programme booklet (Chinese-first redesign) ----
+const copyRes = await cdp.evaluate(`(() => {
+  const q = (s) => document.querySelector(s);
+  const txt = (s) => (q(s)?.textContent || '').replace(/\\s+/g, ' ').trim();
+  const tracks = Array.from(document.querySelectorAll('.wr-program__item')).map(li => ({
+    no: li.querySelector('.wr-program__no')?.textContent.trim(),
+    zh: li.querySelector('.wr-program__zh')?.textContent.trim(),
+    en: li.querySelector('.wr-program__en')?.textContent.trim(),
+    zhPoem: li.querySelector('.wr-program__poem:not(.wr-program__poem--en)')?.innerText.replace(/\\s+/g, ' ').trim(),
+    enPoem: li.querySelector('.wr-program__poem--en')?.innerText.replace(/\\s+/g, ' ').trim()
+  }));
+  const meta = Array.from(document.querySelectorAll('.wr-meta span')).map(e => e.textContent.replace(/\\s+/g, ' ').trim());
+  const statusNow = txt('#wrStatus');
+  return {
+    kicker: txt('.wr-header .tou-kicker'), title: txt('.wr-title'), titleZh: txt('.wr-title-zh'),
+    hasSubtitle: !!q('.wr-subtitle'), hasAboutP: !!q('.wr-about p:not(.wr-credits)'),
+    credits: txt('.wr-credits'), meta,
+    playLabel: txt('#wrPlayLabel'), restart: txt('#wrRestartBtn'), mute: txt('#wrMuteBtn'), vol: txt('.wr-vol span'),
+    progressLabel: q('#wrProgress')?.getAttribute('aria-label'),
+    statusNow, sectionNow: txt('#wrSectionNow'), barNow: txt('#wrBarNow'), chordNow: txt('#wrChordNow'),
+    programTitle: txt('.wr-program__title'), programCount: tracks.length, tracks,
+    programCols: getComputedStyle(q('.wr-program__list')).gridTemplateColumns.split(' ').length,
+    programPeekInBooklet: !!q('.wr-program #hpMelodyMount'), docOverflow: document.documentElement.scrollWidth - innerWidth
+  };
+})()`);
+console.log('copyRes', JSON.stringify(copyRes).slice(0, 1600));
+const expectedTracks = [
+  ['01', '雪景球圆舞曲', 'Snowglobe Waltz',
+    '雪落进玻璃球里，小灯还亮着。 我们轻轻转一圈，旧时光也跟着转回来。',
+    'Snow settles in the glass while the little lights stay on. One gentle turn, and all our yesterdays turn back with us.'],
+  ['02', '黄铜胡桃夹子', 'The Brass Nutcracker',
+    '黄铜小兵守在柜子前，替我们记得每一件完成的小事。 发条拧紧一点，就有一枚纪念章轻轻点头。',
+    'A little brass soldier keeps watch over our cabinet of small wins. One turn of the key, and another keepsake nods.'],
+  ['03', '星光丝带', 'Ribbons of Starlight',
+    '把还没说出口的心愿系在丝带上，交给窗外的星。 风经过的时候，它们会替我们小声许愿。',
+    'We tie our half-spoken wishes to ribbons and hand them to the stars. When the wind passes, it whispers them back for us.'],
+  ['04', '肉桂与雪', 'Cinnamon & Snow',
+    '炉火很小，奶茶很暖，窗外的雪下得不急不缓。 肉桂香漫开的时候，冬天就有了可以停靠的地方。',
+    'The hearth is small, the tea is warm, and the snow outside takes its time. When cinnamon fills the room, winter finally has somewhere to rest.'],
+  ['05', '烛光来信', 'A Letter by Candlelight',
+    '烛火靠在纸页边上，我们写下那些当面说不出口的话。 字迹很轻，却没有一句会走散。',
+    'A candle leans close to the page while we write what is hard to say aloud. The ink is light, but not one word will go astray.'],
+  ['06', '冬日微光', 'A Ribbon of Winterlight',
+    '长长的纸带卷过冬夜，每一个小孔都藏着一声琴音。 当它们连成一条光，冬天便慢慢亮了起来。',
+    'A long paper ribbon rolls through the winter night; every tiny hole holds a piano note. When they join into one line of light, the whole winter begins to glow.']
+];
+const copyOk = copyRes.kicker === '原创圣诞钢琴圆舞曲' && copyRes.title === 'The Winter Ribbon' && copyRes.titleZh === '冬日微光' &&
+  !copyRes.hasSubtitle && !copyRes.hasAboutP &&
+  copyRes.credits === '素材与许可：钢琴采样 Salamander Grand Piano V3（Alexander Holm，CC BY 3.0，已节选与移调）· 记谱 VexFlow / Bravura' &&
+  copyRes.meta.join(' | ') === 'G 大调 | 6/8 | ♩ = 92 | 32 小节 | 约 1:04 | A–B–A′–Coda' &&
+  copyRes.programTitle === '曲目册' && copyRes.programCount === 6 && copyRes.programCols === 2 && copyRes.programPeekInBooklet;
+const tracksOk = expectedTracks.every((t, i) => {
+  const a = copyRes.tracks[i] || {};
+  return a.no === t[0] && a.zh === t[1] && a.en === t[2] && a.zhPoem.replace(/\s+/g, ' ').trim() === t[3] && a.enPoem.replace(/\s+/g, ' ').trim() === t[4];
+});
+const copyExtra = [];
+if (!copyOk) copyExtra.push({ reason: 'copy-meta-credits-program', copy: { kicker: copyRes.kicker, meta: copyRes.meta, credits: copyRes.credits, programTitle: copyRes.programTitle, programCount: copyRes.programCount, programCols: copyRes.programCols, hasSubtitle: copyRes.hasSubtitle, hasAboutP: copyRes.hasAboutP } });
+if (!tracksOk) copyExtra.push({ reason: 'six-track-titles-poems', tracks: copyRes.tracks });
+if (!(playRes.label === '暂停' && pauseRes.label === '播放' && resumeRes.label === '暂停' && restartRes.label === '暂停' && seekRes.section === 'A′ 段 · 重现' && seekRes.bar === '第 18 / 32 小节')) copyExtra.push({ reason: 'control-labels-after-playback', playRes, pauseRes, resumeRes, restartRes, seekRes });
+if (!(endRes.ended.label === '重播' && endRes.ended.statusText === '点击播放' && endRes.replay.label === '暂停')) copyExtra.push({ reason: 'end-labels', end: endRes });
+if (!(mixRes.muted.text === '声音 关' && mixRes.unmuted.text === '声音 开')) copyExtra.push({ reason: 'sound-toggle-labels', mix: mixRes });
+if (!(synthRes.statusText === '轻音色模式' && synthRes.label === '暂停')) copyExtra.push({ reason: 'synth-fallback-label', synthRes });
+
 console.log('logs', JSON.stringify(logs.slice(0, 20)));
 const extraFailures = [];
 if (!photosOk) extraFailures.push('photo garland initial');
@@ -475,6 +547,7 @@ if (!(wishGarland.hangingPhotos > 0 && wishGarland.hangingWishes >= 2 && wishGar
   wishGarland.tagTexts.every(t => t.length > 0) && wishGarland.slipTexts.every(t => t.length > 0) &&
   wishGarland.maxBottom <= 76 && wishGarland.minTop >= 8 && wishGarland.slipMinTop >= 250 && wishGarland.slipMaxBottom <= 306 &&
   !wishGarland.slipOverlap && wishGarland.slipMinCenterGap >= 140 && wishGarland.garlandCopies === 1 && wishGarland.restoredNoWishes)) extraFailures.push('wish garland forms');
+if (copyExtra.length) extraFailures.push(...copyExtra.map(e => JSON.stringify(e).slice(0, 400)));
 if (extraFailures.length) console.log('EXTRA FAILURES', JSON.stringify(extraFailures));
 cdp.ws.close(); chrome.kill();
 process.exit(0);

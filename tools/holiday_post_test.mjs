@@ -113,7 +113,7 @@ class Session {
     await this.send('Page.navigate', { url });
     await this.send('Page.bringToFront');
     await this.once('Page.loadEventFired');
-    await this.waitFor(`!!(window.HolidayPost && window.LoveDiaryCloud)`, 15000);
+    await this.waitFor(`!!(window.HolidayPost && window.LoveDiaryCloud && window.WinterRibbon && window.TouCarols)`, 15000);
     await sleep(250);
   }
   async shot(file, fullPage = false) {
@@ -143,6 +143,31 @@ async function click(s, selector) {
 async function clickText(s, selector, text) {
   return s.eval(`(() => { const el = Array.from(document.querySelectorAll(${JSON.stringify(selector)})).find(e => (e.textContent||'').includes(${JSON.stringify(text)})); if (!el) return false; el.click(); return true; })()`);
 }
+async function clickAt(s, x, y) {
+  await mouseEvent(s, 'mouseMoved', x, y);
+  await mouseEvent(s, 'mousePressed', x, y, 1);
+  await mouseEvent(s, 'mouseReleased', x, y, 0);
+}
+async function realClick(s, selector, opts = {}) {
+  const ok = await s.eval(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return false; el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }); return true; })()`);
+  if (!ok) return false;
+  await sleep(80);
+  const p = await s.eval(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return null; const r = el.getBoundingClientRect(); if (!r.width || !r.height) return null; return { x: r.left + r.width / 2, y: ${opts.bottom ? 'r.bottom - 8' : 'r.top + r.height / 2'} }; })()`);
+  if (!p) return false;
+  await clickAt(s, p.x, p.y, opts);
+  return true;
+}
+async function touchTap(s, selector, opts = {}) {
+  const ok = await s.eval(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return false; el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }); return true; })()`);
+  if (!ok) return false;
+  await sleep(80);
+  const p = await s.eval(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return null; const r = el.getBoundingClientRect(); if (!r.width || !r.height) return null; return { x: r.left + r.width / 2, y: ${opts.bottom ? 'r.bottom - 8' : 'r.top + r.height / 2'} }; })()`);
+  if (!p) return false;
+  await s.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 1, radiusX: 8, radiusY: 8, force: 1 }] });
+  await sleep(60);
+  await s.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  return true;
+}
 async function login(s, id, pw) {
   const ok = await s.eval(`(() => { window.selectLoginIdentity(${JSON.stringify(id)}); document.getElementById('loginPwInput').value=${JSON.stringify(pw)}; window.submitLogin(); return true; })()`);
   await s.waitFor(`window._currentIdentity && window._currentIdentity.id === ${JSON.stringify(id)}`, 5000);
@@ -154,10 +179,10 @@ const sampleDataScript = String.raw`
   const mk = (label, c1, c2) => 'data:image/svg+xml;utf8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs><rect width="420" height="300" fill="url(#g)"/><circle cx="318" cy="76" r="46" fill="rgba(255,255,255,.28)"/><path d="M0 232 Q120 172 240 226 T420 200 V300 H0Z" fill="rgba(20,39,31,.32)"/><text x="24" y="48" font-family="Georgia" font-size="26" fill="rgba(255,255,255,.82)">' + label + '</text></svg>');
   window.photosData = [
-    { id: 'p1', src: mk('Suzhou', '#d8a56f', '#7d4c45'), caption: '苏州的晚风', date: '2025.11.02', location: '苏州', note: '沿着河边慢慢走，风里有一点桂花味。', timestamp: 1762000000000, author: 'her' },
+    { id: 'p1', src: mk('Suzhou', '#d8a56f', '#7d4c45'), caption: '互相的礼物 · 苏州的晚风', date: '2025.11.02', location: '苏州', note: '沿着河边慢慢走，风里有一点桂花味。', timestamp: 1762000000000, author: 'her' },
     { id: 'p2', src: mk('First snow', '#9db7a8', '#2f4c3d'), caption: '第一场雪', date: '2025.12.18', location: '南京', note: '', timestamp: 1762100000000, author: 'his' },
     { id: 'p3', src: mk('Birthday', '#d9b0b8', '#8b3440'), caption: '生日的蜡烛', date: '2026.01.09', location: '上海', note: '', timestamp: 1762200000000, author: 'her' },
-    { id: 'p4', src: mk('By the sea', '#b7c3d6', '#3b516b'), caption: '海边的星期六', date: '2026.05.20', location: '青岛', note: '', timestamp: 1762300000000, author: 'his' }
+    { id: 'p4', src: mk('By the sea', '#b7c3d6', '#3b516b'), caption: '互相的礼物 · 海边的星期六', date: '2026.05.20', location: '青岛', note: '', timestamp: 1762300000000, author: 'his' }
   ];
   window.appData.wishes = [
     { id: 'w1', text: '一起去看一次真正的极光', completed: false, author: 'her', createdAt: 1 },
@@ -348,18 +373,30 @@ try {
   const pass0 = await desktop.eval(`({
     open: HolidayPost.getSnapshot().overlay.open, stage: HolidayPost.getSnapshot().overlay.stage,
     heading: document.getElementById('hpPassportTitle')?.textContent,
-    sub: document.querySelector('.hp-passport__sub')?.textContent,
+    eyebrow: document.querySelector('.hp-passport__masthead .hp-eyebrow')?.textContent,
+    hasSub: !!document.querySelector('.hp-passport__sub'),
     slots: document.querySelectorAll('#hpPassport .hp-slot').length,
     collected: document.querySelectorAll('#hpPassport .hp-slot.is-collected').length,
-    running: document.querySelector('.hp-page--right .hp-page__running span:last-child')?.textContent.trim(),
+    emptyNames: document.querySelectorAll('#hpPassport .hp-slot:not(.is-collected) .hp-slot__name').length,
+    slotNos: Array.from(document.querySelectorAll('#hpPassport .hp-slot__no')).map(e => e.textContent),
+    ghosts: document.querySelectorAll('#hpPassport .hp-slot__ghost').length,
+    progress: document.querySelector('.hp-star-count')?.textContent,
+    starEn: document.querySelector('.hp-star-en')?.textContent,
+    chartTitle: document.querySelector('.hp-chart-title')?.textContent,
     goBtn: !!document.getElementById('hpGoPostOffice'),
-    syncNote: document.getElementById('hpSyncNote')?.textContent,
+    completeLine: !!document.querySelector('.hp-complete-line'),
+    syncLabel: document.getElementById('hpSyncNote')?.textContent,
+    syncTitle: document.getElementById('hpSyncNote')?.getAttribute('title'),
+    syncAria: document.getElementById('hpSyncNote')?.getAttribute('aria-label'),
+    running: !!document.querySelector('#hpPassport .hp-page__running'),
+    chartStatus: !!document.getElementById('hpChartStatus'),
     active: document.activeElement?.id
   })`);
-  check('nav keyboard Enter opens the Holiday Passport', pass0.open && pass0.stage === 'passport', pass0);
-  check('passport shows title, subtitle and five quiet slots', pass0.heading === 'The Holiday Passport' && pass0.sub === 'Five little seals, one special delivery.' && pass0.slots === 5 && pass0.collected === 0, pass0);
-  check('empty passport shows 0 / 5 and withholds the post office button', pass0.running === '0 / 5' && pass0.goBtn === false, pass0);
-  check('offline sync is disclosed honestly inside the passport', /Kept on this device/.test(pass0.syncNote || ''), pass0.syncNote);
+  check('nav keyboard Enter opens the passport', pass0.open && pass0.stage === 'passport', pass0);
+  check('passport shows 节日邮册, THE LITTLE HOLIDAY POST and 冬日星图 without the old subtitle', pass0.heading === '节日邮册' && pass0.eyebrow === 'THE LITTLE HOLIDAY POST' && !pass0.hasSub && pass0.starEn === 'THE WINTER STAR' && pass0.chartTitle === '冬日星图', pass0);
+  check('empty passport shows five embossed slots numbered 01–05 only', pass0.slots === 5 && pass0.collected === 0 && pass0.emptyNames === 0 && pass0.ghosts === 5 && pass0.slotNos.join(' ') === '01 02 03 04 05' && !pass0.running && !pass0.chartStatus, pass0);
+  check('empty passport progress reads 0 / 5 and withholds the post office button', pass0.progress === '0 / 5' && pass0.goBtn === false && pass0.completeLine === false, pass0);
+  check('offline sync is shown as a small corner badge 本机保存 with details only in title/aria', pass0.syncLabel === '本机保存' && /本机/.test(pass0.syncTitle || '') && /同步状态：本机保存/.test(pass0.syncAria || ''), pass0);
   check('printing is never possible before the certificate exists', (await click(desktop, '#hpPrintBtn')) === false);
   await desktop.shot('desktop-01-passport-0of5.png');
 
@@ -387,65 +424,143 @@ try {
     achLen: window.appData.achievements.length, achDone: window.appData.achievements.filter(a => a.completed).length
   })`);
 
-  section('Desktop: Memory seal inside a photo');
+  section('Desktop: Memory — flip the earliest “互相的礼物” photo and collect on its back');
   await desktop.eval(`window.showPage('photos')`);
   await sleep(1400);
+  await desktop.eval(`window.openPhotoModal(1)`);
+  await sleep(450);
+  const memPlain = await desktop.eval(`({ eligible: document.getElementById('hpPhotoStage').classList.contains('hp-photo-memory'), flipVisible: document.getElementById('hpPhotoFlip').getBoundingClientRect().width > 1, backHidden: document.getElementById('hpPhotoBack').hidden, sealShown: (() => { const b = document.querySelector('#hpPhotoMount .hp-seal'); return !!(b && b.getBoundingClientRect().width > 1); })() })`);
+  check('an ordinary photo has no corner flip and no Memory seal', !memPlain.eligible && !memPlain.flipVisible && memPlain.backHidden && !memPlain.sealShown, memPlain);
+  await desktop.eval(`window.closePhotoModal()`); await sleep(300);
+  await desktop.eval(`window.openPhotoModal(3)`);
+  await sleep(450);
+  const memLater = await desktop.eval(`({ eligible: document.getElementById('hpPhotoStage').classList.contains('hp-photo-memory'), flipVisible: document.getElementById('hpPhotoFlip').getBoundingClientRect().width > 1, backHidden: document.getElementById('hpPhotoBack').hidden })`);
+  check('when two photos share the title only the earliest one is interactive', !memLater.eligible && !memLater.flipVisible && memLater.backHidden, memLater);
+  await desktop.eval(`window.closePhotoModal()`); await sleep(300);
+
   await desktop.eval(`window.openPhotoModal(0)`);
   await sleep(650);
-  const mem = await desktop.eval(`(() => { const b = document.querySelector('#hpPhotoMount .hp-seal[data-hp-collect="memory"]'); return b ? { exists: true, label: b.getAttribute('aria-label'), text: b.innerText.replace(/\\s+/g, ' '), tilt: b.style.getPropertyValue('--hp-tilt'), disabled: b.getAttribute('aria-disabled') } : { exists: false }; })()`);
-  check('opening an existing photo reveals the Memory seal to collect', mem.exists && /collect this seal/i.test(mem.text) && /A Little Memory/.test(mem.label) && mem.disabled === null, mem);
-  await desktop.shot('desktop-02-memory-discovery.png');
-  // keyboard activation
+  const memFront = await desktop.eval(`(() => {
+    const fl = document.getElementById('hpPhotoFlip'); const fr = fl.getBoundingClientRect(); const st = document.getElementById('hpPhotoStage').getBoundingClientRect();
+    return {
+      eligible: document.getElementById('hpPhotoStage').classList.contains('hp-photo-memory'),
+      flipVisible: fr.width > 1 && fr.height > 1 && !fl.hidden,
+      cornerVisible: getComputedStyle(fl.querySelector('.hp-corner')).display !== 'none',
+      cornerInLowerRight: fr.left > st.left + st.width * 0.5 && fr.top > st.top + st.height * 0.5,
+      flipLabel: fl.getAttribute('aria-label'),
+      backHidden: document.getElementById('hpPhotoBack').hidden,
+      sealShown: (() => { const b = document.querySelector('#hpPhotoMount .hp-seal'); return !!(b && b.getBoundingClientRect().width > 1); })(),
+      title: document.getElementById('pmTitle').textContent, note: document.getElementById('pmNote').textContent,
+      modalOpen: document.getElementById('photoModal').classList.contains('show')
+    };
+  })()`);
+  check('opening the earliest “互相的礼物” photo tucks a curled corner at the lower right; no seal is exposed yet', memFront.eligible && memFront.flipVisible && memFront.cornerVisible && memFront.cornerInLowerRight && memFront.flipLabel === '翻到照片背面' && memFront.backHidden && !memFront.sealShown && memFront.modalOpen, memFront);
+  await desktop.shot('desktop-02-memory-corner.png');
+
+  // real mouse click on the curled corner flips only the photo
+  const cornerOk = await realClick(desktop, '#hpPhotoFlip'); await sleep(650);
+  const memBack = await desktop.eval(`(() => {
+    const st = document.getElementById('hpPhotoStage'); const sr = st.getBoundingClientRect();
+    const b = document.querySelector('#hpPhotoMount .hp-seal'); const br = b ? b.getBoundingClientRect() : null;
+    return {
+      flipped: st.classList.contains('is-flipped'), backHidden: document.getElementById('hpPhotoBack').hidden,
+      flipHidden: document.getElementById('hpPhotoFlip').hidden, flipVisible: document.getElementById('hpPhotoFlip').getBoundingClientRect().width > 1,
+      sealLabel: b && b.getAttribute('aria-label'), sealText: b ? b.innerText.replace(/\s+/g, ' ').trim() : null,
+      sealVisible: !!br && br.width > 1 && br.height > 1,
+      sealInsidePhoto: !!br && br.left >= sr.left - 1 && br.right <= sr.right + 1 && br.top >= sr.top - 1 && br.bottom <= sr.bottom + 1,
+      title: document.getElementById('pmTitle').textContent, note: document.getElementById('pmNote').textContent,
+      rightVisible: getComputedStyle(document.querySelector('.pm-right')).display !== 'none',
+      overlayOpen: HolidayPost.getSnapshot().overlay.open
+    };
+  })()`);
+  check('clicking the photo corner flips only the photo itself; the right-hand info stays put', cornerOk && memBack.flipped && !memBack.backHidden && memBack.flipHidden && !memBack.flipVisible && memBack.title === memFront.title && memBack.note === memFront.note && memBack.rightVisible && !memBack.overlayOpen, memBack);
+  check('the photo back carries only the bare A Little Memory seal as a collect button', memBack.sealVisible && memBack.sealInsidePhoto && memBack.sealLabel === '收集记忆邮戳' && memBack.sealText === '', memBack);
+  await desktop.shot('desktop-03-memory-back.png');
+
+  // keyboard activation on the bare seal
   await desktop.eval(`document.querySelector('#hpPhotoMount .hp-seal').focus()`);
   await desktop.press('Enter');
   await desktop.waitFor(`HolidayPost.getSnapshot().stamps.memory > 0`, 1500);
   await sleep(230);
-  await desktop.shot('desktop-03-memory-stamping.png');
-  const memMid = await desktop.eval(`({ open: HolidayPost.getSnapshot().overlay.open, navCount: document.getElementById('hpNavCount').textContent, navHidden: document.getElementById('hpNavCount').hidden, stamping: document.querySelector('#hpPhotoMount .hp-seal')?.classList.contains('is-stamping'), photoModal: document.getElementById('photoModal').classList.contains('show') })`);
-  check('seal counts only after an explicit Enter press; no overlay or page jump interrupts', /^1 \/ 5$/.test(memMid.navCount) && !memMid.navHidden && memMid.open === false && memMid.photoModal === true, memMid);
+  await desktop.shot('desktop-04-memory-stamping.png');
+  const memMid = await desktop.eval(`({ open: HolidayPost.getSnapshot().overlay.open, navCount: document.getElementById('hpNavCount').textContent, navHidden: document.getElementById('hpNavCount').hidden, stamping: document.querySelector('#hpPhotoMount .hp-seal')?.classList.contains('is-stamping'), photoModal: document.getElementById('photoModal').classList.contains('show'), flipped: document.getElementById('hpPhotoStage').classList.contains('is-flipped') })`);
+  check('the seal counts only after an explicit Enter press; no overlay, jump or unflip interrupts', /^1 \/ 5$/.test(memMid.navCount) && !memMid.navHidden && memMid.open === false && memMid.photoModal === true && memMid.flipped === true, memMid);
   await sleep(750);
-  const memAfter = await desktop.eval(`(() => { const b = document.querySelector('#hpPhotoMount .hp-seal'); return { cls: b.className, text: b.innerText.replace(/\\s+/g, ' '), ariaDisabled: b.getAttribute('aria-disabled'), photoTitle: document.getElementById('pmTitle').textContent }; })()`);
-  check('Memory seal settles as collected and is marked aria-disabled', /is-collected/.test(memAfter.cls) && /Seal collected/.test(memAfter.text) && memAfter.ariaDisabled === 'true', memAfter);
+  const memAfter = await desktop.eval(`(() => { const b = document.querySelector('#hpPhotoMount .hp-seal'); return { cls: b.className, text: b.innerText.replace(/\s+/g, ' ').trim(), ariaDisabled: b.getAttribute('aria-disabled'), ariaLabel: b.getAttribute('aria-label'), photoTitle: document.getElementById('pmTitle').textContent }; })()`);
+  check('Memory seal settles as collected, disabled and text-free', /is-collected/.test(memAfter.cls) && memAfter.text === '' && memAfter.ariaDisabled === 'true' && memAfter.ariaLabel === '记忆邮戳已收集', memAfter);
   const stampValue = await desktop.eval(`HolidayPost.getSnapshot().stamps.memory`);
   await click(desktop, '#hpPhotoMount .hp-seal');
   await sleep(200);
   check('clicking an already collected seal never adds a second count', (await desktop.eval(`HolidayPost.getSnapshot().stamps.memory`)) === stampValue && (await desktop.eval(`document.getElementById('hpNavCount').textContent`)) === '1 / 5');
+  await click(desktop, '#hpPhotoFlipBack'); await sleep(600);
+  const memBackToFront = await desktop.eval(`({ flipped: document.getElementById('hpPhotoStage').classList.contains('is-flipped'), backHidden: document.getElementById('hpPhotoBack').hidden, flipVisible: !document.getElementById('hpPhotoFlip').hidden, title: document.getElementById('pmTitle').textContent, sealCollected: document.querySelector('#hpPhotoMount .hp-seal')?.classList.contains('is-collected') })`);
+  check('flipping back returns the photo while keeping the stamp collected and the info untouched', !memBackToFront.flipped && memBackToFront.backHidden && memBackToFront.flipVisible && memBackToFront.title === memFront.title && memBackToFront.sealCollected, memBackToFront);
   await desktop.eval(`window.closePhotoModal()`);
   await sleep(350);
 
-  section('Desktop: Wish seal on the conservatory cover');
+  section('Desktop: Wish — flip the conservatory paper tag to its back');
   await desktop.eval(`window.showPage('wishes')`);
   await sleep(1400);
-  const wish = await desktop.eval(`(() => { const b = document.querySelector('#hpWishMount .hp-seal[data-hp-collect="wish"]'); if (!b) return { exists: false }; const r = b.getBoundingClientRect(), p = b.closest('.wish-cover-art').getBoundingClientRect(); return { exists: true, text: b.innerText.replace(/\\s+/g, ' '), insideCard: r.left >= p.left - 1 && r.right <= p.right + 1 && r.bottom <= p.bottom + 1, r: [r.left, r.top, r.right, r.bottom].map(Math.round), p: [p.left, p.top, p.right, p.bottom].map(Math.round) }; })()`);
-  check('existing wishes reveal the Wish seal fully inside the cover card', wish.exists && /collect this seal/i.test(wish.text) && wish.insideCard, wish);
-  await desktop.shot('desktop-04-wish-discovery.png');
+  const wishTag = await desktop.eval(`(() => {
+    const t = document.getElementById('hpWishFlip'); const tr = t.getBoundingClientRect(); const c = t.closest('.wish-cover-art').getBoundingClientRect();
+    return { tagName: t.tagName, visible: tr.width > 1 && tr.height > 1 && !t.hidden, disabled: t.disabled, ariaLabel: t.getAttribute('aria-label'),
+      cornerShown: getComputedStyle(t.querySelector('.hp-corner')).display !== 'none',
+      insideCard: tr.left >= c.left - 1 && tr.right <= c.right + 1 && tr.bottom <= c.bottom + 1,
+      backHidden: document.getElementById('hpWishBack').hidden,
+      sealShown: (() => { const b = document.querySelector('#hpWishMount .hp-seal'); return !!(b && b.getBoundingClientRect().width > 1); })() };
+  })()`);
+  check('with existing wishes the cover label is an enabled paper tag with a curled edge; no seal is exposed yet', wishTag.tagName === 'BUTTON' && wishTag.visible && !wishTag.disabled && wishTag.ariaLabel === '翻看标签背面' && wishTag.cornerShown && wishTag.insideCard && wishTag.backHidden && !wishTag.sealShown, wishTag);
+  await desktop.shot('desktop-05-wish-tag.png');
+  const wishClickOk = await realClick(desktop, '#hpWishFlip'); await sleep(700);
+  const wishBack = await desktop.eval(`(() => { const b = document.querySelector('#hpWishMount .hp-seal'); const r = b ? b.getBoundingClientRect() : null; const p = document.querySelector('.wish-cover-art').getBoundingClientRect(); return { backHidden: document.getElementById('hpWishBack').hidden, tagHidden: document.getElementById('hpWishFlip').hidden, sealLabel: b && b.getAttribute('aria-label'), sealShown: !!r && r.width > 1, sealInsideCard: !!r && r.left >= p.left - 1 && r.right <= p.right + 1 && r.bottom <= p.bottom + 1 }; })()`);
+  check('clicking the paper tag flips it to a small back showing only the bare Wish seal', wishClickOk && !wishBack.backHidden && wishBack.tagHidden && wishBack.sealShown && wishBack.sealInsideCard && wishBack.sealLabel === '收集心愿邮戳', wishBack);
+  await desktop.shot('desktop-06-wish-back.png');
   await click(desktop, '#hpWishMount .hp-seal');
   await desktop.waitFor(`HolidayPost.getSnapshot().stamps.wish > 0`, 1500);
-  await sleep(800);
-  check('Wish seal collects once and nav reads 2 / 5', (await desktop.eval(`document.getElementById('hpNavCount').textContent`)) === '2 / 5' && (await desktop.eval(`HolidayPost.getSnapshot().overlay.open`)) === false);
-  // no wishes → no seal
+  await sleep(850);
+  check('Wish seal collects once and nav reads 2 / 5', (await desktop.eval(`document.getElementById('hpNavCount').textContent`)) === '2 / 5' && (await desktop.eval(`HolidayPost.getSnapshot().overlay.open`)) === false && (await desktop.eval(`document.querySelector('#hpWishMount .hp-seal').classList.contains('is-collected') && document.querySelector('#hpWishMount .hp-seal').getAttribute('aria-label') === '心愿邮戳已收集'`)));
+  await click(desktop, '#hpWishFlipBack'); await sleep(550);
+  check('the tag flips back to its label after collecting', await desktop.eval(`document.getElementById('hpWishBack').hidden && !document.getElementById('hpWishFlip').hidden && !document.getElementById('hpWishFlip').disabled`));
+  // no wishes → the tag stays visible but disabled, and no seal exists
   await desktop.eval(`(() => { window.__savedWishes = window.appData.wishes; window.appData.wishes = []; window.loadWishes(); })()`);
-  await sleep(180);
-  const wishHidden = await desktop.eval(`({ hidden: document.getElementById('hpWishMount').hidden, html: document.getElementById('hpWishMount').innerHTML.length })`);
-  check('with no existing wishes the Wish seal stays quietly away', wishHidden.hidden === true && wishHidden.html === 0, wishHidden);
-  await desktop.eval(`(() => { window.appData.wishes = window.__savedWishes; window.loadWishes(); })()`);
   await sleep(220);
-  check('restoring wishes brings the collected seal back without recounting', (await desktop.eval(`(() => { const b = document.querySelector('#hpWishMount .hp-seal'); return !!b && b.classList.contains('is-collected') && document.getElementById('hpNavCount').textContent === '2 / 5'; })()`)));
+  const wishHidden = await desktop.eval(`(() => { const t = document.getElementById('hpWishFlip'); return { tagVisible: t.getBoundingClientRect().width > 1, disabled: t.disabled, cornerShown: getComputedStyle(t.querySelector('.hp-corner')).display !== 'none', backHidden: document.getElementById('hpWishBack').hidden, mountHidden: document.getElementById('hpWishMount').hidden, htmlLen: document.getElementById('hpWishMount').innerHTML.length }; })()`);
+  check('with no existing wishes the label stops being interactive and the Wish seal stays quietly away', wishHidden.tagVisible && wishHidden.disabled && !wishHidden.cornerShown && wishHidden.backHidden && wishHidden.mountHidden && wishHidden.htmlLen === 0, wishHidden);
+  await desktop.eval(`(() => { window.appData.wishes = window.__savedWishes; window.loadWishes(); })()`);
+  await sleep(260);
+  check('restoring wishes re-enables the tag and brings the collected seal back without recounting', await desktop.eval(`(() => { const t = document.getElementById('hpWishFlip'); const b = document.querySelector('#hpWishMount .hp-seal'); return !t.disabled && getComputedStyle(t.querySelector('.hp-corner')).display !== 'none' && !!b && b.classList.contains('is-collected') && document.getElementById('hpNavCount').textContent === '2 / 5'; })()`));
   check('wish records are byte-for-byte untouched', (await desktop.eval(`JSON.stringify(window.appData.wishes)`)) === originals.wishes);
 
-  section('Desktop: Little Ritual seal inside a milk-tea note');
+  section('Desktop: Little Ritual — pull the coaster tucked under the tasting slip');
   await desktop.eval(`window.showPage('milktea')`);
   await sleep(1400);
   await desktop.eval(`window.openMtDetail(0)`);
   await sleep(800);
-  const ritual = await desktop.eval(`(() => { const b = document.querySelector('#hpMilkTeaMount .hp-seal[data-hp-collect="ritual"]'); const m = document.querySelector('.mt-modal-box'); if (!b) return { exists: false }; const r = b.getBoundingClientRect(), mr = m.getBoundingClientRect(); return { exists: true, text: b.innerText.replace(/\\s+/g, ' '), insideModal: r.left >= mr.left - 1 && r.right <= mr.right + 1 && r.bottom <= mr.bottom + 1, total: document.getElementById('mtStatTotal').textContent, name: document.getElementById('mmName').textContent }; })()`);
-  check('opening a milk-tea record shows the Ritual seal inside the tasting note', ritual.exists && /Collect this seal/.test(ritual.text) && ritual.insideModal && ritual.name === '芋泥波波奶茶', ritual);
-  await desktop.shot('desktop-05-ritual-discovery.png');
+  const ritual0 = await desktop.eval(`(() => {
+    const mount = document.getElementById('hpMilkTeaMount'); const m = document.querySelector('.mt-modal-box'); const c = mount.querySelector('.hp-coaster'); const cpr = mount.getBoundingClientRect(); const mr = m.getBoundingClientRect(); const pull = mount.querySelector('#hpCoasterPull');
+    return { exists: !!c, inBox: mount.parentElement === m, inBody: !!mount.closest('.mt-modal-body'), out: c && c.classList.contains('is-out'),
+      pullLabel: pull && pull.getAttribute('aria-label'), pullVisible: !!pull && pull.getBoundingClientRect().width > 1,
+      arcVisible: Math.round(Math.max(0, cpr.bottom - mr.bottom)), total: document.getElementById('mtStatTotal').textContent, name: document.getElementById('mmName').textContent,
+      stampWrapHidden: mount.querySelector('.hp-coaster__stamp').hidden,
+      sealShown: (() => { const b = mount.querySelector('.hp-seal'); return !!(b && b.getBoundingClientRect().width > 1); })() };
+  })()`);
+  check('opening a milk-tea note shows a coaster arc pressed under the bottom edge of the slip', ritual0.exists && ritual0.inBox && !ritual0.inBody && !ritual0.out && ritual0.pullVisible && ritual0.pullLabel === '抽出杯垫' && ritual0.arcVisible > 4 && ritual0.arcVisible < 40 && ritual0.stampWrapHidden && !ritual0.sealShown && ritual0.name === '芋泥波波奶茶' && ritual0.total === String(originalCounts.milktea), ritual0);
+  await desktop.shot('desktop-07-ritual-peek.png');
+  const ritualClickOk = await realClick(desktop, '#hpCoasterPull', { bottom: true }); await sleep(750);
+  const ritualPulled = await desktop.eval(`(() => {
+    const mount = document.getElementById('hpMilkTeaMount'); const c = mount.querySelector('.hp-coaster'); const b = mount.querySelector('.hp-seal'); const r = b ? b.getBoundingClientRect() : null;
+    return { out: c.classList.contains('is-out'), pullHidden: document.getElementById('hpCoasterPull').hidden, stampHidden: mount.querySelector('.hp-coaster__stamp').hidden,
+      sealLabel: b && b.getAttribute('aria-label'), sealShown: !!r && r.width > 1 && r.height > 1,
+      sealInViewport: !!r && r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1,
+      total: document.getElementById('mtStatTotal').textContent, name: document.getElementById('mmName').textContent };
+  })()`);
+  check('clicking the exposed arc pulls the coaster out with only the bare Ritual seal on its front', ritualClickOk && ritualPulled.out && ritualPulled.pullHidden && !ritualPulled.stampHidden && ritualPulled.sealShown && ritualPulled.sealInViewport && ritualPulled.sealLabel === '收集日常邮戳' && ritualPulled.name === '芋泥波波奶茶' && ritualPulled.total === String(originalCounts.milktea), ritualPulled);
+  await desktop.shot('desktop-08-ritual-pulled.png');
   await click(desktop, '#hpMilkTeaMount .hp-seal');
   await desktop.waitFor(`HolidayPost.getSnapshot().stamps.ritual > 0`, 1500);
-  await sleep(800);
-  const ritualAfter = await desktop.eval(`({ count: document.getElementById('hpNavCount').textContent, modalOpen: document.getElementById('mtModal').classList.contains('show'), total: document.getElementById('mtStatTotal').textContent, avg: document.getElementById('mtStatAvgStar').textContent, milktea: JSON.stringify(window.milkteaData) })`);
-  check('Ritual seal collects once, nav reads 3 / 5, and the tasting note stays open', ritualAfter.count === '3 / 5' && ritualAfter.modalOpen && ritualAfter.total === String(originalCounts.milktea) && ritualAfter.milktea === originals.milktea, { ...ritualAfter, milktea: undefined });
+  await sleep(850);
+  const ritualAfter = await desktop.eval(`({ count: document.getElementById('hpNavCount').textContent, modalOpen: document.getElementById('mtModal').classList.contains('show'), total: document.getElementById('mtStatTotal').textContent, avg: document.getElementById('mtStatAvgStar').textContent, milktea: JSON.stringify(window.milkteaData), sealCollected: document.querySelector('#hpMilkTeaMount .hp-seal').classList.contains('is-collected'), sealLabel: document.querySelector('#hpMilkTeaMount .hp-seal').getAttribute('aria-label') })`);
+  check('Ritual seal collects once, nav reads 3 / 5, and the tasting note stays open and untouched', ritualAfter.count === '3 / 5' && ritualAfter.modalOpen && ritualAfter.total === String(originalCounts.milktea) && ritualAfter.milktea === originals.milktea && ritualAfter.sealCollected && ritualAfter.sealLabel === '日常邮戳已收集', { ...ritualAfter, milktea: undefined });
   await desktop.eval(`window.closeMtModal()`);
   await sleep(420);
 
@@ -454,48 +569,68 @@ try {
   await desktop.waitFor(`HolidayPost.getSnapshot().overlay.open && HolidayPost.getSnapshot().overlay.stage === 'passport'`, 2000);
   await sleep(520);
   const pass3 = await desktop.eval(`({
-    collected: Array.from(document.querySelectorAll('#hpPassport .hp-slot.is-collected .hp-slot__name')).map(e => e.textContent),
+    collectedNames: Array.from(document.querySelectorAll('#hpPassport .hp-slot.is-collected .hp-slot__name')).map(e => e.textContent),
+    collectedNos: Array.from(document.querySelectorAll('#hpPassport .hp-slot.is-collected .hp-slot__no')).map(e => e.textContent),
     litEdges: document.querySelectorAll('.hp-chart__edge-lit.is-on').length,
     onNodes: document.querySelectorAll('.hp-chart__node.is-on').length,
     totalEdges: document.querySelectorAll('.hp-chart__edge-lit').length,
-    progress: document.querySelector('.hp-page--right .hp-page__running span:last-child').textContent.trim(),
-    status: document.getElementById('hpChartStatus').textContent,
-    goBtn: !!document.getElementById('hpGoPostOffice')
+    progress: document.querySelector('.hp-star-count').textContent,
+    goBtn: !!document.getElementById('hpGoPostOffice'),
+    completeLine: !!document.querySelector('.hp-complete-line'),
+    rightHasOldCopy: /Every line has found its place|Your little collection|Go to the little post office|Back to our little world/i.test(document.querySelector('.hp-page--right').textContent)
   })`);
-  check('3 / 5 passport shows three collected slots and three star lines', pass3.progress === '3 / 5' && pass3.collected.length === 3 && pass3.litEdges === 3 && pass3.onNodes === 3 && pass3.totalEdges === 5, pass3);
-  check('3 / 5 passport does not offer the post office yet', pass3.goBtn === false);
-  await desktop.shot('desktop-06-passport-3of5.png');
+  check('3 / 5 passport lists 01 记忆, 02 心愿, 03 日常 and lights three star lines', pass3.progress === '3 / 5' && pass3.collectedNos.join(',') === '01,02,03' && pass3.collectedNames.join('|') === '记忆|心愿|日常' && pass3.litEdges === 3 && pass3.onNodes === 3 && pass3.totalEdges === 5 && !pass3.rightHasOldCopy, pass3);
+  check('3 / 5 passport does not offer the post office yet', pass3.goBtn === false && pass3.completeLine === false);
+  await desktop.shot('desktop-09-passport-3of5.png');
   await click(desktop, '#hpClose');
   await desktop.waitFor(`HolidayPost.getSnapshot().overlay.open === false`, 1500);
   await sleep(350);
 
-  section('Desktop: Keepsake seal on the Keepsake Atlas');
+  section('Desktop: Keepsake — pull the perforated edge from behind the atlas frame');
   await desktop.eval(`window.showPage('achievements')`);
   await sleep(1500);
-  const keep = await desktop.eval(`(() => { const b = document.querySelector('#hpKeepsakeMount .hp-seal[data-hp-collect="keepsake"]'); if (!b) return { exists: false }; const r = b.getBoundingClientRect(), p = b.closest('.atlas-cover-art').getBoundingClientRect(); return { exists: true, text: b.innerText.replace(/\\s+/g, ' '), insideCard: r.left >= p.left - 1 && r.right <= p.right + 1 && r.bottom <= p.bottom + 1 }; })()`);
-  check('browsing achievements reveals the Keepsake seal on the atlas cover', keep.exists && /collect this seal/i.test(keep.text) && keep.insideCard, keep);
+  const keep0 = await desktop.eval(`(() => {
+    const mount = document.getElementById('hpKeepsakeMount'); const pull = mount.querySelector('.hp-peek__pull'); const art = mount.closest('.atlas-cover-art').getBoundingClientRect();
+    const pr = pull ? pull.getBoundingClientRect() : null;
+    return { mountHidden: mount.hidden, pullExists: !!pull, pullLabel: pull && pull.getAttribute('aria-label'), pullVisible: !!pr && pr.width > 1 && pr.height > 1,
+      insideCover: !!pr && pr.left >= art.left - 1 && pr.right <= art.right + 1 && pr.top >= art.top - 1 && pr.bottom <= art.bottom + 1,
+      teethShown: !!pull && !!pull.querySelector('.hp-teeth') && getComputedStyle(pull.querySelector('.hp-teeth')).display !== 'none',
+      stampHidden: mount.querySelector('.hp-peek__stamp').hidden,
+      sealShown: (() => { const b = mount.querySelector('.hp-seal'); return !!(b && b.getBoundingClientRect().width > 1); })() };
+  })()`);
+  check('browsing achievements shows only a perforated stamp edge peeking from behind the atlas frame', !keep0.mountHidden && keep0.pullExists && keep0.pullVisible && keep0.pullLabel === '抽出珍藏邮戳' && keep0.insideCover && keep0.teethShown && keep0.stampHidden && !keep0.sealShown, keep0);
   await desktop.eval(`document.activeElement && document.activeElement.blur && document.activeElement.blur()`);
   await sleep(120);
-  await desktop.shot('desktop-07-keepsake-discovery.png');
+  await desktop.shot('desktop-10-keepsake-peek.png');
+  const keepClickOk = await realClick(desktop, '#hpKeepsakeMount .hp-peek__pull'); await sleep(700);
+  const keepOpen = await desktop.eval(`(() => { const mount = document.getElementById('hpKeepsakeMount'); const b = mount.querySelector('.hp-seal'); const r = b ? b.getBoundingClientRect() : null; return { out: mount.querySelector('.hp-peek').classList.contains('is-out'), pullHidden: mount.querySelector('.hp-peek__pull').hidden, stampHidden: mount.querySelector('.hp-peek__stamp').hidden, sealShown: !!r && r.width > 1 && r.height > 1, sealLabel: b && b.getAttribute('aria-label') }; })()`);
+  check('pulling the stamp edge reveals only the bare Keepsake seal', keepClickOk && keepOpen.out && keepOpen.pullHidden && !keepOpen.stampHidden && keepOpen.sealShown && keepOpen.sealLabel === '收集珍藏邮戳', keepOpen);
+  await desktop.shot('desktop-11-keepsake-out.png');
   await click(desktop, '#hpKeepsakeMount .hp-seal');
   await desktop.waitFor(`HolidayPost.getSnapshot().stamps.keepsake > 0`, 1500);
   await sleep(850);
-  const keepAfter = await desktop.eval(`({ count: document.getElementById('hpNavCount').textContent, open: HolidayPost.getSnapshot().overlay.open, achLen: window.appData.achievements.length, achDone: window.appData.achievements.filter(a => a.completed).length, achs: JSON.stringify(window.appData.achievements.map(a => [a.title, !!a.completed])), collectedText: document.querySelector('#hpKeepsakeMount .hp-seal').innerText.replace(/\\s+/g, ' ') })`);
-  check('Keepsake seal collects once and nav reads 4 / 5 without any popup', keepAfter.count === '4 / 5' && keepAfter.open === false, keepAfter);
+  const keepAfter = await desktop.eval(`({ count: document.getElementById('hpNavCount').textContent, open: HolidayPost.getSnapshot().overlay.open, achLen: window.appData.achievements.length, achDone: window.appData.achievements.filter(a => a.completed).length, achs: JSON.stringify(window.appData.achievements.map(a => [a.title, !!a.completed])), sealCollected: document.querySelector('#hpKeepsakeMount .hp-seal').classList.contains('is-collected'), sealLabel: document.querySelector('#hpKeepsakeMount .hp-seal').getAttribute('aria-label') })`);
+  check('Keepsake seal collects once and nav reads 4 / 5 without any popup', keepAfter.count === '4 / 5' && keepAfter.open === false && keepAfter.sealCollected && keepAfter.sealLabel === '珍藏邮戳已收集', keepAfter);
   check('achievement count, completion states and data are untouched', keepAfter.achLen === originalCounts.achLen && keepAfter.achDone === originalCounts.achDone && keepAfter.achs === originals.achs, { before: originalCounts.achLen, after: keepAfter.achLen });
 
-  section('Desktop: Melody seal in The Winter Ribbon');
+  section('Desktop: Melody — pull the stamp edge tucked into the 曲目册');
   await desktop.eval(`window.showPage('christmas')`);
   await sleep(1700);
-  const christmasPre = await desktop.eval(`({ view: document.body.getAttribute('data-active-page'), melody: !!document.querySelector('#hpMelodyMount .hp-seal'), status: window.WinterRibbon.getState().status })`);
-  check('The Tree of Us opens normally and the Melody seal is discoverable on the page', christmasPre.view === 'christmas' && christmasPre.melody && christmasPre.status !== 'playing', christmasPre);
+  const christmasPre = await desktop.eval(`({ view: document.body.getAttribute('data-active-page'), pull: !!document.querySelector('#hpMelodyMount .hp-peek__pull'), mountInProgram: !!document.querySelector('#hpMelodyMount')?.closest('.wr-program'), programTitle: document.querySelector('.wr-program__title')?.textContent, programItems: document.querySelectorAll('.wr-program__item').length, status: window.WinterRibbon.getState().status })`);
+  check('The Tree of Us opens normally with the 曲目册 holding six tracks and a tucked stamp edge; no music starts', christmasPre.view === 'christmas' && christmasPre.pull && christmasPre.mountInProgram && christmasPre.programTitle === '曲目册' && christmasPre.programItems === 6 && christmasPre.status !== 'playing', christmasPre);
   await click(desktop, '.tou-index-item--music');
-  await sleep(1700);
-  const ribbon = await desktop.eval(`({ ribbonActive: document.querySelector('.tou-view-ribbon')?.classList.contains('is-active'), melodies: document.querySelectorAll('#hpMelodyMount .hp-seal[data-hp-collect="melody"]').length, status: window.WinterRibbon.getState().status, melodyRect: (() => { const b = document.querySelector('#hpMelodyMount .hp-seal'); if (!b) return null; const r = b.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); })() })`);
-  check('entering The Winter Ribbon shows the Melody seal and starts no music', ribbon.ribbonActive && ribbon.melodies === 1 && ribbon.status !== 'playing', ribbon);
+  await desktop.waitFor(`document.querySelector('.tou-view-ribbon')?.classList.contains('is-active') && window.WinterRibbon.getState().layoutReady`, 5000);
+  await sleep(1500);
+  const ribbon = await desktop.eval(`(() => { const pull = document.querySelector('#hpMelodyMount .hp-peek__pull'); const pr = pull ? pull.getBoundingClientRect() : null; return { ribbonActive: document.querySelector('.tou-view-ribbon')?.classList.contains('is-active'), pullVisible: !!pr && pr.width > 1 && pr.height > 1, pullLabel: pull && pull.getAttribute('aria-label'), stampHidden: document.querySelector('#hpMelodyMount .hp-peek__stamp').hidden, status: window.WinterRibbon.getState().status }; })()`);
+  check('entering The Winter Ribbon shows the Melody stamp edge between the booklet pages and starts no music', ribbon.ribbonActive && ribbon.pullVisible && ribbon.pullLabel === '抽出旋律邮戳' && ribbon.stampHidden && ribbon.status !== 'playing', ribbon);
   await desktop.eval(`document.activeElement && document.activeElement.blur && document.activeElement.blur()`);
-  await sleep(150);
-  await desktop.shot('desktop-08-melody-discovery.png');
+  await desktop.eval(`(() => { const p = document.querySelector('.wr-program'); window.scrollTo(0, Math.max(0, p.getBoundingClientRect().top + window.scrollY - 96)); })()`);
+  await sleep(280);
+  await desktop.shot('desktop-12-melody-peek.png');
+  const melodyClickOk = await realClick(desktop, '#hpMelodyMount .hp-peek__pull'); await sleep(700);
+  const melodyOpen = await desktop.eval(`(() => { const mount = document.getElementById('hpMelodyMount'); const b = mount.querySelector('.hp-seal'); const r = b ? b.getBoundingClientRect() : null; return { out: mount.querySelector('.hp-peek').classList.contains('is-out'), pullHidden: mount.querySelector('.hp-peek__pull').hidden, stampHidden: mount.querySelector('.hp-peek__stamp').hidden, sealShown: !!r && r.width > 1 && r.height > 1, sealLabel: b && b.getAttribute('aria-label'), status: window.WinterRibbon.getState().status }; })()`);
+  check('pulling the booklet edge reveals only the bare Melody seal and the music still waits', melodyClickOk && melodyOpen.out && melodyOpen.pullHidden && !melodyOpen.stampHidden && melodyOpen.sealShown && melodyOpen.sealLabel === '收集旋律邮戳' && melodyOpen.status !== 'playing', melodyOpen);
+  await desktop.shot('desktop-13-melody-out.png');
   await click(desktop, '#hpMelodyMount .hp-seal');
   await desktop.waitFor(`HolidayPost.getSnapshot().stamps.melody > 0`, 1500);
   await sleep(900);
@@ -508,17 +643,19 @@ try {
     countHidden: document.getElementById('hpNavCount').hidden,
     dotShown: getComputedStyle(document.querySelector('#hpNavEntry .hp-nav-dot')).display !== 'none',
     iconSealed: getComputedStyle(document.querySelector('#hpNavEntry .hp-nav-ico__sealed')).display !== 'none',
-    melodyText: document.querySelector('#hpMelodyMount .hp-seal').innerText.replace(/\\s+/g, ' '), melodyFull: document.querySelector('#hpMelodyMount .hp-seal').textContent.replace(/\\s+/g, ' '),
+    melodyCollected: document.querySelector('#hpMelodyMount .hp-seal').classList.contains('is-collected'),
+    melodyLabel: document.querySelector('#hpMelodyMount .hp-seal').getAttribute('aria-label'),
+    melodyText: document.querySelector('#hpMelodyMount .hp-seal').innerText.replace(/\s+/g, ' ').trim(),
     ribbonStatus: window.WinterRibbon.getState().status,
     coupon: HolidayPost.getSnapshot().coupon,
     anyModal: !!document.querySelector('.mt-modal.show, #photoModal.show')
   })`);
   check('fifth seal completes the set without opening anything automatically', complete.count === 5 && complete.overlayOpen === false && complete.anyModal === false && complete.coupon === null, complete);
   check('nav becomes 有一封新信 with a gold sealed-envelope mark', complete.label === '有一封新信' && complete.ready && !complete.issued && complete.countHidden && complete.dotShown && complete.iconSealed, complete);
-  check('the inline seal reflects completion quietly and the music stays stopped', /Seal collected/.test(complete.melodyText) && /letter is waiting/.test(complete.melodyFull) && complete.ribbonStatus !== 'playing', complete);
+  check('the inline seal reflects completion quietly and the music stays stopped', complete.melodyCollected && complete.melodyLabel === '旋律邮戳已收集' && complete.melodyText === '' && complete.ribbonStatus !== 'playing', complete);
   await desktop.eval(`document.activeElement && document.activeElement.blur && document.activeElement.blur()`);
   await sleep(120);
-  await desktop.shot('desktop-09-complete-nav.png');
+  await desktop.shot('desktop-14-complete-nav.png');
 
   section('Desktop: complete passport (5 / 5)');
   await click(desktop, '#hpNavEntry');
@@ -530,19 +667,23 @@ try {
   await desktop.waitFor(`HolidayPost.getSnapshot().overlay.stage === 'passport'`, 1500);
   await sleep(650);
   const pass5 = await desktop.eval(`({
+    heading: document.getElementById('hpPassportTitle').textContent,
+    eyebrow: document.querySelector('.hp-passport__masthead .hp-eyebrow').textContent,
     collected: document.querySelectorAll('#hpPassport .hp-slot.is-collected').length,
     slots: document.querySelectorAll('#hpPassport .hp-slot').length,
+    names: Array.from(document.querySelectorAll('#hpPassport .hp-slot.is-collected .hp-slot__name')).map(e => e.textContent),
     litEdges: document.querySelectorAll('.hp-chart__edge-lit.is-on').length,
     heartComplete: document.querySelector('.hp-chart__heart')?.classList.contains('is-complete'),
-    status: document.getElementById('hpChartStatus').textContent,
-    statusComplete: document.getElementById('hpChartStatus').classList.contains('is-complete'),
-    progress: document.querySelector('.hp-page--right .hp-page__running span:last-child').textContent.trim(),
-    goLabel: document.getElementById('hpGoPostOffice')?.textContent.replace(/\\s+/g, ' ').trim()
+    progress: document.querySelector('.hp-star-count').textContent,
+    completeLine: document.querySelector('.hp-complete-line')?.textContent,
+    goLabel: document.getElementById('hpGoPostOffice')?.textContent.replace(/\s+/g, ' ').trim(),
+    syncLabel: document.getElementById('hpSyncNote').textContent,
+    oldCopy: /Your little collection is complete|Go to the little post office|Every line has found its place|Back to our little world|Five little seals, one special delivery/i.test(document.getElementById('hpPassport').textContent)
   })`);
-  check('5 / 5 passport fills every slot and completes the five-line star', pass5.collected === 5 && pass5.slots === 5 && pass5.litEdges === 5 && pass5.heartComplete && pass5.progress === '5 / 5', pass5);
-  check('completion line reads exactly: Your little collection is complete.', pass5.status === 'Your little collection is complete.' && pass5.statusComplete, pass5.status);
-  check('complete passport offers the post office button', /Go to the little post office/.test(pass5.goLabel || ''), pass5.goLabel);
-  await desktop.shot('desktop-10-passport-5of5.png');
+  check('5 / 5 passport fills every slot with 01 记忆 through 05 旋律 and completes the five-line star', pass5.heading === '节日邮册' && pass5.eyebrow === 'THE LITTLE HOLIDAY POST' && pass5.collected === 5 && pass5.slots === 5 && pass5.names.join('|') === '记忆|心愿|日常|珍藏|旋律' && pass5.litEdges === 5 && pass5.heartComplete && pass5.progress === '5 / 5' && !pass5.oldCopy, pass5);
+  check('complete passport reads 集齐了。 and offers 去邮局 →', pass5.completeLine === '集齐了。' && pass5.goLabel === '去邮局 →', pass5);
+  check('sync stays a small badge when complete', pass5.syncLabel === '本机保存', pass5.syncLabel);
+  await desktop.shot('desktop-15-passport-5of5.png');
   await click(desktop, '#hpGoPostOffice');
   await desktop.waitFor(`HolidayPost.getSnapshot().overlay.stage === 'postoffice'`, 1500);
   await sleep(650);
@@ -550,69 +691,88 @@ try {
   section('Desktop: sealed envelope');
   const env = await desktop.eval(`({
     stage: HolidayPost.getSnapshot().overlay.stage,
+    eyebrow: document.querySelector('.hp-po-head .hp-eyebrow').textContent,
     title: document.getElementById('hpPoTitle').textContent,
-    sub: document.querySelector('.hp-po-sub').textContent,
+    hasSub: !!document.querySelector('.hp-po-sub'), hasNote: !!document.getElementById('hpPoNote'),
+    sheetTitle: document.querySelector('.hp-env__sheet-title').textContent,
+    sheetBrand: !!document.querySelector('.hp-env__sheet-brand'),
     to: document.querySelector('.hp-env__to').textContent,
     from: document.querySelector('.hp-env__from').textContent,
     opening: HolidayPost.getSnapshot().overlay.opening,
     openingClass: document.getElementById('hpEnv').classList.contains('is-opening'),
     button: document.getElementById('hpOpenLetter').textContent.trim(),
-    coupon: HolidayPost.getSnapshot().coupon,
-    flapTransform: getComputedStyle(document.querySelector('.hp-env__flap')).transform
+    look: document.getElementById('hpLookPassport').textContent.replace(/\s+/g, ' ').trim(),
+    coupon: HolidayPost.getSnapshot().coupon
   })`);
-  check('unopened envelope shows A Special Delivery, For someone special., and the recipient address', env.stage === 'postoffice' && env.title === 'A Special Delivery' && env.sub === 'For someone special.' && env.to === 'For 狗狗雅' && env.from === 'from 羊羊金', env);
-  check('envelope stays sealed with Open your letter until the user acts; no coupon issued yet', env.opening === false && !env.openingClass && env.button === 'Open your letter' && env.coupon === null, env);
-  await desktop.shot('desktop-11-envelope.png');
+  check('unopened envelope reads 有一封新信 / THE LITTLE HOLIDAY POST with 给 狗狗雅 and 羊羊金 寄', env.stage === 'postoffice' && env.eyebrow === 'THE LITTLE HOLIDAY POST' && env.title === '有一封新信' && !env.hasSub && !env.hasNote && env.to === '给 狗狗雅' && env.from === '羊羊金 寄', env);
+  check('the inner sheet carries only the crest and A Gift for You', env.sheetTitle === 'A Gift for You' && !env.sheetBrand, env);
+  check('envelope waits with button 拆信 and link ← 翻翻邮册 until the user acts; no coupon issued yet', env.opening === false && !env.openingClass && env.button === '拆信' && env.look === '← 翻翻邮册' && env.coupon === null, env);
+  await desktop.shot('desktop-16-envelope.png');
 
   section('Desktop: opening the letter & issuing the certificate');
   await click(desktop, '#hpOpenLetter');
   await sleep(120);
-  const openingNow = await desktop.eval(`({ opening: HolidayPost.getSnapshot().overlay.opening, envClass: document.getElementById('hpEnv').classList.contains('is-opening'), coupon: HolidayPost.getSnapshot().coupon, btn: document.getElementById('hpOpenLetter').textContent })`);
-  check('clicking Open your letter starts the seal-and-flap reveal and issues exactly one reference', openingNow.opening === true && openingNow.envClass === true && !!openingNow.coupon && /^LHP-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(openingNow.coupon.referenceNumber) && openingNow.coupon.status === 'issued' && openingNow.coupon.recipientId === 'her', openingNow);
+  const openingNow = await desktop.eval(`({ opening: HolidayPost.getSnapshot().overlay.opening, envClass: document.getElementById('hpEnv').classList.contains('is-opening'), coupon: HolidayPost.getSnapshot().coupon, btn: document.getElementById('hpOpenLetter').textContent.trim(), btnDisabled: document.getElementById('hpOpenLetter').disabled, btnOpacity: getComputedStyle(document.getElementById('hpOpenLetter')).opacity })`);
+  check('clicking 拆信 starts the seal-and-flap reveal, dims but keeps the label, and issues exactly one reference', openingNow.opening === true && openingNow.envClass === true && openingNow.btn === '拆信' && openingNow.btnDisabled === true && !!openingNow.coupon && /^LHP-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(openingNow.coupon.referenceNumber) && openingNow.coupon.status === 'issued' && openingNow.coupon.recipientId === 'her', openingNow);
   await sleep(520);
-  await desktop.shot('desktop-12-envelope-opening.png');
+  await desktop.shot('desktop-17-envelope-opening.png');
   const refFirst = openingNow.coupon.referenceNumber;
   await desktop.waitFor(`HolidayPost.getSnapshot().overlay.stage === 'certificate'`, 3000, 50);
   await sleep(900);
   const certFront = await desktop.eval(`({
     stage: HolidayPost.getSnapshot().overlay.stage, face: HolidayPost.getSnapshot().overlay.face,
     flipped: document.getElementById('hpCert').classList.contains('is-back'),
-    brand: document.querySelector('.hp-face--front .hp-cert__brand').textContent.replace(/\\s+/g, ' ').trim(),
-    delivery: document.querySelector('.hp-face--front .hp-cert__delivery').textContent.trim(),
+    heading: document.getElementById('hpCertHeading').textContent,
+    topbarBack: document.getElementById('hpBackToEnvelope').textContent.replace(/\s+/g, ' ').trim(),
+    hasAside: !!document.querySelector('.hp-cert-topbar__aside'),
+    brand: document.querySelector('.hp-face--front .hp-cert__brand').textContent.replace(/\s+/g, ' ').trim(),
+    hasDelivery: !!document.querySelector('.hp-face--front .hp-cert__delivery'),
     title: document.querySelector('.hp-face--front .hp-cert__title').textContent,
     subtitle: document.querySelector('.hp-face--front .hp-cert__subtitle').textContent,
     micros: Array.from(document.querySelectorAll('.hp-face--front .hp-micro')).map(e => e.textContent.trim()),
     name: document.querySelector('.hp-face--front .hp-cert__name').textContent,
     sender: document.querySelector('.hp-face--front .hp-cert__sender').textContent,
-    giftNote: document.querySelector('.hp-face--front .hp-cert__gift-note').textContent.replace(/\\s+/g, ' ').trim(),
+    turn: document.querySelector('.hp-face--front .hp-cert__turn').textContent.replace(/\s+/g, ' ').trim(),
+    hasGiftNote: !!document.querySelector('.hp-face--front .hp-cert__gift-note'),
+    hasGiftCaption: !!document.querySelector('.hp-face--front .hp-cert__gift-caption'),
     hintTitle: document.querySelector('.hp-face--front .hp-scratch__hint-title').textContent,
-    hintZh: document.querySelector('.hp-face--front .hp-scratch__hint-zh').textContent,
+    hintEn: document.querySelector('.hp-face--front .hp-scratch__hint-en').textContent,
+    hasHintZh: !!document.querySelector('.hp-face--front .hp-scratch__hint-zh'),
     hintAriaHidden: document.querySelector('.hp-face--front .hp-scratch__hint').getAttribute('aria-hidden'),
+    hasTree: !!document.querySelector('.hp-face--front .hp-scratch__tree'),
     refs: [document.querySelector('.hp-face--front .hp-cert__foot span:first-child b').textContent.trim(), document.querySelector('.hp-face--front .hp-cert__stub-ref').textContent.trim()],
     issued: document.querySelector('.hp-face--front .hp-cert__foot span:last-child b').textContent.trim(),
-    segFront: document.querySelector('.hp-cert-controls [data-hp-face-btn="front"]').getAttribute('aria-pressed'),
-    segBack: document.querySelector('.hp-cert-controls [data-hp-face-btn="back"]').getAttribute('aria-pressed'),
-    printLabel: document.getElementById('hpPrintBtn').textContent.replace(/\\s+/g, ' ').trim(),
+    stubEdition: document.querySelector('.hp-face--front .hp-cert__stub-edition').textContent.trim(),
+    stubBrand: document.querySelector('.hp-face--front .hp-cert__stub-brand').textContent.trim(),
+    stubKicker: !!document.querySelector('.hp-face--front .hp-cert__stub-kicker'),
+    stubChart: !!document.querySelector('.hp-face--front .hp-cert__stub-chart'),
+    segFront: document.querySelector('.hp-cert-controls [data-hp-face-btn="front"]').textContent.trim(),
+    segBack: document.querySelector('.hp-cert-controls [data-hp-face-btn="back"]').textContent.trim(),
+    printLabel: document.getElementById('hpPrintBtn').textContent.replace(/\s+/g, ' ').trim(),
     backInert: document.querySelector('.hp-face--back').hasAttribute('inert'),
     frontAriaHidden: document.querySelector('.hp-face--front').getAttribute('aria-hidden'),
     navLabel: document.querySelector('#hpNavEntry .hp-nav-label').textContent,
     navIssued: document.getElementById('hpNavEntry').classList.contains('is-issued'),
     navReady: document.getElementById('hpNavEntry').classList.contains('is-ready'),
     status: HolidayPost.getSnapshot().coupon.status,
-    ref: HolidayPost.getSnapshot().coupon.referenceNumber
+    ref: HolidayPost.getSnapshot().coupon.referenceNumber,
+    frontText: document.querySelector('.hp-face--front').innerText.replace(/\s+/g, ' ')
   })`);
   check('envelope reveal lands on the certificate front', certFront.stage === 'certificate' && certFront.face === 'front' && !certFront.flipped && certFront.backInert === true && certFront.frontAriaHidden === null, certFront);
-  check('certificate front carries all required headings and labels', certFront.brand === '✦ THE LITTLE HOLIDAY POST' && certFront.delivery === 'SPECIAL DELIVERY · NO. 001' && certFront.title === 'A Gift for You' && certFront.subtitle === 'CHRISTMAS & NEW YEAR GIFT CERTIFICATE' && ['PRESENTED TO', 'FROM', 'YOUR LITTLE SURPRISE'].every(t => certFront.micros.includes(t)), certFront);
-  check('recipient, sender and the hidden Little Christmas Tree hint are rendered correctly', certFront.name === '狗狗雅' && certFront.sender === '羊羊金' && certFront.hintTitle === 'Little Christmas Tree' && certFront.hintZh === '小圣诞树' && certFront.hintAriaHidden === 'true' && /especially for you/.test(certFront.giftNote), certFront);
-  check('reference number is generated once and matches the state everywhere on the front', certFront.ref === refFirst && certFront.refs.length === 2 && certFront.refs.every(r => r === refFirst), certFront.refs);
-  const concatFront = [certFront.title, certFront.subtitle, certFront.giftNote, certFront.issued, certFront.hintTitle, certFront.hintZh].join(' | ');
+  check('certificate top bar shows ← 回到信封 and the edition name 冬日礼物券 without right-hand copy', certFront.heading === '冬日礼物券' && certFront.topbarBack === '← 回到信封' && !certFront.hasAside, certFront);
+  check('certificate front carries THE LITTLE HOLIDAY POST, A Gift for You and 圣诞 · 新年礼物券 without old English labels', certFront.brand === '✦ THE LITTLE HOLIDAY POST' && !certFront.hasDelivery && certFront.title === 'A Gift for You' && certFront.subtitle === '圣诞 · 新年礼物券' && certFront.micros.join('|') === '赠予|来自|你的小惊喜', certFront);
+  check('certificate names 狗狗雅 / 羊羊金 and offers 看兑换说明 ↻', certFront.name === '狗狗雅' && certFront.sender === '羊羊金' && certFront.turn === '看兑换说明 ↻' && !certFront.hasGiftNote && !certFront.hasGiftCaption, certFront);
+  check('certificate front footer shows the reference and Chinese issue date', certFront.ref === refFirst && certFront.refs.length === 2 && certFront.refs.every(r => r === refFirst) && /^\d{4}年\d{1,2}月\d{1,2}日$/.test(certFront.issued), certFront);
+  check('tear-off stub reads THE LITTLE HOLIDAY POST, 冬日限定 and the reference with no kicker', certFront.stubBrand === 'THE LITTLE HOLIDAY POST' && certFront.stubEdition === '冬日限定' && certFront.stubChart && !certFront.stubKicker && certFront.refs[1] === refFirst, certFront);
+  const concatFront = [certFront.title, certFront.subtitle, certFront.issued, certFront.hintTitle, certFront.hintEn, certFront.stubEdition].join(' | ');
   check('no blank placeholders or invented amounts appear on the certificate', !/\[|\]|\$|¥|￥|%|discount|cash|off\b/i.test(concatFront), concatFront);
-  check('controls expose View front, View redemption details and Print / Save as PDF', certFront.segFront === 'true' && certFront.segBack === 'false' && certFront.printLabel === 'Print / Save as PDF', certFront);
-  check('nav reflects issued (not new-mail) state and coupon status is issued, not redeemed', certFront.navLabel === '节日邮局' && certFront.navIssued && !certFront.navReady && certFront.status === 'issued', certFront);
+  check('no removed English copy remains on the front', !/SPECIAL DELIVERY|CHRISTMAS & NEW YEAR|PRESENTED TO|YOUR LITTLE SURPRISE|RUB THE GOLD|A LITTLE HINT|especially for you|A little something|A little hint/i.test(certFront.frontText), certFront.frontText.slice(0, 300));
+  check('controls expose 看正面, 看兑换说明 and 打印 / 存为 PDF', certFront.segFront === '看正面' && certFront.segBack === '看兑换说明' && certFront.printLabel === '打印 / 存为 PDF', certFront);
+  check('nav reflects issued state and coupon stays issued, not redeemed', certFront.navLabel === '节日邮局' && certFront.navIssued && !certFront.navReady && certFront.status === 'issued', certFront);
   const frontFit = await desktop.eval(fitCheckScript('.hp-face--front'));
   check('desktop certificate front text fits inside the paper', frontFit.bad.length === 0, frontFit);
 
-  section('Desktop: realistic scratch-off foil → Little Christmas Tree');
+  section('Desktop: realistic scratch-off foil → 小圣诞树');
   const scratch0 = await desktop.eval(`(() => {
     const b = document.getElementById('hpScratch'); const c = b && b.querySelector('.hp-scratch__foil'); const hint = b && b.querySelector('.hp-scratch__hint');
     const cr = c ? c.getBoundingClientRect() : null; const sr = b ? b.getBoundingClientRect() : null; const cs = c ? getComputedStyle(c) : null;
@@ -622,17 +782,16 @@ try {
       hasCanvas: !!c, canvasPx: c ? [c.width, c.height] : null, canvasBox: cr ? [cr.width, cr.height].map(v => Math.round(v * 10) / 10) : null,
       insideCard: !!(cr && sr && cr.left >= sr.left - 1 && cr.right <= sr.right + 1 && cr.top >= sr.top - 1 && cr.bottom <= sr.bottom + 1),
       hintAriaHidden: hint && hint.getAttribute('aria-hidden'), hintTitle: b && b.querySelector('.hp-scratch__hint-title').textContent,
-      hasTree: !!(b && b.querySelector('.hp-scratch__tree')), cursor: cs ? cs.cursor : null, touchAction: cs ? cs.touchAction : null,
-      captionBefore: getComputedStyle(document.querySelector('.hp-gift-copy--before')).display,
-      captionAfter: getComputedStyle(document.querySelector('.hp-gift-copy--after')).display,
+      hintEn: b && b.querySelector('.hp-scratch__hint-en').textContent, hasTree: !!(b && b.querySelector('.hp-scratch__tree')),
+      cursor: cs ? cs.cursor : null, touchAction: cs ? cs.touchAction : null,
       help: document.getElementById('hpScratchHelp') && document.getElementById('hpScratchHelp').textContent,
       couponScratch: HolidayPost.getSnapshot().coupon.scratchRevealed
     };
   })()`);
-  check('certificate front presents a real focusable scratch-off card with a painted foil canvas', scratch0.exists && scratch0.tag === 'BUTTON' && scratch0.label === 'Scratch the gold foil to reveal your gift hint.' && scratch0.describedby === 'hpScratchHelp' && scratch0.ariaDisabled === null && scratch0.revealedClass === false && scratch0.hasCanvas && scratch0.canvasPx[0] > 250 && scratch0.canvasPx[1] > 100 && scratch0.insideCard, scratch0);
-  check('the hint is fully painted underneath the foil but hidden from assistive tech until scratched', scratch0.hintTitle === 'Little Christmas Tree' && scratch0.hintAriaHidden === 'true' && scratch0.hasTree && scratch0.couponScratch === false, scratch0);
-  check('foil offers a coin cursor, native touch-action none and the pre-reveal instruction', /url\(/.test(scratch0.cursor || '') && scratch0.touchAction === 'none' && scratch0.captionBefore !== 'none' && scratch0.captionAfter === 'none' && /press Enter or Space/.test(scratch0.help || ''), scratch0);
-  await desktop.shot('desktop-13-certificate-front-foil.png');
+  check('certificate front presents a real focusable scratch-off card with a painted foil canvas', scratch0.exists && scratch0.tag === 'BUTTON' && scratch0.label === '刮开金箔，看看你的小惊喜。' && scratch0.describedby === 'hpScratchHelp' && scratch0.ariaDisabled === null && scratch0.revealedClass === false && scratch0.hasCanvas && scratch0.canvasPx[0] > 250 && scratch0.canvasPx[1] > 100 && scratch0.insideCard, scratch0);
+  check('the hint underneath is 小圣诞树 / Little Christmas Tree, painted but hidden from assistive tech until scratched', scratch0.hintTitle === '小圣诞树' && scratch0.hintEn === 'Little Christmas Tree' && scratch0.hintAriaHidden === 'true' && scratch0.hasTree && scratch0.couponScratch === false, scratch0);
+  check('foil offers a coin cursor, native touch-action none and the Chinese keyboard instruction', /url\(/.test(scratch0.cursor || '') && scratch0.touchAction === 'none' && /按回车或空格/.test(scratch0.help || ''), scratch0);
+  await desktop.shot('desktop-18-certificate-front-foil.png');
 
   const foilRect = await scratchRect(desktop);
   await scratchByMouse(desktop, foilRect, [0.22, 0.4], { step: 10, settle: 190 });
@@ -640,7 +799,7 @@ try {
   const clear1 = await foilClearFraction(desktop);
   check('a real pointer drag scratches the foil only along the stroke path (still veiled, below reveal threshold)', clear1 > 0.08 && clear1 < 0.45 && partial.revealed === false && partial.couponScratch === false && partial.canvasDisplay !== 'none', { clear1, partial });
   check('scratched foil leaves crumbs and a per-coupon partial snapshot for the session', partial.crumbs > 0 && partial.snapshot === true, partial);
-  await desktop.shot('desktop-14-certificate-scratching.png');
+  await desktop.shot('desktop-19-certificate-scratching.png');
 
   for (const rows of [[0.14, 0.3, 0.46, 0.62, 0.78], [0.2, 0.5, 0.8]]) {
     await scratchByMouse(desktop, foilRect, rows, { step: 9, settle: 150 });
@@ -654,19 +813,17 @@ try {
     const local = JSON.parse(localStorage.getItem('love_diary_holiday_post_v1:her') || 'null');
     return {
       revealedClass: b.classList.contains('is-revealed'), ariaDisabled: b.getAttribute('aria-disabled'), aria: b.getAttribute('aria-label'),
-      hintAriaHidden: hint.getAttribute('aria-hidden'), title: b.querySelector('.hp-scratch__hint-title').textContent, zh: b.querySelector('.hp-scratch__hint-zh').textContent,
+      hintAriaHidden: hint.getAttribute('aria-hidden'), title: b.querySelector('.hp-scratch__hint-title').textContent, en: b.querySelector('.hp-scratch__hint-en').textContent,
       canvasDisplay: c ? getComputedStyle(c).display : 'removed', couponScratch: HolidayPost.getSnapshot().coupon.scratchRevealed,
       localScratch: !!(local && local.coupon && local.coupon.scratchRevealed), snapshotGone: sessionStorage.getItem('love_diary_holiday_post_scratch_v1:her') === null,
-      captionBefore: getComputedStyle(document.querySelector('.hp-gift-copy--before')).display, captionAfter: getComputedStyle(document.querySelector('.hp-gift-copy--after')).display,
-      ref: HolidayPost.getSnapshot().coupon.referenceNumber, status: HolidayPost.getSnapshot().coupon.status
+      help: document.getElementById('hpScratchHelp').textContent, ref: HolidayPost.getSnapshot().coupon.referenceNumber, status: HolidayPost.getSnapshot().coupon.status
     };
   })()`);
-  check('completed scratch reveals Little Christmas Tree / 小圣诞树 and swaps the caption', scratchDone.revealedClass && scratchDone.hintAriaHidden === null && scratchDone.title === 'Little Christmas Tree' && scratchDone.zh === '小圣诞树' && scratchDone.captionBefore === 'none' && scratchDone.captionAfter !== 'none', scratchDone);
-  check('revealed card is disabled, removes the foil and persists scratchRevealed without changing the coupon', scratchDone.ariaDisabled === 'true' && scratchDone.aria === 'Gift hint revealed: Little Christmas Tree.' && scratchDone.canvasDisplay === 'none' && scratchDone.couponScratch && scratchDone.localScratch && scratchDone.snapshotGone && scratchDone.ref === refFirst && scratchDone.status === 'issued', scratchDone);
-  await desktop.shot('desktop-15-certificate-hint-revealed.png');
+  check('completed scratch reveals 小圣诞树 / Little Christmas Tree and updates the help text', scratchDone.revealedClass && scratchDone.hintAriaHidden === null && scratchDone.title === '小圣诞树' && scratchDone.en === 'Little Christmas Tree' && scratchDone.help === '小惊喜已揭晓。', scratchDone);
+  check('revealed card is disabled, removes the foil and persists scratchRevealed without changing the coupon', scratchDone.ariaDisabled === 'true' && scratchDone.aria === '小惊喜已揭晓：小圣诞树。' && scratchDone.canvasDisplay === 'none' && scratchDone.couponScratch && scratchDone.localScratch && scratchDone.snapshotGone && scratchDone.ref === refFirst && scratchDone.status === 'issued', scratchDone);
+  await desktop.shot('desktop-20-certificate-hint-revealed.png');
   const frontFitAfter = await desktop.eval(fitCheckScript('.hp-face--front'));
   check('revealed certificate front still fits inside the paper', frontFitAfter.bad.length === 0, frontFitAfter);
-
 
   section('Desktop: flipping to redemption details and back');
   await click(desktop, '.hp-face--front .hp-cert__turn');
@@ -677,51 +834,51 @@ try {
     viewportFace: document.getElementById('hpCertViewport').getAttribute('data-face'),
     frontInert: document.querySelector('.hp-face--front').hasAttribute('inert'),
     backAriaHidden: document.querySelector('.hp-face--back').getAttribute('aria-hidden'),
-    brand: document.querySelector('.hp-face--back .hp-cert__brand').textContent.replace(/\\s+/g, ' ').trim(),
-    delivery: document.querySelector('.hp-face--back .hp-cert__delivery').textContent.trim(),
+    brand: document.querySelector('.hp-face--back .hp-cert__brand').textContent.replace(/\s+/g, ' ').trim(),
+    hasDelivery: !!document.querySelector('.hp-face--back .hp-cert__delivery'),
     title: document.querySelector('.hp-face--back .hp-back__title').textContent,
-    who: document.querySelector('.hp-face--back .hp-back__who').textContent.replace(/\\s+/g, ' ').trim(),
-    lead: document.querySelector('.hp-face--back .hp-back__lead').textContent,
+    hasWho: !!document.querySelector('.hp-face--back .hp-back__who'), hasLead: !!document.querySelector('.hp-face--back .hp-back__lead'), hasClosing: !!document.querySelector('.hp-face--back .hp-back__closing'),
     micros: Array.from(document.querySelectorAll('.hp-face--back .hp-back__block .hp-micro')).map(e => e.textContent.trim()),
     texts: Array.from(document.querySelectorAll('.hp-face--back .hp-back__text')).map(e => e.textContent),
-    closing: document.querySelector('.hp-face--back .hp-back__closing').textContent,
-    foot: Array.from(document.querySelectorAll('.hp-face--back .hp-cert__foot span')).map(e => e.textContent.replace(/\\s+/g, ' ').trim()),
+    sealImgs: document.querySelectorAll('.hp-face--back .hp-back__seals-row img').length,
+    sealsText: Array.from(document.querySelectorAll('.hp-face--back .hp-back__seals-row img')).map(i => i.alt).join(''),
+    foot: Array.from(document.querySelectorAll('.hp-face--back .hp-cert__foot span')).map(e => e.textContent.replace(/\s+/g, ' ').trim()),
     segFront: document.querySelector('.hp-cert-controls [data-hp-face-btn="front"]').getAttribute('aria-pressed'),
     segBack: document.querySelector('.hp-cert-controls [data-hp-face-btn="back"]').getAttribute('aria-pressed'),
-    inCardBack: document.querySelector('.hp-face--back .hp-cert__turn').textContent.replace(/\\s+/g, ' ').trim(),
-    status: HolidayPost.getSnapshot().coupon.status
+    inCardBack: document.querySelector('.hp-face--back .hp-cert__turn').textContent.replace(/\s+/g, ' ').trim(),
+    status: HolidayPost.getSnapshot().coupon.status,
+    backText: document.querySelector('.hp-face--back').innerText.replace(/\s+/g, ' ')
   })`);
-  check('See redemption details flips the card to the back and inerts the front', certBack.face === 'back' && certBack.flipped && certBack.viewportFace === 'back' && certBack.frontInert === true && certBack.backAriaHidden === null, certBack);
-  check('back shows A Little Note, recipient/sender, and the default redemption instructions', certBack.title === 'A Little Note' && certBack.lead === 'This little ticket is yours.' && certBack.micros.join('|') === 'HOW TO REDEEM|VALID UNTIL' && certBack.texts[0] === 'Present this ticket to 羊羊金 when you\'re ready to receive your gift.', certBack);
-  check('back states no expiration and an issued-but-not-redeemed status', certBack.texts[1] === "No expiration — redeem whenever you're ready." && certBack.foot.some(t => /STATUS Issued · not yet redeemed/.test(t)) && /REFERENCE NO\./.test(certBack.foot[0]) && certBack.foot[0].includes(refFirst) && certBack.status === 'issued', certBack.foot);
-  check('segmented control switches to View redemption details and Back to front is present', certBack.segFront === 'false' && certBack.segBack === 'true' && /Back to front/.test(certBack.inCardBack), certBack);
+  check('看兑换说明 flips the card to the back and inerts the front', certBack.face === 'back' && certBack.flipped && certBack.viewportFace === 'back' && certBack.frontInert === true && certBack.backAriaHidden === null, certBack);
+  check('back shows only ✦ THE LITTLE HOLIDAY POST and 兑换说明 with 如何兑换 / 有效期', certBack.brand === '✦ THE LITTLE HOLIDAY POST' && !certBack.hasDelivery && certBack.title === '兑换说明' && !certBack.hasWho && !certBack.hasLead && !certBack.hasClosing && certBack.micros.join('|') === '如何兑换|有效期', certBack);
+  check('back uses the default Chinese redemption instructions and validity', certBack.texts[0] === '准备好领取礼物时，把这张券交给羊羊金。' && certBack.texts[1] === '长期有效，准备好了随时兑换。', certBack.texts);
+  check('back keeps the text-free row of five mini stamps, 编号 / 签发 foot and 翻回正面 ↺', certBack.sealImgs === 5 && certBack.sealsText === '' && certBack.foot.length === 2 && /^编号 /.test(certBack.foot[0]) && certBack.foot[0].includes(refFirst) && /^签发 /.test(certBack.foot[1]) && certBack.inCardBack === '翻回正面 ↺' && certBack.status === 'issued', certBack.foot);
+  check('back contains no removed English copy or fake status line', !/A LITTLE NOTE|A Little Note|This little ticket is yours|STATUS|Issued · not yet redeemed|No expiration|HOW TO REDEEM|VALID UNTIL|Back to front/i.test(certBack.backText), certBack.backText.slice(0, 300));
+  check('segmented control switches to 看兑换说明 and keeps 翻回正面 ↺', certBack.segFront === 'false' && certBack.segBack === 'true' && /翻回正面/.test(certBack.inCardBack), certBack);
   const backFit = await desktop.eval(fitCheckScript('.hp-face--back'));
   check('desktop certificate back text fits inside the paper', backFit.bad.length === 0, backFit);
-  await desktop.shot('desktop-16-certificate-back.png');
+  await desktop.shot('desktop-21-certificate-back.png');
 
-  // in-card Back to front returns and moves focus to the toolbar control
   await click(desktop, '.hp-cert__turn--back');
   await sleep(950);
   const backToFront = await desktop.eval(`({ face: HolidayPost.getSnapshot().overlay.face, focusFace: document.activeElement?.getAttribute('data-hp-face-btn'), focusInControls: !!document.activeElement?.closest('.hp-cert-controls'), scratchRevealed: document.getElementById('hpScratch').classList.contains('is-revealed'), hint: document.querySelector('.hp-scratch__hint-title').textContent })`);
-  check('Back to front returns to the front, keeps the revealed hint, and hands focus to the toolbar', backToFront.face === 'front' && backToFront.focusFace === 'front' && backToFront.focusInControls && backToFront.scratchRevealed && backToFront.hint === 'Little Christmas Tree', backToFront);
-  // toolbar switch back to back, then front
+  check('翻回正面 returns to the front, keeps the revealed hint, and hands focus to the toolbar', backToFront.face === 'front' && backToFront.focusFace === 'front' && backToFront.focusInControls && backToFront.scratchRevealed && backToFront.hint === '小圣诞树', backToFront);
   await click(desktop, '.hp-cert-controls [data-hp-face-btn="back"]');
   await sleep(900);
-  check('View redemption details control switches to the back', await desktop.eval(`HolidayPost.getSnapshot().overlay.face === 'back' && document.getElementById('hpCert').classList.contains('is-back')`));
+  check('看兑换说明 control switches to the back', await desktop.eval(`HolidayPost.getSnapshot().overlay.face === 'back' && document.getElementById('hpCert').classList.contains('is-back')`));
   await click(desktop, '.hp-cert-controls [data-hp-face-btn="front"]');
   await sleep(900);
-  check('View front control returns to the front', await desktop.eval(`HolidayPost.getSnapshot().overlay.face === 'front' && !document.getElementById('hpCert').classList.contains('is-back')`));
+  check('看正面 control returns to the front', await desktop.eval(`HolidayPost.getSnapshot().overlay.face === 'front' && !document.getElementById('hpCert').classList.contains('is-back')`));
 
-  section('Desktop: Print / Save as PDF');
-  const printFront = await desktop.eval(`(() => {
+  section('Desktop: 打印 / 存为 PDF');
+  await desktop.eval(`(() => {
     window.__printCalls = [];
     window.print = function () { window.__printCalls.push({ print: document.getElementById('holidayPostRoot').getAttribute('data-print'), face: document.getElementById('hpCertViewport').getAttribute('data-face'), overlayOpen: !document.getElementById('hpOverlay').hidden }); };
     return true;
   })()`);
   await click(desktop, '#hpPrintBtn');
   const pc = await desktop.eval(`window.__printCalls.slice()`);
-  check('Print / Save as PDF calls window.print with the print-ready certificate flag', pc.length === 1 && pc[0].print === 'cert' && pc[0].face === 'front', pc);
-  // print media emulation screenshot of front
+  check('打印 / 存为 PDF calls window.print with the print-ready certificate flag', pc.length === 1 && pc[0].print === 'cert' && pc[0].face === 'front', pc);
   await desktop.eval(`document.getElementById('holidayPostRoot').setAttribute('data-print', 'cert')`);
   await desktop.send('Emulation.setEmulatedMedia', { media: 'print' });
   await sleep(450);
@@ -732,7 +889,7 @@ try {
     return { frontVisible: vis('.hp-face--front'), backVisible: vis('.hp-face--back'), navVisible: vis('.nav-container'), passportVisible: vis('#hpPassport'), controlsVisible: vis('.hp-cert-controls'), topbarVisible: vis('.hp-cert-topbar'), closeVisible: vis('.hp-close'), backdropVisible: vis('.hp-backdrop'), foilVisible: !!(foil && getComputedStyle(foil).display !== 'none'), hintVisible: vis('.hp-scratch__hint-title'), cert: [cert.left, cert.top, cert.width, cert.height].map(Math.round), pageW: window.innerWidth, pageH: window.innerHeight };
   })()`);
   check('print media hides site chrome, backdrop, topbar and controls; only the front face with revealed hint remains', printLayout.frontVisible && !printLayout.backVisible && !printLayout.navVisible && !printLayout.passportVisible && !printLayout.controlsVisible && !printLayout.topbarVisible && !printLayout.backdropVisible && printLayout.hintVisible && !printLayout.foilVisible, printLayout);
-  await desktop.shot('desktop-17-print-front.png');
+  await desktop.shot('desktop-22-print-front.png');
   async function pdfFor(file) {
     const r = await desktop.send('Page.printToPDF', { printBackground: true, preferCSSPageSize: true });
     const buf = Buffer.from(r.data, 'base64');
@@ -743,7 +900,6 @@ try {
   }
   const pdfFront = await pdfFor('gift-certificate-front.pdf');
   check('printed front PDF is exactly one page', pdfFront.pages === 1 && pdfFront.bytes > 8000, pdfFront);
-  // back print
   await desktop.send('Emulation.setEmulatedMedia', { media: '' });
   await desktop.eval(`document.getElementById('holidayPostRoot').removeAttribute('data-print')`);
   await sleep(200);
@@ -754,7 +910,7 @@ try {
   await sleep(400);
   const printBack = await desktop.eval(`({ frontVisible: getComputedStyle(document.querySelector('.hp-face--front')).display !== 'none', backVisible: getComputedStyle(document.querySelector('.hp-face--back')).display !== 'none' })`);
   check('print media shows only the back face when redemption details are on screen', printBack.backVisible && !printBack.frontVisible, printBack);
-  await desktop.shot('desktop-18-print-back.png');
+  await desktop.shot('desktop-23-print-back.png');
   const pdfBack = await pdfFor('gift-certificate-back.pdf');
   check('printed back PDF is exactly one page', pdfBack.pages === 1 && pdfBack.bytes > 8000, pdfBack);
   await desktop.send('Emulation.setEmulatedMedia', { media: '' });
@@ -781,24 +937,27 @@ try {
   await desktop.waitFor(`HolidayPost.getSnapshot().sync !== 'connecting'`, 5000);
   await click(desktop, '#hpNavEntry');
   await sleep(600);
-  const reloadEnv = await desktop.eval(`({ stage: HolidayPost.getSnapshot().overlay.stage, note: document.getElementById('hpPoNote').textContent, ref: HolidayPost.getSnapshot().coupon.referenceNumber })`);
-  check('after reload the issued letter waits at the sealed envelope with the same reference', reloadEnv.stage === 'postoffice' && /waiting just where you left it/.test(reloadEnv.note) && reloadEnv.ref === refFirst, reloadEnv);
+  const reloadEnv = await desktop.eval(`({ stage: HolidayPost.getSnapshot().overlay.stage, title: document.getElementById('hpPoTitle').textContent, hasNote: !!document.getElementById('hpPoNote'), ref: HolidayPost.getSnapshot().coupon.referenceNumber })`);
+  check('after reload the issued letter waits at the sealed envelope with the same reference', reloadEnv.stage === 'postoffice' && reloadEnv.title === '有一封新信' && !reloadEnv.hasNote && reloadEnv.ref === refFirst, reloadEnv);
   await click(desktop, '#hpOpenLetter');
   await desktop.waitFor(`HolidayPost.getSnapshot().overlay.stage === 'certificate'`, 3000, 50);
   await sleep(700);
   check('reopening the letter keeps the original reference and status (no re-issuing)', await desktop.eval(`(() => { const s = HolidayPost.getSnapshot(); const refs = [document.querySelector('.hp-face--front .hp-cert__foot span:first-child b').textContent.trim(), document.querySelector('.hp-face--front .hp-cert__stub-ref').textContent.trim()]; return s.coupon.referenceNumber === ${JSON.stringify(refFirst)} && s.coupon.status === 'issued' && refs.every(r => r === ${JSON.stringify(refFirst)}); })()`));
   const scratchReload = await desktop.eval(`(() => { const b = document.getElementById('hpScratch'); return { revealedClass: b.classList.contains('is-revealed'), hasCanvas: !!b.querySelector('.hp-scratch__foil'), ariaDisabled: b.getAttribute('aria-disabled'), aria: b.getAttribute('aria-label'), hintAriaHidden: b.querySelector('.hp-scratch__hint').getAttribute('aria-hidden'), title: b.querySelector('.hp-scratch__hint-title').textContent, couponScratch: HolidayPost.getSnapshot().coupon.scratchRevealed, localScratch: !!(JSON.parse(localStorage.getItem('love_diary_holiday_post_v1:her') || 'null')?.coupon?.scratchRevealed) }; })()`);
-  check('after reload the scratched hint stays revealed and no fresh foil is laid over it', scratchReload.revealedClass && !scratchReload.hasCanvas && scratchReload.ariaDisabled === 'true' && scratchReload.aria === 'Gift hint revealed: Little Christmas Tree.' && scratchReload.hintAriaHidden === null && scratchReload.title === 'Little Christmas Tree' && scratchReload.couponScratch && scratchReload.localScratch, scratchReload);
-  await desktop.shot('desktop-16b-certificate-after-reload.png');
+  check('after reload the scratched hint stays revealed and no fresh foil is laid over it', scratchReload.revealedClass && !scratchReload.hasCanvas && scratchReload.ariaDisabled === 'true' && scratchReload.aria === '小惊喜已揭晓：小圣诞树。' && scratchReload.hintAriaHidden === null && scratchReload.title === '小圣诞树' && scratchReload.couponScratch && scratchReload.localScratch, scratchReload);
+  await desktop.shot('desktop-24-certificate-after-reload.png');
   // collected seals remain disabled after reload
   await click(desktop, '#hpClose');
   await sleep(450);
+  await desktop.eval(sampleDataScript);
+  await sleep(300);
   await desktop.eval(`window.showPage('photos')`);
   await sleep(700);
-  await desktop.eval(`window.openPhotoModal(1)`);
+  await desktop.eval(`window.openPhotoModal(0)`);
   await sleep(500);
-  const memPersist = await desktop.eval(`(() => { const b = document.querySelector('#hpPhotoMount .hp-seal'); return { cls: b.className, disabled: b.getAttribute('aria-disabled'), text: b.innerText.replace(/\\s+/g, ' ') }; })()`);
-  check('after reload the photo seal is still collected and disabled', /is-collected/.test(memPersist.cls) && memPersist.disabled === 'true' && /Seal collected/.test(memPersist.text), memPersist);
+  await click(desktop, '#hpPhotoFlip'); await sleep(650);
+  const memPersist = await desktop.eval(`(() => { const b = document.querySelector('#hpPhotoMount .hp-seal'); return { cls: b.className, disabled: b.getAttribute('aria-disabled'), label: b.getAttribute('aria-label'), text: b.innerText.trim(), backHidden: document.getElementById('hpPhotoBack').hidden }; })()`);
+  check('after reload the photo seal is still collected and disabled on the flipped photo back', !memPersist.backHidden && /is-collected/.test(memPersist.cls) && memPersist.disabled === 'true' && memPersist.label === '记忆邮戳已收集' && memPersist.text === '', memPersist);
   await click(desktop, '#hpPhotoMount .hp-seal');
   await sleep(150);
   check('clicking a persisted seal still does not recount', await desktop.eval(`Object.keys(HolidayPost.getSnapshot().stamps).length === 5`));
@@ -823,7 +982,7 @@ try {
   // sender pages show no seals
   await desktop.eval(`window.showPage('photos')`); await sleep(700);
   await desktop.eval(`window.openPhotoModal(0)`); await sleep(400);
-  await desktop.shot('desktop-19-sender-view.png');
+  await desktop.shot('desktop-25-sender-view.png');
   const senderSeals = await desktop.eval(`({ photo: !!document.querySelector('#hpPhotoMount .hp-seal'), wish: !!document.querySelector('#hpWishMount .hp-seal'), keepsake: !!document.querySelector('#hpKeepsakeMount .hp-seal') })`);
   await desktop.eval(`window.closePhotoModal()`); await sleep(300);
   await desktop.eval(`window.showPage('wishes')`); await sleep(800);
@@ -860,16 +1019,16 @@ try {
   await click(desktop, '#hpOpenLetter');
   await desktop.waitFor(`HolidayPost.getSnapshot().overlay.stage === 'certificate'`, 3000, 50);
   await sleep(800);
-  const customFront = await desktop.eval(`({ hint: document.querySelector('.hp-face--front .hp-scratch__hint-title').textContent, hintZh: document.querySelector('.hp-face--front .hp-scratch__hint-zh').textContent, issued: document.querySelector('.hp-face--front .hp-cert__foot span:last-child b').textContent.trim(), head: document.getElementById('hpCertHeading').textContent, body: document.getElementById('hpCertStage').textContent.replace(/\\s+/g, ' '), scratchRevealed: document.getElementById('hpScratch').classList.contains('is-revealed'), ref: HolidayPost.getSnapshot().coupon.referenceNumber })`);
+  const customFront = await desktop.eval(`({ hint: document.querySelector('.hp-face--front .hp-scratch__hint-title').textContent, hintEn: document.querySelector('.hp-face--front .hp-scratch__hint-en').textContent, issued: document.querySelector('.hp-face--front .hp-cert__foot span:last-child b').textContent.trim(), head: document.getElementById('hpCertHeading').textContent, body: document.getElementById('hpCertStage').textContent.replace(/\\s+/g, ' '), scratchRevealed: document.getElementById('hpScratch').classList.contains('is-revealed'), ref: HolidayPost.getSnapshot().coupon.referenceNumber })`);
   await click(desktop, '.hp-cert-controls [data-hp-face-btn="back"]');
   await sleep(950);
   const customBack = await desktop.eval(`({ texts: Array.from(document.querySelectorAll('.hp-face--back .hp-back__text')).map(e => e.textContent), ref: HolidayPost.getSnapshot().coupon.referenceNumber })`);
-  check('gift hint stays Little Christmas Tree / 小圣诞树 (no gift config needed); edition name updates above the certificate', customFront.hint === 'Little Christmas Tree' && customFront.hintZh === '小圣诞树' && customFront.head === custom.editionName && customFront.scratchRevealed && !/A Little Winter Surprise/.test(customFront.body), customFront);
-  check('custom redemption instructions, expiry text and issue date render verbatim', customBack.texts[0] === custom.redemptionInstructions && customBack.texts[1] === custom.expiryText && customFront.issued === 'CHRISTMAS 2026', { customFront, customBack });
+  check('gift hint stays 小圣诞树 / Little Christmas Tree (no gift config needed); edition name updates above the certificate', customFront.hint === '小圣诞树' && customFront.hintEn === 'Little Christmas Tree' && customFront.head === custom.editionName && customFront.scratchRevealed && !/A Little Winter Surprise/.test(customFront.body), customFront);
+  check('custom redemption instructions, expiry text and issue date render verbatim', customBack.texts[0] === custom.redemptionInstructions && customBack.texts[1] === custom.expiryText && customFront.issued === 'Christmas 2026', { customFront, customBack });
   check('changing copy never regenerates the persisted reference', customFront.ref === refFirst && customBack.ref === refFirst, { a: customFront.ref, b: customBack.ref });
-  await desktop.shot('desktop-20-custom-back.png');
+  await desktop.shot('desktop-26-custom-back.png');
   await click(desktop, '.hp-cert-controls [data-hp-face-btn="front"]'); await sleep(900);
-  await desktop.shot('desktop-21-custom-front.png');
+  await desktop.shot('desktop-27-custom-front.png');
   // enabled:false disables everything cleanly
   await desktop.eval(`(() => { window.HOLIDAY_GIFT_CONFIG = Object.assign({}, window.HOLIDAY_GIFT_CONFIG, { enabled: false }); HolidayPost.syncIdentity(); })()`);
   await sleep(450);
@@ -909,6 +1068,7 @@ try {
   // memory
   await cloudSim.eval(`window.showPage('photos')`); await sleep(1400);
   await cloudSim.eval(`window.openPhotoModal(0)`); await sleep(650);
+  await click(cloudSim, '#hpPhotoFlip'); await sleep(650);
   await click(cloudSim, '#hpPhotoMount .hp-seal');
   await cloudSim.waitFor(`HolidayPost.getSnapshot().stamps.memory > 0`, 1500);
   await sleep(800);
@@ -917,21 +1077,25 @@ try {
   await cloudSim.eval(`window.closePhotoModal()`); await sleep(350);
   // wish
   await cloudSim.eval(`window.showPage('wishes')`); await sleep(1400);
+  await click(cloudSim, '#hpWishFlip'); await sleep(700);
   await click(cloudSim, '#hpWishMount .hp-seal'); await sleep(850);
   // ritual
   await cloudSim.eval(`window.showPage('milktea')`); await sleep(1400);
   await cloudSim.eval(`window.openMtDetail(0)`); await sleep(750);
+  await realClick(cloudSim, '#hpCoasterPull', { bottom: true }); await sleep(700);
   await click(cloudSim, '#hpMilkTeaMount .hp-seal'); await sleep(850);
   await cloudSim.eval(`window.closeMtModal()`); await sleep(400);
   // keepsake
   await cloudSim.eval(`window.showPage('achievements')`); await sleep(1400);
+  await realClick(cloudSim, '#hpKeepsakeMount .hp-peek__pull'); await sleep(700);
   await click(cloudSim, '#hpKeepsakeMount .hp-seal'); await sleep(850);
   // melody
   await cloudSim.eval(`window.showPage('christmas')`); await sleep(1600);
   await click(cloudSim, '.tou-index-item--music'); await sleep(1600);
+  await realClick(cloudSim, '#hpMelodyMount .hp-peek__pull'); await sleep(700);
   await click(cloudSim, '#hpMelodyMount .hp-seal'); await sleep(950);
-  const cloudFive = await cloudSim.eval(`({ count: Object.keys(window.__mockCloud.stamps).length, ids: Object.keys(window.__mockCloud.stamps).sort(), coupon: window.__mockCloud.coupon, navReady: document.getElementById('hpNavEntry').classList.contains('is-ready'), localCoupon: HolidayPost.getSnapshot().coupon })`);
-  check('all five seals exist as separate cloud stamp docs and no coupon exists before opening the letter', cloudFive.count === 5 && cloudFive.ids.join(',') === 'keepsake,melody,memory,ritual,wish' && cloudFive.coupon === null && cloudFive.localCoupon === null && cloudFive.navReady, cloudFive);
+  const cloudFive = await cloudSim.eval(`({ count: Object.keys(window.__mockCloud.stamps).length, ids: Object.keys(window.__mockCloud.stamps).sort(), coupon: window.__mockCloud.coupon, navReady: document.getElementById('hpNavEntry').classList.contains('is-ready'), localCoupon: HolidayPost.getSnapshot().coupon, label: document.querySelector('#hpNavEntry .hp-nav-label').textContent })`);
+  check('all five seals exist as separate cloud stamp docs and no coupon exists before opening the letter', cloudFive.count === 5 && cloudFive.ids.join(',') === 'keepsake,melody,memory,ritual,wish' && cloudFive.coupon === null && cloudFive.localCoupon === null && cloudFive.navReady && cloudFive.label === '有一封新信', cloudFive);
   await cloudSim.eval(`document.activeElement && document.activeElement.blur && document.activeElement.blur()`);
 
   await click(cloudSim, '#hpNavEntry');
@@ -950,15 +1114,15 @@ try {
   await cloudSim.press('Enter');
   const autoReveal = await cloudSim.waitFor(`HolidayPost.getSnapshot().coupon.scratchRevealed === true`, 2500, 40);
   await sleep(350);
-  const cloudReveal = await cloudSim.eval(`({ couponScratch: HolidayPost.getSnapshot().coupon.scratchRevealed, domRevealed: document.getElementById('hpScratch').classList.contains('is-revealed'), cloudScratch: window.__mockCloud.coupon && window.__mockCloud.coupon.scratchRevealed, aria: document.getElementById('hpScratch').getAttribute('aria-label'), hintAriaHidden: document.querySelector('.hp-scratch__hint').getAttribute('aria-hidden'), hint: document.querySelector('.hp-scratch__hint-title').textContent, ref: HolidayPost.getSnapshot().coupon.referenceNumber, cloudRef: window.__mockCloud.coupon && window.__mockCloud.coupon.referenceNumber })`);
-  check('keyboard Enter auto-scratches the foil to reveal Little Christmas Tree and syncs scratchRevealed on the same coupon', autoReveal && cloudReveal.couponScratch && cloudReveal.domRevealed && cloudReveal.cloudScratch === true && cloudReveal.aria === 'Gift hint revealed: Little Christmas Tree.' && cloudReveal.hintAriaHidden === null && cloudReveal.hint === 'Little Christmas Tree' && cloudReveal.cloudRef === cloudReveal.ref, cloudReveal);
+  const cloudReveal = await cloudSim.eval(`({ couponScratch: HolidayPost.getSnapshot().coupon.scratchRevealed, domRevealed: document.getElementById('hpScratch').classList.contains('is-revealed'), cloudScratch: window.__mockCloud.coupon && window.__mockCloud.coupon.scratchRevealed, aria: document.getElementById('hpScratch').getAttribute('aria-label'), hintAriaHidden: document.querySelector('.hp-scratch__hint').getAttribute('aria-hidden'), hint: document.querySelector('.hp-scratch__hint-title').textContent, hintEn: document.querySelector('.hp-scratch__hint-en').textContent, ref: HolidayPost.getSnapshot().coupon.referenceNumber, cloudRef: window.__mockCloud.coupon && window.__mockCloud.coupon.referenceNumber })`);
+  check('keyboard Enter auto-scratches the foil to reveal 小圣诞树 / Little Christmas Tree and syncs scratchRevealed on the same coupon', autoReveal && cloudReveal.couponScratch && cloudReveal.domRevealed && cloudReveal.cloudScratch === true && cloudReveal.aria === '小惊喜已揭晓：小圣诞树。' && cloudReveal.hintAriaHidden === null && cloudReveal.hint === '小圣诞树' && cloudReveal.hintEn === 'Little Christmas Tree' && cloudReveal.cloudRef === cloudReveal.ref, cloudReveal);
 
   // A second device (or a concurrent transaction) already wrote a canonical reference.
   const canonicalRef = simRef1 === 'LHP-AAAA-BBBB' ? 'LHP-CCCC-DDDD' : 'LHP-AAAA-BBBB';
   await cloudSim.eval(`(() => { window.__mockCloud.coupon.referenceNumber = ${JSON.stringify(canonicalRef)}; window.__mockNotify('coupon'); })()`);
   await sleep(400);
-  const adopted = await cloudSim.eval(`(() => { const s = HolidayPost.getSnapshot(); const local = JSON.parse(localStorage.getItem('love_diary_holiday_post_v1:her')); const domRefs = [document.querySelector('.hp-face--front .hp-cert__foot span:first-child b').textContent.trim(), document.querySelector('.hp-face--front .hp-cert__stub-ref').textContent.trim()]; const b = document.getElementById('hpScratch'); return { stateRef: s.coupon.referenceNumber, localRef: local.coupon.referenceNumber, domRefs, cloudRef: window.__mockCloud.coupon.referenceNumber, status: s.coupon.status, stateScratch: s.coupon.scratchRevealed, localScratch: local.coupon.scratchRevealed, cloudScratch: window.__mockCloud.coupon.scratchRevealed, domRevealed: b.classList.contains('is-revealed'), hasCanvas: !!b.querySelector('.hp-scratch__foil'), hint: b.querySelector('.hp-scratch__hint-title').textContent }; })()`);
-  check('a canonical cloud coupon wins once: state, storage and the visible certificate adopt it without re-issuing or losing the scratched hint', adopted.stateRef === canonicalRef && adopted.localRef === canonicalRef && adopted.cloudRef === canonicalRef && adopted.domRefs.every(r => r === canonicalRef) && adopted.status === 'issued' && adopted.stateScratch && adopted.localScratch && adopted.cloudScratch && adopted.domRevealed && !adopted.hasCanvas && adopted.hint === 'Little Christmas Tree', adopted);
+  const adopted = await cloudSim.eval(`(() => { const s = HolidayPost.getSnapshot(); const local = JSON.parse(localStorage.getItem('love_diary_holiday_post_v1:her')); const domRefs = [document.querySelector('.hp-face--front .hp-cert__foot span:first-child b').textContent.trim(), document.querySelector('.hp-face--front .hp-cert__stub-ref').textContent.trim()]; const b = document.getElementById('hpScratch'); return { stateRef: s.coupon.referenceNumber, localRef: local.coupon.referenceNumber, domRefs, cloudRef: window.__mockCloud.coupon.referenceNumber, status: s.coupon.status, stateScratch: s.coupon.scratchRevealed, localScratch: local.coupon.scratchRevealed, cloudScratch: window.__mockCloud.coupon.scratchRevealed, domRevealed: b.classList.contains('is-revealed'), hasCanvas: !!b.querySelector('.hp-scratch__foil'), hint: b.querySelector('.hp-scratch__hint-title').textContent, hintEn: b.querySelector('.hp-scratch__hint-en').textContent }; })()`);
+  check('a canonical cloud coupon wins once: state, storage and the visible certificate adopt it without re-issuing or losing the scratched hint', adopted.stateRef === canonicalRef && adopted.localRef === canonicalRef && adopted.cloudRef === canonicalRef && adopted.domRefs.every(r => r === canonicalRef) && adopted.status === 'issued' && adopted.stateScratch && adopted.localScratch && adopted.cloudScratch && adopted.domRevealed && !adopted.hasCanvas && adopted.hint === '小圣诞树' && adopted.hintEn === 'Little Christmas Tree', adopted);
   await cloudSim.eval(`HolidayPost.close()`); await sleep(500);
 
   // Simulate another device: same cloud store, empty local device storage, reload.
@@ -981,8 +1145,8 @@ try {
   await click(cloudSim, '#hpOpenLetter');
   await cloudSim.waitFor(`HolidayPost.getSnapshot().overlay.stage === 'certificate'`, 3000, 50);
   await sleep(750);
-  const deviceCert = await cloudSim.eval(`(() => { const b = document.getElementById('hpScratch'); return { ref: HolidayPost.getSnapshot().coupon.referenceNumber, dom: [document.querySelector('.hp-face--front .hp-cert__foot span:first-child b').textContent.trim(), document.querySelector('.hp-face--front .hp-cert__stub-ref').textContent.trim()], cloud: window.__mockCloud.coupon.referenceNumber, cloudCount: Object.keys(window.__mockCloud.stamps).length, scratch: HolidayPost.getSnapshot().coupon.scratchRevealed, domRevealed: b.classList.contains('is-revealed'), hasCanvas: !!b.querySelector('.hp-scratch__foil'), hint: b.querySelector('.hp-scratch__hint-title').textContent, hintAriaHidden: b.querySelector('.hp-scratch__hint').getAttribute('aria-hidden') }; })()`);
-  check('the restored device reveals the certificate with the canonical reference, the already-scratched hint and no second coupon or fresh foil', deviceCert.ref === canonicalRef && deviceCert.dom.every(r => r === canonicalRef) && deviceCert.cloud === canonicalRef && deviceCert.cloudCount === 5 && deviceCert.scratch && deviceCert.domRevealed && !deviceCert.hasCanvas && deviceCert.hint === 'Little Christmas Tree' && deviceCert.hintAriaHidden === null, deviceCert);
+  const deviceCert = await cloudSim.eval(`(() => { const b = document.getElementById('hpScratch'); return { ref: HolidayPost.getSnapshot().coupon.referenceNumber, dom: [document.querySelector('.hp-face--front .hp-cert__foot span:first-child b').textContent.trim(), document.querySelector('.hp-face--front .hp-cert__stub-ref').textContent.trim()], cloud: window.__mockCloud.coupon.referenceNumber, cloudCount: Object.keys(window.__mockCloud.stamps).length, scratch: HolidayPost.getSnapshot().coupon.scratchRevealed, domRevealed: b.classList.contains('is-revealed'), hasCanvas: !!b.querySelector('.hp-scratch__foil'), hint: b.querySelector('.hp-scratch__hint-title').textContent, hintEn: b.querySelector('.hp-scratch__hint-en').textContent, hintAriaHidden: b.querySelector('.hp-scratch__hint').getAttribute('aria-hidden') }; })()`);
+  check('the restored device reveals the certificate with the canonical reference, the already-scratched hint and no second coupon or fresh foil', deviceCert.ref === canonicalRef && deviceCert.dom.every(r => r === canonicalRef) && deviceCert.cloud === canonicalRef && deviceCert.cloudCount === 5 && deviceCert.scratch && deviceCert.domRevealed && !deviceCert.hasCanvas && deviceCert.hint === '小圣诞树' && deviceCert.hintEn === 'Little Christmas Tree' && deviceCert.hintAriaHidden === null, deviceCert);
   const simBadLogs = cloudSim.logs.filter(l => !KNOWN_LOG.some(re => re.test(l)));
   const simExceptions = cloudSim.exceptions.slice();
   check('no unexpected console errors or warnings during the cloud adapter simulation', simBadLogs.length === 0, simBadLogs.slice(0, 5));
@@ -1004,25 +1168,39 @@ try {
   await sleep(350);
   const mNav = await mobile.eval(`(() => { const n = document.getElementById('hpNavEntry'); const r = n.getBoundingClientRect(); return { label: document.querySelector('#hpNavEntry .hp-nav-label').textContent, rect: [r.left, r.top, r.right, r.bottom].map(Math.round), fits: r.left >= -1 && r.right <= window.innerWidth + 1, doc: document.documentElement.scrollWidth - window.innerWidth }; })()`);
   check('mobile nav entry fits the 390px viewport without horizontal overflow', mNav.fits && mNav.doc <= 0 && mNav.label === '节日邮局', mNav);
+
   await mobile.eval(`window.showPage('wishes')`);
   await sleep(1400);
-  await mobile.shot('mobile-01-wish-discovery.png');
-  const mWish = await mobile.eval(`(() => { const b = document.querySelector('#hpWishMount .hp-seal'); const r = b.getBoundingClientRect(), p = b.closest('.wish-cover-art').getBoundingClientRect(); return { inside: r.left >= p.left - 1 && r.right <= p.right + 1 && r.bottom <= p.bottom + 1, size: [r.width, r.height].map(Math.round), docOverflow: document.documentElement.scrollWidth - window.innerWidth }; })()`);
-  check('mobile Wish seal stays inside its cover card and never widens the page', mWish.inside && mWish.docOverflow <= 0 && mWish.size[0] >= 40, mWish);
+  const mWish0 = await mobile.eval(`(() => { const t = document.getElementById('hpWishFlip'); const r = t.getBoundingClientRect(), p = t.closest('.wish-cover-art').getBoundingClientRect(); return { visible: r.width > 1 && !t.disabled, inside: r.left >= p.left - 1 && r.right <= p.right + 1 && r.bottom <= p.bottom + 1, backHidden: document.getElementById('hpWishBack').hidden, docOverflow: document.documentElement.scrollWidth - window.innerWidth }; })()`);
+  check('mobile cover label is a tappable paper tag inside the card; no seal is exposed before flipping', mWish0.visible && mWish0.inside && mWish0.backHidden && mWish0.docOverflow <= 0, mWish0);
+  await mobile.shot('mobile-01-wish-tag.png');
+  await touchTap(mobile, '#hpWishFlip'); await sleep(700);
+  const mWish = await mobile.eval(`(() => { const b = document.querySelector('#hpWishMount .hp-seal'); const r = b.getBoundingClientRect(), p = b.closest('.wish-cover-art').getBoundingClientRect(); return { exists: !!b, label: b.getAttribute('aria-label'), inside: r.left >= p.left - 1 && r.right <= p.right + 1 && r.bottom <= p.bottom + 1, size: [r.width, r.height].map(Math.round), backHidden: document.getElementById('hpWishBack').hidden, docOverflow: document.documentElement.scrollWidth - window.innerWidth }; })()`);
+  check('tapping the mobile tag flips it to the bare Wish seal inside the cover card without widening the page', mWish.exists && mWish.label === '收集心愿邮戳' && !mWish.backHidden && mWish.inside && mWish.size[0] >= 40 && mWish.docOverflow <= 0, mWish);
+  await mobile.shot('mobile-02-wish-back.png');
   await click(mobile, '#hpWishMount .hp-seal'); await sleep(850);
 
   await mobile.eval(`window.showPage('photos')`); await sleep(1400);
   await mobile.eval(`window.openPhotoModal(0)`); await sleep(750);
-  await mobile.shot('mobile-02-memory-discovery.png');
-  const mMemory = await mobile.eval(`(() => { const b = document.querySelector('#hpPhotoMount .hp-seal'); const m = document.querySelector('.pm-content'); const r = b.getBoundingClientRect(), mr = m.getBoundingClientRect(); return { exists: !!b, inside: r.left >= mr.left - 1 && r.right <= mr.right + 1, docOverflow: document.getElementById('photoModal').scrollWidth - window.innerWidth }; })()`);
-  check('mobile photo modal shows the Memory seal inside the panel without horizontal overflow', mMemory.exists && mMemory.inside && mMemory.docOverflow <= 0, mMemory);
+  const mMem0 = await mobile.eval(`(() => { const fl = document.getElementById('hpPhotoFlip'); const r = fl.getBoundingClientRect(); const st = document.getElementById('hpPhotoStage').getBoundingClientRect(); return { visible: r.width > 1 && r.height > 1 && !fl.hidden, inStage: r.left >= st.left - 1 && r.right <= st.right + 1 && r.top >= st.top - 1 && r.bottom <= st.bottom + 1, backHidden: document.getElementById('hpPhotoBack').hidden }; })()`);
+  check('mobile photo shows the curled corner inside the photo area with no seal exposed yet', mMem0.visible && mMem0.inStage && mMem0.backHidden, mMem0);
+  await mobile.shot('mobile-03-memory-corner.png');
+  await touchTap(mobile, '#hpPhotoFlip'); await sleep(650);
+  const mMemory = await mobile.eval(`(() => { const b = document.querySelector('#hpPhotoMount .hp-seal'); const m = document.querySelector('.pm-content'); const st = document.getElementById('hpPhotoStage').getBoundingClientRect(); const r = b ? b.getBoundingClientRect() : null, mr = m.getBoundingClientRect(); return { exists: !!b, label: b && b.getAttribute('aria-label'), inside: !!r && r.left >= mr.left - 1 && r.right <= mr.right + 1 && r.top >= st.top - 1 && r.bottom <= st.bottom + 1, backHidden: document.getElementById('hpPhotoBack').hidden, flipped: document.getElementById('hpPhotoStage').classList.contains('is-flipped'), docOverflow: document.getElementById('photoModal').scrollWidth - window.innerWidth }; })()`);
+  check('tapping the photo corner flips only the photo; the bare Memory seal sits inside the back without overflow', mMemory.exists && mMemory.label === '收集记忆邮戳' && mMemory.inside && !mMemory.backHidden && mMemory.flipped && mMemory.docOverflow <= 0, mMemory);
+  await mobile.shot('mobile-04-memory-back.png');
   await click(mobile, '#hpPhotoMount .hp-seal'); await sleep(850);
   await mobile.eval(`window.closePhotoModal()`); await sleep(350);
 
   await mobile.eval(`window.showPage('milktea')`); await sleep(1400);
   await mobile.eval(`window.openMtDetail(0)`); await sleep(800);
-  const mRitual = await mobile.eval(`(() => { const b = document.querySelector('#hpMilkTeaMount .hp-seal'); const m = document.querySelector('.mt-modal-box'); const r = b.getBoundingClientRect(), mr = m.getBoundingClientRect(); return { exists: !!b, inside: r.left >= mr.left - 1 && r.right <= mr.right + 1 && r.bottom <= mr.bottom + 1, box: [mr.left, mr.top, mr.right, mr.bottom].map(Math.round), seal: [r.left, r.top, r.right, r.bottom].map(Math.round), modalScroll: document.querySelector('.mt-modal-box').scrollHeight, modalH: document.querySelector('.mt-modal-box').clientHeight }; })()`);
-  check('mobile milk-tea tasting note keeps the Ritual seal fully visible and tappable', mRitual.exists && mRitual.inside, mRitual);
+  const mRitual0 = await mobile.eval(`(() => { const mount = document.getElementById('hpMilkTeaMount'); const m = document.querySelector('.mt-modal-box'); const cpr = mount.getBoundingClientRect(), mr = m.getBoundingClientRect(); const pull = mount.querySelector('#hpCoasterPull'); return { exists: !!mount.querySelector('.hp-coaster'), arcVisible: Math.round(Math.max(0, cpr.bottom - mr.bottom)), pullVisible: !!pull && pull.getBoundingClientRect().width > 1, stampHidden: mount.querySelector('.hp-coaster__stamp').hidden, sealShown: (() => { const b = mount.querySelector('.hp-seal'); return !!(b && b.getBoundingClientRect().width > 1); })(), docOverflow: document.documentElement.scrollWidth - window.innerWidth }; })()`);
+  check('mobile milk-tea slip shows a thin coaster arc pressed under its bottom edge; no seal exposed yet', mRitual0.exists && mRitual0.arcVisible > 4 && mRitual0.arcVisible < 40 && mRitual0.pullVisible && mRitual0.stampHidden && !mRitual0.sealShown && mRitual0.docOverflow <= 0, mRitual0);
+  await mobile.shot('mobile-05-ritual-peek.png');
+  await touchTap(mobile, '#hpCoasterPull', { bottom: true }); await sleep(750);
+  const mRitual = await mobile.eval(`(() => { const mount = document.getElementById('hpMilkTeaMount'); const c = mount.querySelector('.hp-coaster'); const b = mount.querySelector('.hp-seal'); const r = b ? b.getBoundingClientRect() : null; const m = document.querySelector('.mt-modal-box'); const mr = m.getBoundingClientRect(); return { out: c.classList.contains('is-out'), pullHidden: document.getElementById('hpCoasterPull').hidden, stampHidden: mount.querySelector('.hp-coaster__stamp').hidden, exists: !!b, label: b && b.getAttribute('aria-label'), sealShown: !!r && r.width > 1 && r.height > 1, sealInViewport: !!r && r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1, box: [mr.left, mr.top, mr.right, mr.bottom].map(Math.round), seal: r ? [r.left, r.top, r.right, r.bottom].map(Math.round) : null }; })()`);
+  check('tapping the exposed arc pulls the mobile coaster out with the bare Ritual seal visible and tappable', mRitual.out && mRitual.pullHidden && !mRitual.stampHidden && mRitual.exists && mRitual.label === '收集日常邮戳' && mRitual.sealShown && mRitual.sealInViewport, mRitual);
+  await mobile.shot('mobile-06-ritual-pulled.png');
   await click(mobile, '#hpMilkTeaMount .hp-seal'); await sleep(850);
   await mobile.eval(`window.closeMtModal()`); await sleep(420);
 
@@ -1030,13 +1208,12 @@ try {
   await click(mobile, '#hpNavEntry');
   await mobile.waitFor(`HolidayPost.getSnapshot().overlay.open && HolidayPost.getSnapshot().overlay.stage === 'passport'`, 2000);
   await sleep(600);
-  const mPass3 = await mobile.eval(`({ collected: document.querySelectorAll('#hpPassport .hp-slot.is-collected').length, lit: document.querySelectorAll('.hp-chart__edge-lit.is-on').length, progress: document.querySelector('.hp-page--right .hp-page__running span:last-child').textContent.trim(), columns: getComputedStyle(document.querySelector('.hp-book')).gridTemplateColumns, overflow: (() => { const v = document.getElementById('hpViewport'); return { vp: v.scrollWidth - v.clientWidth, doc: document.documentElement.scrollWidth - window.innerWidth }; })() })`);
-  check('mobile 3 / 5 passport stacks into a single-page book with no horizontal overflow', mPass3.collected === 3 && mPass3.lit === 3 && mPass3.progress === '3 / 5' && mPass3.overflow.vp <= 0 && mPass3.overflow.doc <= 0, mPass3);
-  await mobile.shot('mobile-03-passport-3of5.png');
-  // tall capture so the full album can be reviewed in the delivery docs
+  const mPass3 = await mobile.eval(`({ collected: document.querySelectorAll('#hpPassport .hp-slot.is-collected').length, names: Array.from(document.querySelectorAll('#hpPassport .hp-slot.is-collected .hp-slot__name')).map(e => e.textContent), lit: document.querySelectorAll('.hp-chart__edge-lit.is-on').length, progress: document.querySelector('.hp-star-count').textContent, columns: getComputedStyle(document.querySelector('.hp-book')).gridTemplateColumns, overflow: (() => { const v = document.getElementById('hpViewport'); return { vp: v.scrollWidth - v.clientWidth, doc: document.documentElement.scrollWidth - window.innerWidth }; })() })`);
+  check('mobile 3 / 5 passport stacks into a single-page book with 3 / 5 and no horizontal overflow', mPass3.collected === 3 && mPass3.names.join('|') === '记忆|心愿|日常' && mPass3.lit === 3 && mPass3.progress === '3 / 5' && mPass3.overflow.vp <= 0 && mPass3.overflow.doc <= 0, mPass3);
+  await mobile.shot('mobile-07-passport-3of5.png');
   await mobile.viewport(390, 1580, true, 2);
   await sleep(350);
-  await mobile.shot('mobile-04-passport-3of5-full.png');
+  await mobile.shot('mobile-08-passport-3of5-full.png');
   await mobile.viewport(390, 844, true, 2);
   await sleep(300);
   await click(mobile, '#hpClose');
@@ -1045,17 +1222,32 @@ try {
 
   section('Mobile 390px: finish the collection & open the letter');
   await mobile.eval(`window.showPage('achievements')`); await sleep(1500);
+  const mKeep0 = await mobile.eval(`(() => { const mount = document.getElementById('hpKeepsakeMount'); const pull = mount.querySelector('.hp-peek__pull'); const art = mount.closest('.atlas-cover-art').getBoundingClientRect(); const pr = pull ? pull.getBoundingClientRect() : null; return { pullVisible: !!pr && pr.width > 1 && pr.height > 1, insideCover: !!pr && pr.left >= art.left - 1 && pr.right <= art.right + 1 && pr.top >= art.top - 1 && pr.bottom <= art.bottom + 1, stampHidden: mount.querySelector('.hp-peek__stamp').hidden, sealShown: (() => { const b = mount.querySelector('.hp-seal'); return !!(b && b.getBoundingClientRect().width > 1); })() }; })()`);
+  check('mobile achievements page tucks only the perforated stamp edge behind the atlas frame', mKeep0.pullVisible && mKeep0.insideCover && mKeep0.stampHidden && !mKeep0.sealShown, mKeep0);
   await mobile.eval(`document.activeElement && document.activeElement.blur && document.activeElement.blur()`);
   await sleep(120);
-  await mobile.shot('mobile-05-keepsake-discovery.png');
+  await mobile.shot('mobile-09-keepsake-peek.png');
+  await touchTap(mobile, '#hpKeepsakeMount .hp-peek__pull'); await sleep(700);
+  const mKeepOut = await mobile.eval(`(() => { const mount = document.getElementById('hpKeepsakeMount'); const b = mount.querySelector('.hp-seal'); const r = b ? b.getBoundingClientRect() : null; return { out: mount.querySelector('.hp-peek').classList.contains('is-out'), sealShown: !!r && r.width > 1 && r.height > 1, label: b && b.getAttribute('aria-label'), insideViewportX: !!r && r.left >= 0 && r.right <= innerWidth + 1 }; })()`);
+  check('tapping the mobile stamp edge reveals the bare Keepsake seal', mKeepOut.out && mKeepOut.sealShown && mKeepOut.label === '收集珍藏邮戳' && mKeepOut.insideViewportX, mKeepOut);
+  await mobile.shot('mobile-10-keepsake-out.png');
   await click(mobile, '#hpKeepsakeMount .hp-seal'); await sleep(850);
+
   await mobile.eval(`window.showPage('christmas')`); await sleep(1700);
-  await click(mobile, '.tou-index-item--music'); await sleep(1700);
-  const mRibbon = await mobile.eval(`(() => { const b = document.querySelector('#hpMelodyMount .hp-seal'); if (!b) return { exists: false }; const r = b.getBoundingClientRect(); return { exists: true, rigthOk: r.left >= 0 && r.right <= window.innerWidth + 1, top: Math.round(r.top), status: window.WinterRibbon.getState().status }; })()`);
-  check('mobile ribbon view shows the Melody seal within the viewport and keeps playback manual', mRibbon.exists && mRibbon.rigthOk && mRibbon.status !== 'playing', mRibbon);
+  await click(mobile, '.tou-index-item--music');
+  await mobile.waitFor(`!!window.WinterRibbon && document.querySelector('.tou-view-ribbon')?.classList.contains('is-active') && window.WinterRibbon.getState().layoutReady`, 6000);
+  await sleep(1500);
+  const mRibbon0 = await mobile.eval(`(() => { const prog = document.querySelector('.wr-program'); const pull = document.querySelector('#hpMelodyMount .hp-peek__pull'); const pr = pull ? pull.getBoundingClientRect() : null; return { programTitle: document.querySelector('.wr-program__title')?.textContent, trackCount: document.querySelectorAll('.wr-program__item').length, pullVisible: !!pr && pr.width > 1 && pr.height > 1, pullInProgram: !!pull && !!pull.closest('.wr-program'), status: window.WinterRibbon.getState().status, docOverflow: document.documentElement.scrollWidth - innerWidth }; })()`);
+  check('mobile ribbon view shows the 曲目册 with six tracks and the tucked stamp edge; playback stays manual', mRibbon0.programTitle === '曲目册' && mRibbon0.trackCount === 6 && mRibbon0.pullVisible && mRibbon0.pullInProgram && mRibbon0.status !== 'playing' && mRibbon0.docOverflow <= 0, mRibbon0);
+  await mobile.eval(`document.querySelector('.wr-program').scrollIntoView({ block: 'start' })`);
+  await sleep(280);
   await mobile.eval(`document.activeElement && document.activeElement.blur && document.activeElement.blur()`);
-  await sleep(150);
-  await mobile.shot('mobile-06-melody-discovery.png');
+  await sleep(120);
+  await mobile.shot('mobile-11-melody-peek.png');
+  await touchTap(mobile, '#hpMelodyMount .hp-peek__pull'); await sleep(700);
+  const mRibbonOut = await mobile.eval(`(() => { const b = document.querySelector('#hpMelodyMount .hp-seal'); if (!b) return { exists: false }; const r = b.getBoundingClientRect(); return { exists: true, out: document.querySelector('#hpMelodyMount .hp-peek').classList.contains('is-out'), label: b.getAttribute('aria-label'), sealShown: r.width > 1 && r.height > 1, insideX: r.left >= 0 && r.right <= innerWidth + 1, status: window.WinterRibbon.getState().status }; })()`);
+  check('tapping the booklet edge reveals the bare Melody seal within the viewport and starts no music', mRibbonOut.exists && mRibbonOut.out && mRibbonOut.label === '收集旋律邮戳' && mRibbonOut.sealShown && mRibbonOut.insideX && mRibbonOut.status !== 'playing', mRibbonOut);
+  await mobile.shot('mobile-12-melody-out.png');
   await click(mobile, '#hpMelodyMount .hp-seal');
   await mobile.waitFor(`Object.keys(HolidayPost.getSnapshot().stamps).length === 5`, 1500);
   await sleep(900);
@@ -1066,31 +1258,33 @@ try {
   await click(mobile, '#hpLookPassport');
   await mobile.waitFor(`HolidayPost.getSnapshot().overlay.stage === 'passport'`, 1500);
   await sleep(600);
+  const mPass5 = await mobile.eval(`({ progress: document.querySelector('.hp-star-count').textContent, complete: document.querySelector('.hp-complete-line')?.textContent, goLabel: document.getElementById('hpGoPostOffice')?.textContent.replace(/\\s+/g, ' ').trim(), overflow: document.getElementById('hpViewport').scrollWidth - document.getElementById('hpViewport').clientWidth })`);
+  check('mobile 5 / 5 passport reads 集齐了。 and 去邮局 → with no horizontal overflow', mPass5.progress === '5 / 5' && mPass5.complete === '集齐了。' && mPass5.goLabel === '去邮局 →' && mPass5.overflow <= 0, mPass5);
   await mobile.viewport(390, 1700, true, 2);
   await sleep(380);
-  await mobile.shot('mobile-07-passport-5of5-full.png');
+  await mobile.shot('mobile-13-passport-5of5-full.png');
   await mobile.viewport(390, 844, true, 2);
   await sleep(320);
   await click(mobile, '#hpGoPostOffice');
   await mobile.waitFor(`HolidayPost.getSnapshot().overlay.stage === 'postoffice'`, 1500);
   await sleep(600);
-  await mobile.shot('mobile-08-envelope.png');
-  const mEnvFit = await mobile.eval(`(() => { const env = document.getElementById('hpEnv').getBoundingClientRect(); const wrap = document.getElementById('hpPoScene').getBoundingClientRect(); const btn = document.getElementById('hpOpenLetter').getBoundingClientRect(); return { env: [env.left, env.top, env.right, env.bottom].map(Math.round), wrap: [wrap.left, wrap.top, wrap.right, wrap.bottom].map(Math.round), btn: [btn.left, btn.top, btn.right, btn.bottom].map(Math.round), vpOverflow: document.getElementById('hpViewport').scrollWidth - document.getElementById('hpViewport').clientWidth }; })()`);
-  check('mobile envelope fits the viewport with an accessible Open your letter button', mEnvFit.env[0] >= 0 && mEnvFit.env[2] <= 390 && mEnvFit.vpOverflow <= 0 && (mEnvFit.btn[3] - mEnvFit.btn[1]) >= 44, mEnvFit);
+  await mobile.shot('mobile-14-envelope.png');
+  const mEnvFit = await mobile.eval(`(() => { const env = document.getElementById('hpEnv').getBoundingClientRect(); const btn = document.getElementById('hpOpenLetter').getBoundingClientRect(); const title = document.getElementById('hpPoTitle').textContent; const to = document.querySelector('.hp-env__to').textContent, from = document.querySelector('.hp-env__from').textContent; return { title, to, from, button: document.getElementById('hpOpenLetter').textContent.trim(), env: [env.left, env.top, env.right, env.bottom].map(Math.round), btn: [btn.left, btn.top, btn.right, btn.bottom].map(Math.round), vpOverflow: document.getElementById('hpViewport').scrollWidth - document.getElementById('hpViewport').clientWidth }; })()`);
+  check('mobile envelope reads 有一封新信 with 给 狗狗雅 / 羊羊金 寄 and a ≥44px 拆信 button', mEnvFit.title === '有一封新信' && mEnvFit.to === '给 狗狗雅' && mEnvFit.from === '羊羊金 寄' && mEnvFit.button === '拆信' && mEnvFit.env[0] >= 0 && mEnvFit.env[2] <= 390 && mEnvFit.vpOverflow <= 0 && (mEnvFit.btn[3] - mEnvFit.btn[1]) >= 44, mEnvFit);
   await click(mobile, '#hpOpenLetter');
   await mobile.waitFor(`HolidayPost.getSnapshot().overlay.stage === 'certificate'`, 3000, 50);
   await sleep(950);
-  const mCertFront = await mobile.eval(`({ face: HolidayPost.getSnapshot().overlay.face, container: getComputedStyle(document.querySelector('.hp-cert-wrap')).containerType, cert: (() => { const r = document.getElementById('hpCert').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })(), faceGrid: getComputedStyle(document.querySelector('.hp-face--front')).gridTemplateColumns, stubDir: getComputedStyle(document.querySelector('.hp-face--front .hp-cert__stub')).flexDirection, ref: HolidayPost.getSnapshot().coupon.referenceNumber, title: document.querySelector('.hp-face--front .hp-cert__title').textContent, vp: (() => { const v = document.getElementById('hpViewport'); return [v.scrollWidth - v.clientWidth, v.scrollHeight, v.clientHeight]; })() })`);
-  check('mobile certificate switches to the portrait layout with a horizontal stub', mCertFront.face === 'front' && mCertFront.faceGrid.split(' ').length === 1 && mCertFront.stubDir === 'row' && mCertFront.vp[0] <= 0 && mCertFront.cert[0] >= 0 && mCertFront.cert[0] + mCertFront.cert[2] <= 390, mCertFront);
+  const mCertFront = await mobile.eval(`({ face: HolidayPost.getSnapshot().overlay.face, container: getComputedStyle(document.querySelector('.hp-cert-wrap')).containerType, cert: (() => { const r = document.getElementById('hpCert').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })(), faceGrid: getComputedStyle(document.querySelector('.hp-face--front')).gridTemplateColumns, stubDir: getComputedStyle(document.querySelector('.hp-face--front .hp-cert__stub')).flexDirection, ref: HolidayPost.getSnapshot().coupon.referenceNumber, heading: document.getElementById('hpCertHeading').textContent, title: document.querySelector('.hp-face--front .hp-cert__title').textContent, subtitle: document.querySelector('.hp-face--front .hp-cert__subtitle').textContent, micros: Array.from(document.querySelectorAll('.hp-face--front .hp-micro')).map(e => e.textContent.trim()), issued: document.querySelector('.hp-face--front .hp-cert__foot span:last-child b').textContent.trim(), vp: (() => { const v = document.getElementById('hpViewport'); return [v.scrollWidth - v.clientWidth, v.scrollHeight, v.clientHeight]; })() })`);
+  check('mobile certificate switches to the portrait layout with a horizontal stub and Chinese front labels', mCertFront.face === 'front' && mCertFront.faceGrid.split(' ').length === 1 && mCertFront.stubDir === 'row' && mCertFront.vp[0] <= 0 && mCertFront.cert[0] >= 0 && mCertFront.cert[0] + mCertFront.cert[2] <= 390 && mCertFront.heading === '冬日礼物券' && mCertFront.title === 'A Gift for You' && mCertFront.subtitle === '圣诞 · 新年礼物券' && mCertFront.micros.join('|') === '赠予|来自|你的小惊喜' && /^\d{4}年\d{1,2}月\d{1,2}日$/.test(mCertFront.issued), mCertFront);
   const mScratch0 = await mobile.eval(`(() => {
     const b = document.getElementById('hpScratch'); const c = b && b.querySelector('.hp-scratch__foil'); const r = c ? c.getBoundingClientRect() : null;
     const face = document.querySelector('.hp-face--front').getBoundingClientRect();
-    return { exists: !!b, label: b && b.getAttribute('aria-label'), hasCanvas: !!c, revealed: b && b.classList.contains('is-revealed'), hintHidden: b && b.querySelector('.hp-scratch__hint').getAttribute('aria-hidden'), title: b && b.querySelector('.hp-scratch__hint-title').textContent, box: r ? [r.left, r.top, r.width, r.height].map(v => Math.round(v * 10) / 10) : null, boxInFace: !!(r && r.left >= face.left - 1 && r.right <= face.right + 1 && r.top >= face.top - 1 && r.bottom <= face.bottom + 1) };
+    return { exists: !!b, label: b && b.getAttribute('aria-label'), hasCanvas: !!c, revealed: b && b.classList.contains('is-revealed'), hintHidden: b && b.querySelector('.hp-scratch__hint').getAttribute('aria-hidden'), title: b && b.querySelector('.hp-scratch__hint-title').textContent, en: b && b.querySelector('.hp-scratch__hint-en').textContent, box: r ? [r.left, r.top, r.width, r.height].map(v => Math.round(v * 10) / 10) : null, boxInFace: !!(r && r.left >= face.left - 1 && r.right <= face.right + 1 && r.top >= face.top - 1 && r.bottom <= face.bottom + 1) };
   })()`);
-  check('mobile portrait certificate shows the unscratched foil card entirely inside the paper', mScratch0.exists && mScratch0.hasCanvas && !mScratch0.revealed && mScratch0.label === 'Scratch the gold foil to reveal your gift hint.' && mScratch0.hintHidden === 'true' && mScratch0.title === 'Little Christmas Tree' && mScratch0.boxInFace && mScratch0.box[2] >= 200 && mScratch0.box[3] >= 80, mScratch0);
+  check('mobile portrait certificate shows the unscratched foil card entirely inside the paper with the Chinese hint hidden beneath', mScratch0.exists && mScratch0.hasCanvas && !mScratch0.revealed && mScratch0.label === '刮开金箔，看看你的小惊喜。' && mScratch0.hintHidden === 'true' && mScratch0.title === '小圣诞树' && mScratch0.en === 'Little Christmas Tree' && mScratch0.boxInFace && mScratch0.box[2] >= 200 && mScratch0.box[3] >= 80, mScratch0);
   const mFrontFit = await mobile.eval(fitCheckScript('.hp-face--front'));
   check('mobile certificate front (with foil card) fits inside the paper without clipping', mFrontFit.bad.length === 0, mFrontFit);
-  await mobile.shot('mobile-09-certificate-front-foil.png');
+  await mobile.shot('mobile-15-certificate-front-foil.png');
 
   section('Mobile 390px: touch-scratching the foil');
   const mFoilRect = await scratchRect(mobile);
@@ -1098,29 +1292,29 @@ try {
   const mClear1 = await foilClearFraction(mobile);
   const mPartial = await mobile.eval(`({ revealed: document.getElementById('hpScratch').classList.contains('is-revealed'), couponScratch: HolidayPost.getSnapshot().coupon.scratchRevealed, snapshot: !!sessionStorage.getItem('love_diary_holiday_post_scratch_v1:her'), scrollY: window.scrollY })`);
   check('real touch dragging scratches the foil progressively without jumping to the end', mClear1 > 0.06 && mClear1 < 0.45 && !mPartial.revealed && !mPartial.couponScratch && mPartial.snapshot, { mClear1, mPartial });
-  await mobile.shot('mobile-10-certificate-scratching.png');
+  await mobile.shot('mobile-16-certificate-scratching.png');
   for (const rows of [[0.15, 0.32, 0.5, 0.68, 0.84], [0.22, 0.52, 0.78]]) {
     await scratchByTouch(mobile, mFoilRect, rows, { step: 13, settle: 170 });
     if (await mobile.eval(`document.getElementById('hpScratch').classList.contains('is-revealed')`)) break;
   }
   const mScratchDone = await mobile.waitFor(`HolidayPost.getSnapshot().coupon.scratchRevealed === true`, 2500, 50);
   await sleep(1100);
-  const mScratchState = await mobile.eval(`(() => { const b = document.getElementById('hpScratch'); const c = b.querySelector('.hp-scratch__foil'); return { revealedClass: b.classList.contains('is-revealed'), aria: b.getAttribute('aria-label'), ariaDisabled: b.getAttribute('aria-disabled'), hintHidden: b.querySelector('.hp-scratch__hint').getAttribute('aria-hidden'), title: b.querySelector('.hp-scratch__hint-title').textContent, zh: b.querySelector('.hp-scratch__hint-zh').textContent, canvasDisplay: c ? getComputedStyle(c).display : 'removed', couponScratch: HolidayPost.getSnapshot().coupon.scratchRevealed, captionAfter: getComputedStyle(document.querySelector('.hp-gift-copy--after')).display }; })()`);
-  check('finishing the touch scratch on mobile reveals Little Christmas Tree / 小圣诞树 and persists scratchRevealed', mScratchDone && mScratchState.revealedClass && mScratchState.hintHidden === null && mScratchState.title === 'Little Christmas Tree' && mScratchState.zh === '小圣诞树' && mScratchState.aria === 'Gift hint revealed: Little Christmas Tree.' && mScratchState.ariaDisabled === 'true' && mScratchState.canvasDisplay === 'none' && mScratchState.couponScratch && mScratchState.captionAfter !== 'none', mScratchState);
+  const mScratchState = await mobile.eval(`(() => { const b = document.getElementById('hpScratch'); const c = b.querySelector('.hp-scratch__foil'); return { revealedClass: b.classList.contains('is-revealed'), aria: b.getAttribute('aria-label'), ariaDisabled: b.getAttribute('aria-disabled'), hintHidden: b.querySelector('.hp-scratch__hint').getAttribute('aria-hidden'), title: b.querySelector('.hp-scratch__hint-title').textContent, en: b.querySelector('.hp-scratch__hint-en').textContent, hasZh: !!b.querySelector('.hp-scratch__hint-zh'), help: document.getElementById('hpScratchHelp').textContent, canvasDisplay: c ? getComputedStyle(c).display : 'removed', couponScratch: HolidayPost.getSnapshot().coupon.scratchRevealed }; })()`);
+  check('finishing the touch scratch on mobile reveals 小圣诞树 / Little Christmas Tree and persists scratchRevealed', mScratchDone && mScratchState.revealedClass && mScratchState.hintHidden === null && mScratchState.title === '小圣诞树' && mScratchState.en === 'Little Christmas Tree' && !mScratchState.hasZh && mScratchState.aria === '小惊喜已揭晓：小圣诞树。' && mScratchState.ariaDisabled === 'true' && mScratchState.help === '小惊喜已揭晓。' && mScratchState.canvasDisplay === 'none' && mScratchState.couponScratch, mScratchState);
   const mFrontFitAfter = await mobile.eval(fitCheckScript('.hp-face--front'));
   check('mobile certificate front (hint revealed) fits inside the paper without clipping', mFrontFitAfter.bad.length === 0, mFrontFitAfter);
   await mobile.eval(`document.getElementById('hpCertViewport').scrollIntoView({ block: 'start' })`);
   await sleep(280);
-  await mobile.shot('mobile-11-certificate-hint.png');
+  await mobile.shot('mobile-17-certificate-hint.png');
 
   await click(mobile, '.hp-cert-controls [data-hp-face-btn="back"]');
   await sleep(1000);
-  const mCertBack = await mobile.eval(`({ face: HolidayPost.getSnapshot().overlay.face, flipped: document.getElementById('hpCert').classList.contains('is-back'), text: document.querySelector('.hp-face--back .hp-back__lead').textContent, expiry: Array.from(document.querySelectorAll('.hp-face--back .hp-back__text')).pop().textContent, btns: Array.from(document.querySelectorAll('.hp-cert-controls button')).map(b => { const r = b.getBoundingClientRect(); return { label: b.textContent.replace(/\\s+/g, ' ').trim(), h: Math.round(r.height), inView: r.left >= 0 && r.right <= window.innerWidth + 1 }; }) })`);
-  check('mobile View redemption details flips the card and shows complete back content', mCertBack.face === 'back' && mCertBack.flipped && mCertBack.text === 'This little ticket is yours.' && /No expiration/.test(mCertBack.expiry), mCertBack);
+  const mCertBack = await mobile.eval(`({ face: HolidayPost.getSnapshot().overlay.face, flipped: document.getElementById('hpCert').classList.contains('is-back'), title: document.querySelector('.hp-face--back .hp-back__title').textContent, texts: Array.from(document.querySelectorAll('.hp-face--back .hp-back__text')).map(e => e.textContent), hasOld: /This little ticket is yours|No expiration|STATUS/.test(document.querySelector('.hp-face--back').innerText), btns: Array.from(document.querySelectorAll('.hp-cert-controls button')).map(b => { const r = b.getBoundingClientRect(); return { label: b.textContent.replace(/\\s+/g, ' ').trim(), h: Math.round(r.height), inView: r.left >= 0 && r.right <= window.innerWidth + 1 }; }) })`);
+  check('mobile 看兑换说明 flips the card to the Chinese back with default redemption and validity', mCertBack.face === 'back' && mCertBack.flipped && mCertBack.title === '兑换说明' && mCertBack.texts[0] === '准备好领取礼物时，把这张券交给羊羊金。' && mCertBack.texts[1] === '长期有效，准备好了随时兑换。' && !mCertBack.hasOld, mCertBack);
   check('mobile controls keep tappable heights (≥ 42px) and stay inside the viewport', mCertBack.btns.every(b => b.h >= 42 && b.inView), mCertBack.btns);
   const mBackFit = await mobile.eval(fitCheckScript('.hp-face--back'));
   check('mobile certificate back text fits inside the paper without clipping', mBackFit.bad.length === 0, mBackFit);
-  await mobile.shot('mobile-12-certificate-back.png');
+  await mobile.shot('mobile-18-certificate-back.png');
   await click(mobile, '.hp-cert-controls [data-hp-face-btn="front"]');
   await sleep(950);
   await mobile.eval(`document.getElementById('hpViewport').scrollTop = 0`);
@@ -1138,9 +1332,9 @@ try {
   const revealed = await mobile.waitFor(`HolidayPost.getSnapshot().overlay.stage === 'certificate'`, 1500, 20);
   const elapsed = Date.now() - t0;
   await sleep(350);
-  const reduced = await mobile.eval(`({ face: HolidayPost.getSnapshot().overlay.face, ref: HolidayPost.getSnapshot().coupon.referenceNumber, certVisible: getComputedStyle(document.getElementById('hpCert')).display !== 'none', hint: document.querySelector('.hp-scratch__hint-title').textContent, hintVisible: getComputedStyle(document.querySelector('.hp-scratch__hint')).visibility !== 'hidden', scratchClass: document.getElementById('hpScratch').className })`);
+  const reduced = await mobile.eval(`({ face: HolidayPost.getSnapshot().overlay.face, ref: HolidayPost.getSnapshot().coupon.referenceNumber, certVisible: getComputedStyle(document.getElementById('hpCert')).display !== 'none', hint: document.querySelector('.hp-scratch__hint-title').textContent, hintEn: document.querySelector('.hp-scratch__hint-en').textContent, hintVisible: getComputedStyle(document.querySelector('.hp-scratch__hint')).visibility !== 'hidden', scratchClass: document.getElementById('hpScratch').className, hasCanvas: !!document.querySelector('#hpScratch .hp-scratch__foil') })`);
   check('prefers-reduced-motion shortens the envelope reveal to a quick fade', revealed && elapsed < 800, { elapsed });
-  check('reduced-motion reveal still lands on the front with the same reference and already-revealed hint', reduced.face === 'front' && reduced.ref === refBeforeReduced && reduced.certVisible && reduced.hint === 'Little Christmas Tree' && reduced.hintVisible && /is-revealed/.test(reduced.scratchClass), reduced);
+  check('reduced-motion reveal still lands on the front with the same reference and already-revealed hint 小圣诞树 / Little Christmas Tree', reduced.face === 'front' && reduced.ref === refBeforeReduced && reduced.certVisible && reduced.hint === '小圣诞树' && reduced.hintEn === 'Little Christmas Tree' && reduced.hintVisible && /is-revealed/.test(reduced.scratchClass) && !reduced.hasCanvas, reduced);
   await mobile.send('Emulation.setEmulatedMedia', { features: [] });
   await sleep(200);
 

@@ -6,6 +6,7 @@
 export const HOLIDAY_STAMPS = [
   {
     id: 'memory',
+    zh: '记忆',
     order: 1,
     number: '01',
     name: 'A Little Memory',
@@ -18,6 +19,7 @@ export const HOLIDAY_STAMPS = [
   },
   {
     id: 'wish',
+    zh: '心愿',
     order: 2,
     number: '02',
     name: 'A Little Wish',
@@ -30,6 +32,7 @@ export const HOLIDAY_STAMPS = [
   },
   {
     id: 'ritual',
+    zh: '日常',
     order: 3,
     number: '03',
     name: 'A Little Ritual',
@@ -42,6 +45,7 @@ export const HOLIDAY_STAMPS = [
   },
   {
     id: 'keepsake',
+    zh: '珍藏',
     order: 4,
     number: '04',
     name: 'A Little Treasure',
@@ -54,6 +58,7 @@ export const HOLIDAY_STAMPS = [
   },
   {
     id: 'melody',
+    zh: '旋律',
     order: 5,
     number: '05',
     name: 'A Little Melody',

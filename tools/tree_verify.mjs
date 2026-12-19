@@ -265,11 +265,11 @@ v = await cdp.evaluate(`(async () => {
   document.querySelector('.tou-view-wishes .tou-back').click();
   await new Promise(r=>setTimeout(r,400));
   const snd = document.getElementById('touSoundBtn');
-  const defaultOn = snd.getAttribute('aria-pressed') === 'true' && snd.textContent.includes('Music') && snd.textContent.includes('On');
+  const defaultOn = snd.getAttribute('aria-pressed') === 'true' && snd.textContent === '音乐 · 开';
   snd.click();
-  const off = snd.getAttribute('aria-pressed') === 'false' && snd.textContent.includes('Off');
+  const off = snd.getAttribute('aria-pressed') === 'false' && snd.textContent === '音乐 · 关';
   snd.click();
-  const onAgain = snd.getAttribute('aria-pressed') === 'true' && snd.textContent.includes('On');
+  const onAgain = snd.getAttribute('aria-pressed') === 'true' && snd.textContent === '音乐 · 开';
   document.querySelector('[data-tou-star]').click();
   await new Promise(r=>setTimeout(r,60));
   const glint = document.querySelector('.tou-title').classList.contains('is-glint');

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T10:41:01.689Z",
+  "generatedAt": "2026-12-19T13:07:13.996Z",
   "base": "http://127.0.0.1:8000/index.html",
   "checks": [
     {
@@ -31,19 +31,23 @@
       "ok": true
     },
     {
-      "name": "nav keyboard Enter opens the Holiday Passport",
+      "name": "nav keyboard Enter opens the passport",
       "ok": true
     },
     {
-      "name": "passport shows title, subtitle and five quiet slots",
+      "name": "passport shows 节日邮册, THE LITTLE HOLIDAY POST and 冬日星图 without the old subtitle",
       "ok": true
     },
     {
-      "name": "empty passport shows 0 / 5 and withholds the post office button",
+      "name": "empty passport shows five embossed slots numbered 01–05 only",
       "ok": true
     },
     {
-      "name": "offline sync is disclosed honestly inside the passport",
+      "name": "empty passport progress reads 0 / 5 and withholds the post office button",
+      "ok": true
+    },
+    {
+      "name": "offline sync is shown as a small corner badge 本机保存 with details only in title/aria",
       "ok": true
     },
     {
@@ -59,15 +63,31 @@
       "ok": true
     },
     {
-      "name": "opening an existing photo reveals the Memory seal to collect",
+      "name": "an ordinary photo has no corner flip and no Memory seal",
       "ok": true
     },
     {
-      "name": "seal counts only after an explicit Enter press; no overlay or page jump interrupts",
+      "name": "when two photos share the title only the earliest one is interactive",
       "ok": true
     },
     {
-      "name": "Memory seal settles as collected and is marked aria-disabled",
+      "name": "opening the earliest “互相的礼物” photo tucks a curled corner at the lower right; no seal is exposed yet",
+      "ok": true
+    },
+    {
+      "name": "clicking the photo corner flips only the photo itself; the right-hand info stays put",
+      "ok": true
+    },
+    {
+      "name": "the photo back carries only the bare A Little Memory seal as a collect button",
+      "ok": true
+    },
+    {
+      "name": "the seal counts only after an explicit Enter press; no overlay, jump or unflip interrupts",
+      "ok": true
+    },
+    {
+      "name": "Memory seal settles as collected, disabled and text-free",
       "ok": true
     },
     {
@@ -75,7 +95,15 @@
       "ok": true
     },
     {
-      "name": "existing wishes reveal the Wish seal fully inside the cover card",
+      "name": "flipping back returns the photo while keeping the stamp collected and the info untouched",
+      "ok": true
+    },
+    {
+      "name": "with existing wishes the cover label is an enabled paper tag with a curled edge; no seal is exposed yet",
+      "ok": true
+    },
+    {
+      "name": "clicking the paper tag flips it to a small back showing only the bare Wish seal",
       "ok": true
     },
     {
@@ -83,11 +111,15 @@
       "ok": true
     },
     {
-      "name": "with no existing wishes the Wish seal stays quietly away",
+      "name": "the tag flips back to its label after collecting",
       "ok": true
     },
     {
-      "name": "restoring wishes brings the collected seal back without recounting",
+      "name": "with no existing wishes the label stops being interactive and the Wish seal stays quietly away",
+      "ok": true
+    },
+    {
+      "name": "restoring wishes re-enables the tag and brings the collected seal back without recounting",
       "ok": true
     },
     {
@@ -95,15 +127,19 @@
       "ok": true
     },
     {
-      "name": "opening a milk-tea record shows the Ritual seal inside the tasting note",
+      "name": "opening a milk-tea note shows a coaster arc pressed under the bottom edge of the slip",
       "ok": true
     },
     {
-      "name": "Ritual seal collects once, nav reads 3 / 5, and the tasting note stays open",
+      "name": "clicking the exposed arc pulls the coaster out with only the bare Ritual seal on its front",
       "ok": true
     },
     {
-      "name": "3 / 5 passport shows three collected slots and three star lines",
+      "name": "Ritual seal collects once, nav reads 3 / 5, and the tasting note stays open and untouched",
+      "ok": true
+    },
+    {
+      "name": "3 / 5 passport lists 01 记忆, 02 心愿, 03 日常 and lights three star lines",
       "ok": true
     },
     {
@@ -111,7 +147,11 @@
       "ok": true
     },
     {
-      "name": "browsing achievements reveals the Keepsake seal on the atlas cover",
+      "name": "browsing achievements shows only a perforated stamp edge peeking from behind the atlas frame",
+      "ok": true
+    },
+    {
+      "name": "pulling the stamp edge reveals only the bare Keepsake seal",
       "ok": true
     },
     {
@@ -123,11 +163,15 @@
       "ok": true
     },
     {
-      "name": "The Tree of Us opens normally and the Melody seal is discoverable on the page",
+      "name": "The Tree of Us opens normally with the 曲目册 holding six tracks and a tucked stamp edge; no music starts",
       "ok": true
     },
     {
-      "name": "entering The Winter Ribbon shows the Melody seal and starts no music",
+      "name": "entering The Winter Ribbon shows the Melody stamp edge between the booklet pages and starts no music",
+      "ok": true
+    },
+    {
+      "name": "pulling the booklet edge reveals only the bare Melody seal and the music still waits",
       "ok": true
     },
     {
@@ -147,27 +191,31 @@
       "ok": true
     },
     {
-      "name": "5 / 5 passport fills every slot and completes the five-line star",
+      "name": "5 / 5 passport fills every slot with 01 记忆 through 05 旋律 and completes the five-line star",
       "ok": true
     },
     {
-      "name": "completion line reads exactly: Your little collection is complete.",
+      "name": "complete passport reads 集齐了。 and offers 去邮局 →",
       "ok": true
     },
     {
-      "name": "complete passport offers the post office button",
+      "name": "sync stays a small badge when complete",
       "ok": true
     },
     {
-      "name": "unopened envelope shows A Special Delivery, For someone special., and the recipient address",
+      "name": "unopened envelope reads 有一封新信 / THE LITTLE HOLIDAY POST with 给 狗狗雅 and 羊羊金 寄",
       "ok": true
     },
     {
-      "name": "envelope stays sealed with Open your letter until the user acts; no coupon issued yet",
+      "name": "the inner sheet carries only the crest and A Gift for You",
       "ok": true
     },
     {
-      "name": "clicking Open your letter starts the seal-and-flap reveal and issues exactly one reference",
+      "name": "envelope waits with button 拆信 and link ← 翻翻邮册 until the user acts; no coupon issued yet",
+      "ok": true
+    },
+    {
+      "name": "clicking 拆信 starts the seal-and-flap reveal, dims but keeps the label, and issues exactly one reference",
       "ok": true
     },
     {
@@ -175,15 +223,23 @@
       "ok": true
     },
     {
-      "name": "certificate front carries all required headings and labels",
+      "name": "certificate top bar shows ← 回到信封 and the edition name 冬日礼物券 without right-hand copy",
       "ok": true
     },
     {
-      "name": "recipient, sender and the hidden Little Christmas Tree hint are rendered correctly",
+      "name": "certificate front carries THE LITTLE HOLIDAY POST, A Gift for You and 圣诞 · 新年礼物券 without old English labels",
       "ok": true
     },
     {
-      "name": "reference number is generated once and matches the state everywhere on the front",
+      "name": "certificate names 狗狗雅 / 羊羊金 and offers 看兑换说明 ↻",
+      "ok": true
+    },
+    {
+      "name": "certificate front footer shows the reference and Chinese issue date",
+      "ok": true
+    },
+    {
+      "name": "tear-off stub reads THE LITTLE HOLIDAY POST, 冬日限定 and the reference with no kicker",
       "ok": true
     },
     {
@@ -191,11 +247,15 @@
       "ok": true
     },
     {
-      "name": "controls expose View front, View redemption details and Print / Save as PDF",
+      "name": "no removed English copy remains on the front",
       "ok": true
     },
     {
-      "name": "nav reflects issued (not new-mail) state and coupon status is issued, not redeemed",
+      "name": "controls expose 看正面, 看兑换说明 and 打印 / 存为 PDF",
+      "ok": true
+    },
+    {
+      "name": "nav reflects issued state and coupon stays issued, not redeemed",
       "ok": true
     },
     {
@@ -207,11 +267,11 @@
       "ok": true
     },
     {
-      "name": "the hint is fully painted underneath the foil but hidden from assistive tech until scratched",
+      "name": "the hint underneath is 小圣诞树 / Little Christmas Tree, painted but hidden from assistive tech until scratched",
       "ok": true
     },
     {
-      "name": "foil offers a coin cursor, native touch-action none and the pre-reveal instruction",
+      "name": "foil offers a coin cursor, native touch-action none and the Chinese keyboard instruction",
       "ok": true
     },
     {
@@ -227,7 +287,7 @@
       "ok": true
     },
     {
-      "name": "completed scratch reveals Little Christmas Tree / 小圣诞树 and swaps the caption",
+      "name": "completed scratch reveals 小圣诞树 / Little Christmas Tree and updates the help text",
       "ok": true
     },
     {
@@ -239,19 +299,27 @@
       "ok": true
     },
     {
-      "name": "See redemption details flips the card to the back and inerts the front",
+      "name": "看兑换说明 flips the card to the back and inerts the front",
       "ok": true
     },
     {
-      "name": "back shows A Little Note, recipient/sender, and the default redemption instructions",
+      "name": "back shows only ✦ THE LITTLE HOLIDAY POST and 兑换说明 with 如何兑换 / 有效期",
       "ok": true
     },
     {
-      "name": "back states no expiration and an issued-but-not-redeemed status",
+      "name": "back uses the default Chinese redemption instructions and validity",
       "ok": true
     },
     {
-      "name": "segmented control switches to View redemption details and Back to front is present",
+      "name": "back keeps the text-free row of five mini stamps, 编号 / 签发 foot and 翻回正面 ↺",
+      "ok": true
+    },
+    {
+      "name": "back contains no removed English copy or fake status line",
+      "ok": true
+    },
+    {
+      "name": "segmented control switches to 看兑换说明 and keeps 翻回正面 ↺",
       "ok": true
     },
     {
@@ -259,19 +327,19 @@
       "ok": true
     },
     {
-      "name": "Back to front returns to the front, keeps the revealed hint, and hands focus to the toolbar",
+      "name": "翻回正面 returns to the front, keeps the revealed hint, and hands focus to the toolbar",
       "ok": true
     },
     {
-      "name": "View redemption details control switches to the back",
+      "name": "看兑换说明 control switches to the back",
       "ok": true
     },
     {
-      "name": "View front control returns to the front",
+      "name": "看正面 control returns to the front",
       "ok": true
     },
     {
-      "name": "Print / Save as PDF calls window.print with the print-ready certificate flag",
+      "name": "打印 / 存为 PDF calls window.print with the print-ready certificate flag",
       "ok": true
     },
     {
@@ -311,7 +379,7 @@
       "ok": true
     },
     {
-      "name": "after reload the photo seal is still collected and disabled",
+      "name": "after reload the photo seal is still collected and disabled on the flipped photo back",
       "ok": true
     },
     {
@@ -347,7 +415,7 @@
       "ok": true
     },
     {
-      "name": "gift hint stays Little Christmas Tree / 小圣诞树 (no gift config needed); edition name updates above the certificate",
+      "name": "gift hint stays 小圣诞树 / Little Christmas Tree (no gift config needed); edition name updates above the certificate",
       "ok": true
     },
     {
@@ -391,7 +459,7 @@
       "ok": true
     },
     {
-      "name": "keyboard Enter auto-scratches the foil to reveal Little Christmas Tree and syncs scratchRevealed on the same coupon",
+      "name": "keyboard Enter auto-scratches the foil to reveal 小圣诞树 / Little Christmas Tree and syncs scratchRevealed on the same coupon",
       "ok": true
     },
     {
@@ -423,23 +491,47 @@
       "ok": true
     },
     {
-      "name": "mobile Wish seal stays inside its cover card and never widens the page",
+      "name": "mobile cover label is a tappable paper tag inside the card; no seal is exposed before flipping",
       "ok": true
     },
     {
-      "name": "mobile photo modal shows the Memory seal inside the panel without horizontal overflow",
+      "name": "tapping the mobile tag flips it to the bare Wish seal inside the cover card without widening the page",
       "ok": true
     },
     {
-      "name": "mobile milk-tea tasting note keeps the Ritual seal fully visible and tappable",
+      "name": "mobile photo shows the curled corner inside the photo area with no seal exposed yet",
       "ok": true
     },
     {
-      "name": "mobile 3 / 5 passport stacks into a single-page book with no horizontal overflow",
+      "name": "tapping the photo corner flips only the photo; the bare Memory seal sits inside the back without overflow",
       "ok": true
     },
     {
-      "name": "mobile ribbon view shows the Melody seal within the viewport and keeps playback manual",
+      "name": "mobile milk-tea slip shows a thin coaster arc pressed under its bottom edge; no seal exposed yet",
+      "ok": true
+    },
+    {
+      "name": "tapping the exposed arc pulls the mobile coaster out with the bare Ritual seal visible and tappable",
+      "ok": true
+    },
+    {
+      "name": "mobile 3 / 5 passport stacks into a single-page book with 3 / 5 and no horizontal overflow",
+      "ok": true
+    },
+    {
+      "name": "mobile achievements page tucks only the perforated stamp edge behind the atlas frame",
+      "ok": true
+    },
+    {
+      "name": "tapping the mobile stamp edge reveals the bare Keepsake seal",
+      "ok": true
+    },
+    {
+      "name": "mobile ribbon view shows the 曲目册 with six tracks and the tucked stamp edge; playback stays manual",
+      "ok": true
+    },
+    {
+      "name": "tapping the booklet edge reveals the bare Melody seal within the viewport and starts no music",
       "ok": true
     },
     {
@@ -447,15 +539,19 @@
       "ok": true
     },
     {
-      "name": "mobile envelope fits the viewport with an accessible Open your letter button",
+      "name": "mobile 5 / 5 passport reads 集齐了。 and 去邮局 → with no horizontal overflow",
       "ok": true
     },
     {
-      "name": "mobile certificate switches to the portrait layout with a horizontal stub",
+      "name": "mobile envelope reads 有一封新信 with 给 狗狗雅 / 羊羊金 寄 and a ≥44px 拆信 button",
       "ok": true
     },
     {
-      "name": "mobile portrait certificate shows the unscratched foil card entirely inside the paper",
+      "name": "mobile certificate switches to the portrait layout with a horizontal stub and Chinese front labels",
+      "ok": true
+    },
+    {
+      "name": "mobile portrait certificate shows the unscratched foil card entirely inside the paper with the Chinese hint hidden beneath",
       "ok": true
     },
     {
@@ -467,7 +563,7 @@
       "ok": true
     },
     {
-      "name": "finishing the touch scratch on mobile reveals Little Christmas Tree / 小圣诞树 and persists scratchRevealed",
+      "name": "finishing the touch scratch on mobile reveals 小圣诞树 / Little Christmas Tree and persists scratchRevealed",
       "ok": true
     },
     {
@@ -475,7 +571,7 @@
       "ok": true
     },
     {
-      "name": "mobile View redemption details flips the card and shows complete back content",
+      "name": "mobile 看兑换说明 flips the card to the Chinese back with default redemption and validity",
       "ok": true
     },
     {
@@ -491,7 +587,7 @@
       "ok": true
     },
     {
-      "name": "reduced-motion reveal still lands on the front with the same reference and already-revealed hint",
+      "name": "reduced-motion reveal still lands on the front with the same reference and already-revealed hint 小圣诞树 / Little Christmas Tree",
       "ok": true
     },
     {
@@ -503,6 +599,6 @@
       "ok": true
     }
   ],
-  "passed": 125,
+  "passed": 149,
   "failed": 0
 }
