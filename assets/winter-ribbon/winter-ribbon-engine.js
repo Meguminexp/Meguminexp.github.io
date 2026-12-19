@@ -19,7 +19,8 @@
   var HOLE_H = 4.4;
   var END_SECONDS = SCORE.meta.totalSeconds + (SCORE.meta.tailFadeSeconds || 1.4) * 0.72;
   var SOLFEGE = { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' };
-  var SAMPLE_NOTES = [
+  var TP = window.TouPiano || null;
+  var SAMPLE_NOTES = (TP && TP.SAMPLE_NOTES) || [
     { midi: 36, file: 'C2.mp3' }, { midi: 39, file: 'Ds2.mp3' }, { midi: 42, file: 'Fs2.mp3' },
     { midi: 45, file: 'A2.mp3' }, { midi: 48, file: 'C3.mp3' }, { midi: 51, file: 'Ds3.mp3' },
     { midi: 54, file: 'Fs3.mp3' }, { midi: 57, file: 'A3.mp3' }, { midi: 60, file: 'C4.mp3' },
@@ -54,17 +55,21 @@
     worldW: 0,
     measuresGeom: null,
     photoGarland: null,
+    contentSig: '',
     anchors: null,
     eventsById: {},
     eventsTimed: [],
-    activeIds: {},
+    activeByEighth: null,
     activeMidis: {},
     keyElsByMidi: {},
     activeSet: {},
+    ui: null,
+    lastUi: {},
     rafId: 0,
     schedulerTimer: 0,
     resizeTimer: 0,
-    layoutRebuildQueued: false
+    layoutRebuildQueued: false,
+    lastBuildMs: 0
   };
 
   var audio = {
@@ -73,7 +78,7 @@
     dry: null,
     wet: null,
     compressor: null,
-    buffers: {},
+    buffers: TP ? TP.buffers() : {},
     loadingPromise: null,
     sources: new Set(),
     nextIdx: 0,
@@ -264,8 +269,45 @@
 
     buildSectionsUI();
     buildKeyboard();
+    buildActiveIndex();
+    cacheUI();
     bindEvents();
     state.built = true;
+  }
+
+  function buildActiveIndex() {
+    var slots = new Array(SCORE.meta.totalEighths);
+    for (var i = 0; i < slots.length; i++) slots[i] = [];
+    SCORE.events.forEach(function (ev) {
+      for (var k = ev.startEighth; k < ev.startEighth + ev.durationEighths; k++) {
+        if (slots[k]) slots[k].push(ev);
+      }
+    });
+    state.activeByEighth = slots;
+    var chords = new Array(slots.length);
+    for (var c = 0; c < chords.length; c++) {
+      chords[c] = '';
+      for (var p = 0; p < SCORE.pedalSegments.length; p++) {
+        var seg = SCORE.pedalSegments[p];
+        if (c >= seg.startEighth && c < seg.endEighth) { chords[c] = seg.chord; break; }
+      }
+    }
+    state.chordBySlot = chords;
+  }
+
+  function cacheUI() {
+    var sectionLabels = Array.prototype.slice.call(document.querySelectorAll('[data-section-label]'));
+    state.ui = {
+      currentNote: document.getElementById('wrCurrentNote'),
+      currentSub: document.getElementById('wrCurrentSub'),
+      progress: document.getElementById('wrProgress'),
+      timeNow: document.getElementById('wrTimeNow'),
+      sectionNow: document.getElementById('wrSectionNow'),
+      barNow: document.getElementById('wrBarNow'),
+      chordNow: document.getElementById('wrChordNow'),
+      sectionLabels: sectionLabels
+    };
+    state.lastUi = {};
   }
 
   function buildSectionsUI() {
@@ -437,18 +479,18 @@
       if (nh) {
         try {
           var bb = nh.getBBox();
-          geomById[ev.id] = { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 };
+          geomById[ev.id] = { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2, el: el };
         } catch (err) {}
       }
       el.classList.add('wr-vex-note');
       el.setAttribute('data-wr-note', ev.id);
     });
     // fallback geometry if a notehead bbox failed (should not happen)
-    ordered.forEach(function (ev) {
+    ordered.forEach(function (ev, i) {
       if (!geomById[ev.id]) {
         var note = noteById[ev.id];
         var x = note ? note.getAbsoluteX() + 6 : 20 + ev.localEighth * 30;
-        geomById[ev.id] = { x: x, y: ev.voice === 'RH' ? 100 : 220 };
+        geomById[ev.id] = { x: x, y: ev.voice === 'RH' ? 100 : 220, el: renderedNotes[i] || null };
       }
     });
 
@@ -490,14 +532,64 @@
     return out;
   }
 
-  // Decorate the moving paper roll with real memories (window.photosData) threaded
-  // along a Christmas ribbon in the blank top margin above the treble staff.
-  // Photos are never mocked: with no photos only the original ribbon is shown.
-  function buildPhotoGarland() {
+  // Decorate the moving paper roll with real memories (window.photosData) and
+  // real wishes (window.appData.wishes). Photos and wish tags hang from the
+  // garland ribbon in the top margin; a second, flatter form — wax-sealed wish
+  // slips tucked into the blank lower margin — rests on the paper itself.
+  // Content is never mocked: with nothing to show only the ribbon remains.
+  function truncateText(text, max) {
+    var s = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (s.length <= max) return s;
+    var chars = Array.from ? Array.from(s) : s.split('');
+    if (chars.length <= max) return s;
+    return chars.slice(0, max - 1).join('') + '…';
+  }
+
+  function thumbSrc(src) {
+    if (typeof src !== 'string') return src;
+    // Cloudinary uploads: request a small square thumbnail so the garland stays light.
+    if (src.indexOf('res.cloudinary.com/') >= 0 && src.indexOf('/image/upload/') >= 0) {
+      return src.replace('/image/upload/', '/image/upload/w_112,h_112,c_fill,g_auto,q_auto,f_auto/');
+    }
+    return src;
+  }
+
+  function pickWishSpread(list, count) {
+    if (list.length <= count) return list.slice();
+    var undone = list.filter(function (w) { return !w.completed; });
+    var done = list.filter(function (w) { return !!w.completed; });
+    var out = [];
+    if (undone.length && done.length) {
+      var wantDone = clamp(Math.round(count * done.length / list.length), 1, count - 1);
+      pickPhotoSpread(undone, count - wantDone).forEach(function (w) { out.push(w); });
+      pickPhotoSpread(done, wantDone).forEach(function (w) { out.push(w); });
+      for (var i = 0; i < list.length && out.length < count; i++) {
+        if (out.indexOf(list[i]) < 0) out.push(list[i]);
+      }
+      return out.slice(0, count);
+    }
+    return pickPhotoSpread(list, count);
+  }
+
+  function buildGarland() {
     if (!state.world) return;
     var worldW = state.worldW;
     var measuresGeom = state.measuresGeom;
     if (!worldW || !measuresGeom || !measuresGeom.length) return;
+    var photos = (Array.isArray(window.photosData) ? window.photosData : []).filter(function (p) {
+      return p && typeof p.src === 'string' && p.src;
+    });
+    var wishes = ((window.appData && Array.isArray(window.appData.wishes)) ? window.appData.wishes : []).filter(function (w) {
+      return w && typeof w.text === 'string' && w.text.trim();
+    });
+    var sig = JSON.stringify({
+      p: photos.map(function (p) { return [p.id || '', p.src]; }),
+      w: wishes.map(function (w) { return [w.id || '', w.text, !!w.completed]; }),
+      ww: worldW
+    });
+    if (sig === state.contentSig && state.photoGarland && state.photoGarland.parentNode === state.world) return;
+    state.contentSig = sig;
+
     var old = state.world.querySelector('.wr-photo-garland');
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var garland = document.createElement('div');
@@ -508,11 +600,10 @@
     ribbon.style.width = worldW + 'px';
     garland.appendChild(ribbon);
 
-    var photos = (Array.isArray(window.photosData) ? window.photosData : []).filter(function (p) {
-      return p && typeof p.src === 'string' && p.src;
-    });
-    if (photos.length) {
-      // Keep the ornaments clear of high notes / ledger lines reaching above the staff.
+    var stats = { hangingPhotos: 0, hangingWishes: 0, flatWishes: 0 };
+    var totalUnique = photos.length + wishes.length;
+    if (totalUnique > 0) {
+      // Keep hanging ornaments clear of high notes / ledger lines reaching above the staff.
       var obstacles = [];
       Object.keys(state.eventsById).forEach(function (id) {
         var g = state.eventsById[id];
@@ -547,111 +638,225 @@
         }
         return best;
       }
-      var totalMeasures = measuresGeom.length;
-      var startM = 0;
-      var endM = totalMeasures - 1;
+
       var slotCount;
-      if (photos.length >= 18) slotCount = Math.min(photos.length, 28);
-      else if (photos.length >= 4) slotCount = 24;
-      else slotCount = Math.max(4, photos.length * 3);
-      var chosen = photos.length > slotCount ? pickPhotoSpread(photos, slotCount) : photos;
+      if (totalUnique >= 18) slotCount = Math.min(totalUnique, 28);
+      else if (totalUnique >= 4) slotCount = 24;
+      else slotCount = Math.max(4, totalUnique * 3);
+
+      var wishSlots = 0;
+      if (wishes.length && photos.length) {
+        wishSlots = Math.round(slotCount * wishes.length / totalUnique);
+        if (slotCount >= 4) wishSlots = clamp(wishSlots, 2, slotCount - 2);
+        else wishSlots = clamp(wishSlots, 1, slotCount - 1);
+      } else if (wishes.length) {
+        wishSlots = slotCount;
+      }
+      // Evenly interleave wish slots and photo slots.
+      var kinds = [];
+      var err = 0, remainingWish = wishSlots;
+      for (var ki = 0; ki < slotCount; ki++) {
+        var remaining = slotCount - ki;
+        err += remainingWish;
+        if (err >= remaining) { kinds.push('wish'); remainingWish--; err -= remaining; }
+        else kinds.push('photo');
+      }
+      var photoCount = slotCount - wishSlots;
+      var chosenPhotos = photos.length > photoCount ? pickPhotoSpread(photos, photoCount) : photos;
+      var chosenWishes = wishes.length > wishSlots ? pickWishSpread(wishes, wishSlots) : wishes;
+
       var shapes = ['bauble', 'polaroid', 'oval'];
       var tilts = [-4, 3, -2, 4, -3, 2, 5, -5];
       var fracs = [0.62, 0.42, 0.58, 0.76, 0.36];
       var tops = [13, 15, 14, 16];
+      var flatFracs = [0.46, 0.68, 0.32, 0.56, 0.8];
+      var flatTops = [263, 266, 261, 265];
+      var flatTilts = [-1.6, 1.4, -1, 1.8, -0.8];
+      var flatXs = [];
+      var totalMeasures = measuresGeom.length;
+      var startM = 0;
+      var endM = totalMeasures - 1;
+      var pOrd = 0, wOrd = 0, flatOrd = 0;
       for (var i = 0; i < slotCount; i++) {
         var mIdx = slotCount === 1
           ? Math.floor((startM + endM) / 2)
           : Math.round(startM + (i * (endM - startM)) / (slotCount - 1));
         var mg = measuresGeom[mIdx];
         if (!mg) continue;
-        var minX = mg.offset + 46;
-        var maxX = mg.offset + mg.width - 46;
-        if (mIdx === 0) minX = mg.offset + (mg.width >= 420 ? 200 : 160); // leave the opening clef/key/time area clear
-        if (maxX <= minX) { minX = mg.offset + 20; maxX = mg.offset + mg.width - 20; }
-        var desired = mg.offset + mg.width * fracs[i % fracs.length];
-        var x = safeX(desired, minX, maxX);
-        var photo = chosen.length <= slotCount ? photos[i % photos.length] : chosen[i];
-        if (!photo) continue;
-        var shape = shapes[i % shapes.length];
-        var orn = document.createElement('div');
-        orn.className = 'wr-photo-orn wr-photo-orn--' + shape;
-        orn.style.left = x.toFixed(2) + 'px';
-        orn.style.setProperty('--wr-photo-top', tops[i % tops.length] + 'px');
-        orn.style.setProperty('--wr-photo-tilt', tilts[i % tilts.length] + 'deg');
-        if (photo.id) orn.setAttribute('data-photo-id', String(photo.id));
-        var bow = document.createElement('span');
-        bow.className = 'wr-photo-bow';
-        var frame = document.createElement('span');
-        frame.className = 'wr-photo-frame';
-        var img = document.createElement('img');
-        img.className = 'wr-photo-img';
-        img.alt = '';
-        img.draggable = false;
-        img.decoding = 'async';
-        img.addEventListener('load', function () {
-          if (this.parentNode && this.parentNode.parentNode) this.parentNode.parentNode.classList.add('is-loaded');
-        });
-        img.addEventListener('error', function () {
-          if (this.parentNode && this.parentNode.parentNode) this.parentNode.parentNode.classList.add('is-broken');
-        });
-        img.src = photo.src;
-        if (img.complete && img.naturalWidth > 0) orn.classList.add('is-loaded');
-        frame.appendChild(img);
-        orn.appendChild(bow);
-        orn.appendChild(frame);
-        garland.appendChild(orn);
+        if (kinds[i] === 'photo') {
+          var pMinX = mg.offset + 46;
+          var pMaxX = mg.offset + mg.width - 46;
+          if (mIdx === 0) pMinX = mg.offset + (mg.width >= 420 ? 200 : 160);
+          if (pMaxX <= pMinX) { pMinX = mg.offset + 20; pMaxX = mg.offset + mg.width - 20; }
+          var desired = mg.offset + mg.width * fracs[pOrd % fracs.length];
+          var x = safeX(desired, pMinX, pMaxX);
+          var photo = chosenPhotos.length ? chosenPhotos[pOrd % chosenPhotos.length] : null;
+          pOrd++;
+          if (!photo) continue;
+          var shape = shapes[stats.hangingPhotos % shapes.length];
+          var orn = document.createElement('div');
+          orn.className = 'wr-photo-orn wr-photo-orn--' + shape;
+          orn.style.left = x.toFixed(2) + 'px';
+          orn.style.setProperty('--wr-photo-top', tops[stats.hangingPhotos % tops.length] + 'px');
+          orn.style.setProperty('--wr-photo-tilt', tilts[stats.hangingPhotos % tilts.length] + 'deg');
+          if (photo.id) orn.setAttribute('data-photo-id', String(photo.id));
+          var bow = document.createElement('span');
+          bow.className = 'wr-photo-bow';
+          var frame = document.createElement('span');
+          frame.className = 'wr-photo-frame';
+          var img = document.createElement('img');
+          img.className = 'wr-photo-img';
+          img.alt = '';
+          img.draggable = false;
+          img.decoding = 'async';
+          img.addEventListener('load', function () {
+            if (this.parentNode && this.parentNode.parentNode) this.parentNode.parentNode.classList.add('is-loaded');
+          });
+          img.addEventListener('error', function () {
+            if (this.parentNode && this.parentNode.parentNode) this.parentNode.parentNode.classList.add('is-broken');
+          });
+          img.src = thumbSrc(photo.src);
+          if (img.complete && img.naturalWidth > 0) orn.classList.add('is-loaded');
+          frame.appendChild(img);
+          orn.appendChild(bow);
+          orn.appendChild(frame);
+          garland.appendChild(orn);
+          stats.hangingPhotos++;
+        } else {
+          var wItemIndex = wOrd;
+          var wish = chosenWishes.length ? chosenWishes[wItemIndex % chosenWishes.length] : null;
+          var form = (wishSlots === 1) ? 'flat' : (wItemIndex % 2 === 0 ? 'hang' : 'flat');
+          wOrd++;
+          if (!wish) continue;
+          if (form === 'hang') {
+            var hMinX = mg.offset + 46;
+            var hMaxX = mg.offset + mg.width - 46;
+            if (mIdx === 0) hMinX = mg.offset + (mg.width >= 420 ? 200 : 160);
+            if (hMaxX <= hMinX) { hMinX = mg.offset + 20; hMaxX = mg.offset + mg.width - 20; }
+            var hDesired = mg.offset + mg.width * fracs[(pOrd + stats.hangingWishes + 2) % fracs.length];
+            var hx = safeX(hDesired, hMinX, hMaxX);
+            var tag = document.createElement('div');
+            tag.className = 'wr-photo-orn wr-photo-orn--wish' + (wish.completed ? ' is-done' : '');
+            tag.style.left = hx.toFixed(2) + 'px';
+            tag.style.setProperty('--wr-photo-top', tops[stats.hangingWishes % tops.length] + 'px');
+            tag.style.setProperty('--wr-photo-tilt', tilts[(stats.hangingWishes + 3) % tilts.length] + 'deg');
+            if (wish.id) tag.setAttribute('data-wish-id', String(wish.id));
+            tag.setAttribute('data-form', 'hang');
+            var tBow = document.createElement('span');
+            tBow.className = 'wr-photo-bow';
+            var tFrame = document.createElement('span');
+            tFrame.className = 'wr-photo-frame wr-wish-hang-frame';
+            var tText = document.createElement('span');
+            tText.className = 'wr-wish-tag-text';
+            tText.textContent = truncateText(wish.text, 20);
+            tFrame.appendChild(tText);
+            if (wish.completed) {
+              var tSeal = document.createElement('span');
+              tSeal.className = 'wr-wish-tag-seal';
+              tSeal.textContent = '✦';
+              tFrame.appendChild(tSeal);
+            }
+            tag.appendChild(tBow);
+            tag.appendChild(tFrame);
+            garland.appendChild(tag);
+            stats.hangingWishes++;
+          } else {
+            var sMinX = mg.offset + 74;
+            var sMaxX = mg.offset + mg.width - 74;
+            if (sMaxX <= sMinX) { sMinX = mg.offset + 16; sMaxX = mg.offset + mg.width - 16; }
+            var sx = clamp(mg.offset + mg.width * flatFracs[flatOrd % flatFracs.length], sMinX, sMaxX);
+            // Keep flat slips separated from each other so the lower margin stays airy.
+            while (flatXs.length && Math.abs(sx - flatXs[flatXs.length - 1]) < 150) {
+              if (sx + 16 <= sMaxX) sx += 16;
+              else if (sx - 16 >= sMinX) sx -= 16;
+              else break;
+            }
+            if (flatXs.length && Math.abs(sx - flatXs[flatXs.length - 1]) < 150) { flatOrd++; continue; }
+            flatXs.push(sx);
+            var slip = document.createElement('div');
+            slip.className = 'wr-wish-slip' + (wish.completed ? ' is-done' : '');
+            slip.style.left = sx.toFixed(2) + 'px';
+            slip.style.setProperty('--wr-slip-top', flatTops[flatOrd % flatTops.length] + 'px');
+            slip.style.setProperty('--wr-slip-tilt', flatTilts[flatOrd % flatTilts.length] + 'deg');
+            if (wish.id) slip.setAttribute('data-wish-id', String(wish.id));
+            slip.setAttribute('data-form', 'flat');
+            var seal = document.createElement('span');
+            seal.className = 'wr-wish-slip-seal';
+            seal.textContent = wish.completed ? '✦' : '·';
+            var sText = document.createElement('span');
+            sText.className = 'wr-wish-slip-text';
+            sText.textContent = truncateText(wish.text, 12);
+            slip.appendChild(seal);
+            slip.appendChild(sText);
+            garland.appendChild(slip);
+            stats.flatWishes++;
+            flatOrd++;
+          }
+        }
       }
     }
     state.world.appendChild(garland);
     state.photoGarland = garland;
+    state.garlandStats = stats;
   }
 
   function refreshPhotoGarland() {
     if (!state.layoutReady || !state.world) return;
-    buildPhotoGarland();
+    buildGarland();
   }
 
-  function renderTape() {
-    if (!VF) { setStatus('Notation engine did not load; please refresh.', true); return; }
-    var vw = state.viewport.clientWidth;
-    if (!vw) return; // hidden; will render when visible
-    state.currentLayoutWidth = vw;
-    var cfg = layoutConfig(vw);
-    state.config = cfg;
-    state.eventsById = {};
-    var fragments = [];
-    var offset = cfg.lead;
-    var measuresGeom = [];
-    var t0 = performance.now();
-    for (var i = 0; i < SCORE.measures.length; i++) {
-      var m = SCORE.measures[i];
-      var r = renderMeasure(m, i, cfg);
-      r.wrapper.style.left = offset + 'px';
-      r.offset = offset;
-      measuresGeom.push(r);
-      fragments.push(r.wrapper);
-      m.events = undefined;
-      r.events.forEach(function (ev) {
-        var g = r.geomById[ev.id] || { x: 20, y: 100 };
-        var noteEl = r.wrapper.querySelector('[data-wr-note="' + ev.id + '"]');
-        var eventGeom = { x: r.offset + g.x, y: g.y, measureOffset: r.offset };
-        state.eventsById[ev.id] = {
-          event: ev, x: eventGeom.x, y: eventGeom.y, noteEl: noteEl || null, holeEl: null, hitEl: null
-        };
-      });
-      offset += r.width;
-    }
-    var musicEndX = offset;
+  function createTapeAssembly(cfg) {
+    return {
+      cfg: cfg,
+      fragments: [],
+      measuresGeom: [],
+      eventsById: {},
+      offset: cfg.lead,
+      nextIndex: 0,
+      t0: performance.now(),
+      elapsedMs: 0
+    };
+  }
+
+  function renderNextMeasure(asm) {
+    var i = asm.nextIndex;
+    if (i >= SCORE.measures.length) return false;
+    var m = SCORE.measures[i];
+    var r = renderMeasure(m, i, asm.cfg);
+    r.wrapper.style.left = asm.offset + 'px';
+    r.offset = asm.offset;
+    asm.measuresGeom.push(r);
+    asm.fragments.push(r.wrapper);
+    m.events = undefined;
+    r.events.forEach(function (ev) {
+      var g = r.geomById[ev.id] || { x: 20, y: 100 };
+      var eventGeom = { x: r.offset + g.x, y: g.y, measureOffset: r.offset };
+      asm.eventsById[ev.id] = {
+        event: ev, x: eventGeom.x, y: eventGeom.y, noteEl: g.el || null, holeEl: null, hitEl: null
+      };
+    });
+    asm.offset += r.width;
+    asm.nextIndex++;
+    return true;
+  }
+
+  function finalizeTapeAssembly(asm, vw, vpLeftInMachine) {
+    var cfg = asm.cfg;
+    var fragments = asm.fragments;
+    var measuresGeom = asm.measuresGeom;
+    var musicEndX = asm.offset;
     var worldW = musicEndX + cfg.endPad;
+    state.currentLayoutWidth = vw;
+    state.config = cfg;
+    state.eventsById = asm.eventsById;
     state.worldW = worldW;
     state.measuresGeom = measuresGeom;
 
     // Anchors: one per eighth (the left hand plays every eighth), averaged with any right-hand
     // onset on the same tick so the reading line sits exactly on the shared musical beat.
     var anchorSum = {}, anchorCount = {};
-    Object.keys(state.eventsById).forEach(function (id) {
-      var g = state.eventsById[id];
+    Object.keys(asm.eventsById).forEach(function (id) {
+      var g = asm.eventsById[id];
       var t = g.event.startEighth;
       anchorSum[t] = (anchorSum[t] || 0) + g.x;
       anchorCount[t] = (anchorCount[t] || 0) + 1;
@@ -669,7 +874,8 @@
     anchors.push({ t: SCORE.meta.totalEighths, x: lastX });
     state.anchors = buildAnchors(anchors);
 
-    // Build holes SVG (two perforation lanes, strictly aligned under noteheads)
+    // Build holes SVG (two perforation lanes, strictly aligned under noteheads).
+    // Markup is assembled as one string: far cheaper than 700+ createElementNS calls.
     var ns = 'http://www.w3.org/2000/svg';
     var holesSvg = document.createElementNS(ns, 'svg');
     holesSvg.setAttribute('class', 'wr-holes-svg');
@@ -677,26 +883,17 @@
     holesSvg.setAttribute('height', String(TAPE_H));
     holesSvg.setAttribute('viewBox', '0 0 ' + worldW + ' ' + TAPE_H);
     holesSvg.setAttribute('aria-hidden', 'true');
-    var laneStartX = 0, laneEndX = worldW - 8;
-    function addSvg(parent, tag, attrs, text) {
-      var el = document.createElementNS(ns, tag);
-      Object.keys(attrs).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
-      if (text !== undefined) el.textContent = text;
-      parent.appendChild(el);
-      return el;
-    }
-    addSvg(holesSvg, 'rect', { x: 0, y: LANE_RH.top - 2, width: laneEndX, height: LANE_RH.height + 4, class: 'wr-lane-bg' });
-    addSvg(holesSvg, 'rect', { x: 0, y: LANE_LH.top - 2, width: laneEndX, height: LANE_LH.height + 4, class: 'wr-lane-bg' });
-    addSvg(holesSvg, 'path', { d: 'M0 ' + (LANE_RH.top + LANE_RH.height / 2) + ' H' + laneEndX, class: 'wr-lane-rule' });
-    addSvg(holesSvg, 'path', { d: 'M0 ' + (LANE_LH.top + LANE_LH.height / 2) + ' H' + laneEndX, class: 'wr-lane-rule' });
-    addSvg(holesSvg, 'text', { x: 8, y: LANE_RH.top + 10, class: 'wr-lane-label' }, 'RH');
-    addSvg(holesSvg, 'text', { x: 8, y: LANE_LH.top + 10, class: 'wr-lane-label' }, 'LH');
+    var laneEndX = worldW - 8;
+    var holeMarkup = [];
+    holeMarkup.push('<rect x="0" y="' + (LANE_RH.top - 2) + '" width="' + laneEndX + '" height="' + (LANE_RH.height + 4) + '" class="wr-lane-bg"/>');
+    holeMarkup.push('<rect x="0" y="' + (LANE_LH.top - 2) + '" width="' + laneEndX + '" height="' + (LANE_LH.height + 4) + '" class="wr-lane-bg"/>');
+    holeMarkup.push('<path d="M0 ' + (LANE_RH.top + LANE_RH.height / 2) + ' H' + laneEndX + '" class="wr-lane-rule"/>');
+    holeMarkup.push('<path d="M0 ' + (LANE_LH.top + LANE_LH.height / 2) + ' H' + laneEndX + '" class="wr-lane-rule"/>');
+    holeMarkup.push('<text x="8" y="' + (LANE_RH.top + 10) + '" class="wr-lane-label">RH</text>');
+    holeMarkup.push('<text x="8" y="' + (LANE_LH.top + 10) + '" class="wr-lane-label">LH</text>');
     // faint measure dividers through the lanes
     measuresGeom.forEach(function (mg) {
-      addSvg(holesSvg, 'path', {
-        d: 'M' + mg.offset + ' ' + (LANE_RH.top - 2) + ' V' + (LANE_LH.top + LANE_LH.height + 2),
-        stroke: 'rgba(120,96,70,.12)', 'stroke-width': '.6'
-      });
+      holeMarkup.push('<path d="M' + mg.offset + ' ' + (LANE_RH.top - 2) + ' V' + (LANE_LH.top + LANE_LH.height + 2) + '" stroke="rgba(120,96,70,.12)" stroke-width=".6"/>');
     });
 
     var ranges = { RH: { min: 999, max: -1 }, LH: { min: 999, max: -1 } };
@@ -714,12 +911,14 @@
       var startX = xAtEighth(ev.startEighth);
       var endX = xAtEighth(ev.startEighth + ev.durationEighths);
       var w = Math.max(5, endX - startX - 1.6);
-      var hole = addSvg(holesSvg, 'rect', {
-        x: startX.toFixed(2), y: y.toFixed(2), width: w.toFixed(2), height: HOLE_H,
-        rx: (HOLE_H / 2).toFixed(2), class: 'wr-hole', 'data-wr-hole': ev.id
-      });
-      g.holeEl = hole;
+      holeMarkup.push('<rect x="' + startX.toFixed(2) + '" y="' + y.toFixed(2) + '" width="' + w.toFixed(2) + '" height="' + HOLE_H + '" rx="' + (HOLE_H / 2).toFixed(2) + '" class="wr-hole" data-wr-hole="' + ev.id + '"/>');
     });
+    holesSvg.innerHTML = holeMarkup.join('');
+    var holeEls = holesSvg.querySelectorAll('.wr-hole');
+    for (var hi = 0; hi < holeEls.length; hi++) {
+      var hid = holeEls[hi].getAttribute('data-wr-hole');
+      if (state.eventsById[hid]) state.eventsById[hid].holeEl = holeEls[hi];
+    }
 
     // Hitboxes for hover/click note inspection (at true rendered notehead positions)
     var hitsSvg = document.createElementNS(ns, 'svg');
@@ -728,15 +927,13 @@
     hitsSvg.setAttribute('height', String(TAPE_H));
     hitsSvg.setAttribute('viewBox', '0 0 ' + worldW + ' ' + TAPE_H);
     hitsSvg.setAttribute('aria-hidden', 'true');
+    var hitMarkup = [];
     SCORE.events.forEach(function (ev) {
       var g = state.eventsById[ev.id];
       if (!g) return;
-      var hit = addSvg(hitsSvg, 'rect', {
-        x: (g.x - 11).toFixed(2), y: (g.y - 10).toFixed(2), width: 22, height: 20, rx: 5,
-        class: 'wr-note-hit', 'data-wr-hit': ev.id
-      });
-      g.hitEl = hit;
+      hitMarkup.push('<rect x="' + (g.x - 11).toFixed(2) + '" y="' + (g.y - 10).toFixed(2) + '" width="22" height="20" rx="5" class="wr-note-hit" data-wr-hit="' + ev.id + '"/>');
     });
+    hitsSvg.innerHTML = hitMarkup.join('');
 
     // End plate
     var endPlate = document.createElement('div');
@@ -746,23 +943,21 @@
     endPlate.innerHTML = `<img src="assets/winter-ribbon/graphics/ribbon-crest.svg" alt=""><b>Fin</b><span>A Ribbon of Winterlight</span><em>for the two of us, always</em>`;
 
     state.world.innerHTML = '';
+    state.contentSig = '';
     state.world.style.width = worldW + 'px';
     fragments.forEach(function (f) { state.world.appendChild(f); });
     state.world.appendChild(holesSvg);
     state.world.appendChild(hitsSvg);
     state.world.appendChild(endPlate);
-    buildPhotoGarland();
+    buildGarland();
     state.hitsSvg = hitsSvg;
 
     // layout read head
     var readX = Math.round(vw * (cfg.compact ? 0.42 : 0.34));
     state.readX = readX;
-    var vpRect = state.viewport.getBoundingClientRect();
-    var mRect = state.machine.getBoundingClientRect();
-    var vpLeftInMachine = vpRect.left - mRect.left;
     state.machine.style.setProperty('--wr-reader-left', (vpLeftInMachine + readX).toFixed(1) + 'px');
     state.layoutReady = true;
-    state.lastBuildMs = Math.round(performance.now() - t0);
+    state.lastBuildMs = Math.round((asm.elapsedMs || 0) + (performance.now() - asm.t0));
 
     // build timed events for audio scheduling
     var pedalMap = buildPedalMap();
@@ -783,6 +978,20 @@
     updateVisual(false);
   }
 
+  function renderTape() {
+    if (!VF) { setStatus('Notation engine did not load; please refresh.', true); return; }
+    var vw = state.viewport.clientWidth;
+    if (!vw) return; // hidden; will render when visible
+    state.renderToken = (state.renderToken || 0) + 1; // cancel any progressive warm-up
+    state.warmInProgress = false;
+    var asm = createTapeAssembly(layoutConfig(vw));
+    while (renderNextMeasure(asm)) {}
+    var vpRect = state.viewport.getBoundingClientRect();
+    var mRect = state.machine.getBoundingClientRect();
+    var vpLeftInMachine = vpRect.left - mRect.left;
+    finalizeTapeAssembly(asm, vw, vpLeftInMachine);
+  }
+
   function buildPedalMap() {
     var map = {};
     SCORE.events.forEach(function (ev) {
@@ -795,86 +1004,105 @@
   }
 
   // ------------------------------------------------------------------
-  // Visual update
+  // Visual update (only tiny active-set diffs and changed labels per frame)
   // ------------------------------------------------------------------
-  function setActiveVisual(posEighth, showActive) {
-    var nextSet = {};
-    var nextMidis = {};
-    if (showActive) {
-      SCORE.events.forEach(function (ev) {
-        if (posEighth >= ev.startEighth - 1e-6 && posEighth < ev.startEighth + ev.durationEighths - 1e-6) {
-          nextSet[ev.id] = true;
-          nextMidis[ev.midi] = true;
-        }
-      });
+  function collectActive(posEighth, showActive) {
+    var ids = {}, midis = {}, events = [];
+    if (!showActive || !state.activeByEighth) return { events: events, ids: ids, midis: midis };
+    var slot = Math.floor(clamp(posEighth, 0, SCORE.meta.totalEighths - 1e-6));
+    var list = state.activeByEighth[slot] || [];
+    for (var i = 0; i < list.length; i++) {
+      var ev = list[i];
+      events.push(ev);
+      ids[ev.id] = true;
+      midis[ev.midi] = true;
     }
-    // notes & holes
-    Object.keys(state.eventsById).forEach(function (id) {
-      var was = !!state.activeSet[id], now = !!nextSet[id];
-      if (was === now) return;
-      var g = state.eventsById[id];
-      if (g.noteEl) g.noteEl.classList.toggle('is-active', now);
-      if (g.holeEl) g.holeEl.classList.toggle('is-active', now);
-    });
-    // keyboard
-    Object.keys(state.activeMidis).forEach(function (midi) {
-      if (nextMidis[midi]) return;
-      var els = state.keyElsByMidi[Number(midi)] || [];
-      els.forEach(function (el) { el.classList.remove('is-active'); });
-    });
-    Object.keys(nextMidis).forEach(function (midi) {
-      if (state.activeMidis[midi]) return;
-      var els = state.keyElsByMidi[Number(midi)] || [];
-      els.forEach(function (el) { el.classList.add('is-active'); });
-    });
-    state.activeSet = nextSet;
-    state.activeMidis = nextMidis;
-    return nextSet;
+    return { events: events, ids: ids, midis: midis };
   }
 
-  function findActiveEvents(posEighth, showActive) {
-    var active = [];
-    if (showActive) {
-      SCORE.events.forEach(function (ev) {
-        if (posEighth >= ev.startEighth - 1e-6 && posEighth < ev.startEighth + ev.durationEighths - 1e-6) active.push(ev);
-      });
+  function applyActiveVisual(nextIds, nextMidis) {
+    var prevIds = state.activeSet;
+    var id;
+    for (id in prevIds) {
+      if (nextIds[id]) continue;
+      var g = state.eventsById[id];
+      if (g) {
+        if (g.noteEl) g.noteEl.classList.remove('is-active');
+        if (g.holeEl) g.holeEl.classList.remove('is-active');
+      }
     }
-    return active;
+    for (id in nextIds) {
+      if (prevIds[id]) continue;
+      var g2 = state.eventsById[id];
+      if (g2) {
+        if (g2.noteEl) g2.noteEl.classList.add('is-active');
+        if (g2.holeEl) g2.holeEl.classList.add('is-active');
+      }
+    }
+    // keyboard diff
+    var prevMidis = state.activeMidis;
+    var midi;
+    for (midi in prevMidis) {
+      if (nextMidis[midi]) continue;
+      var offEls = state.keyElsByMidi[Number(midi)] || [];
+      for (var a = 0; a < offEls.length; a++) offEls[a].classList.remove('is-active');
+    }
+    for (midi in nextMidis) {
+      if (prevMidis[midi]) continue;
+      var onEls = state.keyElsByMidi[Number(midi)] || [];
+      for (var b = 0; b < onEls.length; b++) onEls[b].classList.add('is-active');
+    }
+    state.activeSet = nextIds;
+    state.activeMidis = nextMidis;
+    return nextIds;
   }
 
   function durationLabel(d) {
     return d === 1 ? 'eighth note' : d === 2 ? 'quarter note' : d === 3 ? 'dotted quarter' : d + ' eighths';
   }
 
-  function updateReadingPlaque(activeEvents, posEighth, showActive) {
-    var noteEl = document.getElementById('wrCurrentNote');
-    var subEl = document.getElementById('wrCurrentSub');
-    if (!noteEl || !subEl) return;
+  function updateReadingPlaque(activeEvents, showActive) {
+    var ui = state.ui;
+    if (!ui || !ui.currentNote || !ui.currentSub) return;
+    var noteText, subText;
     if (!showActive) {
       if (state.status === 'ended') {
-        noteEl.textContent = 'Fin';
-        subEl.textContent = 'A Ribbon of Winterlight';
+        noteText = 'Fin';
+        subText = 'A Ribbon of Winterlight';
       } else {
-        noteEl.textContent = '—';
-        subEl.textContent = 'G Major · 6/8 · ready';
+        noteText = '—';
+        subText = 'G Major · 6/8 · ready';
       }
-      return;
+    } else if (!activeEvents.length) {
+      noteText = '—';
+      subText = 'rest';
+    } else {
+      var rh = null, lh = null;
+      for (var i = 0; i < activeEvents.length; i++) {
+        var e = activeEvents[i];
+        if (e.voice === 'RH' && (!rh || e.startEighth > rh.startEighth)) rh = e;
+        else if (e.voice === 'LH' && (!lh || e.startEighth > lh.startEighth)) lh = e;
+      }
+      var main = rh || lh;
+      var sol = SOLFEGE[main.pitch[0]] + (main.pitch.indexOf('#') >= 0 ? '♯' : '');
+      noteText = main.pitch + ' · ' + sol;
+      subText = 'Bar ' + pad2(main.measure) + ' · ' + (main.voice === 'RH' ? 'right hand' : 'left hand') + ' · ' + durationLabel(main.durationEighths) + (rh && lh ? ' · LH ' + lh.pitch : '');
     }
-    if (!activeEvents.length) {
-      noteEl.textContent = '—';
-      subEl.textContent = 'rest';
-      return;
+    if (state.lastUi.plaqueNote !== noteText) {
+      ui.currentNote.textContent = noteText;
+      state.lastUi.plaqueNote = noteText;
     }
-    var rh = activeEvents.filter(function (e) { return e.voice === 'RH'; }).sort(function (a, b) { return b.startEighth - a.startEighth; })[0];
-    var lh = activeEvents.filter(function (e) { return e.voice === 'LH'; }).sort(function (a, b) { return b.startEighth - a.startEighth; })[0];
-    var main = rh || lh;
-    var sol = SOLFEGE[main.pitch[0]] + (main.pitch.indexOf('#') >= 0 ? '♯' : '');
-    noteEl.textContent = main.pitch + ' · ' + sol;
-    subEl.textContent = 'Bar ' + pad2(main.measure) + ' · ' + (main.voice === 'RH' ? 'right hand' : 'left hand') + ' · ' + durationLabel(main.durationEighths) + (rh && lh ? ' · LH ' + lh.pitch : '');
+    if (state.lastUi.plaqueSub !== subText) {
+      ui.currentSub.textContent = subText;
+      state.lastUi.plaqueSub = subText;
+    }
   }
 
   function updateVisual(advanceStatus) {
     if (!state.layoutReady) return;
+    if (!state.ui) cacheUI();
+    var ui = state.ui;
+    var last = state.lastUi;
     var posSec = state.status === 'playing' ? getCurrentPosition() : state.positionSec;
     posSec = clamp(posSec, 0, END_SECONDS);
     var posEighth = eighthAtTime(Math.min(posSec, SCORE.meta.totalSeconds));
@@ -887,32 +1115,39 @@
     // spool / gear rotation
     state.machine.style.setProperty('--wr-rot', (posEighth * 5.5).toFixed(2) + 'deg');
     state.machine.style.setProperty('--wr-gear-rot', (posEighth * 11).toFixed(2) + 'deg');
-    state.machine.classList.toggle('is-playing', state.status === 'playing');
+    var playing = state.status === 'playing';
+    if (last.playingClass !== playing) {
+      state.machine.classList.toggle('is-playing', playing);
+      last.playingClass = playing;
+    }
 
-    var active = findActiveEvents(posEighth, showActive);
-    setActiveVisual(posEighth, showActive);
-    updateReadingPlaque(active, posEighth, showActive);
+    var active = collectActive(posEighth, showActive);
+    applyActiveVisual(active.ids, active.midis);
+    updateReadingPlaque(active.events, showActive);
 
-    // progress & counters
-    var prog = document.getElementById('wrProgress');
-    if (prog && document.activeElement !== prog) prog.value = clamp(posSec, 0, END_SECONDS).toFixed(2);
-    var nowEl = document.getElementById('wrTimeNow');
-    if (nowEl) nowEl.textContent = formatTime(posSec);
+    // progress & counters (string-compared so unchanged labels are not rewritten)
+    if (ui.progress && document.activeElement !== ui.progress) {
+      var progVal = clamp(posSec, 0, END_SECONDS).toFixed(2);
+      if (last.progVal !== progVal) { ui.progress.value = progVal; last.progVal = progVal; }
+    }
+    var timeText = formatTime(posSec);
+    if (ui.timeNow && last.timeText !== timeText) { ui.timeNow.textContent = timeText; last.timeText = timeText; }
     var measureNum = clamp(Math.floor(posEighth / 6) + 1, 1, SCORE.meta.measures);
     var sec = SCORE.sections.find(function (s) { return measureNum >= s.startMeasure && measureNum <= s.endMeasure; }) || SCORE.sections[0];
-    var secNow = document.getElementById('wrSectionNow');
-    if (secNow) secNow.textContent = 'Section ' + sec.label + ' · ' + sec.name;
-    var barNow = document.getElementById('wrBarNow');
-    if (barNow) barNow.textContent = 'Bar ' + pad2(measureNum) + ' / ' + SCORE.meta.measures;
-    var chordNow = document.getElementById('wrChordNow');
-    if (chordNow) {
-      var p = SCORE.pedalSegments.find(function (x) { return posEighth >= x.startEighth && posEighth < x.endEighth; });
-      chordNow.textContent = p ? p.chord : '';
+    var secText = 'Section ' + sec.label + ' · ' + sec.name;
+    if (ui.sectionNow && last.secText !== secText) { ui.sectionNow.textContent = secText; last.secText = secText; }
+    var barText = 'Bar ' + pad2(measureNum) + ' / ' + SCORE.meta.measures;
+    if (ui.barNow && last.barText !== barText) { ui.barNow.textContent = barText; last.barText = barText; }
+    var chordText = (state.chordBySlot && state.chordBySlot[Math.min(Math.floor(posEighth), SCORE.meta.totalEighths - 1)]) || '';
+    if (ui.chordNow && last.chordText !== chordText) { ui.chordNow.textContent = chordText; last.chordText = chordText; }
+    if (last.sectionId !== sec.id) {
+      last.sectionId = sec.id;
+      for (var i = 0; i < ui.sectionLabels.length; i++) {
+        var el = ui.sectionLabels[i];
+        el.classList.toggle('is-current', el.getAttribute('data-section-label') === sec.id);
+      }
+      if (state.scene) state.scene.setAttribute('data-section', sec.id);
     }
-    document.querySelectorAll('[data-section-label]').forEach(function (el) {
-      el.classList.toggle('is-current', el.getAttribute('data-section-label') === sec.id);
-    });
-    if (state.scene) state.scene.setAttribute('data-section', sec.id);
   }
 
   function setStatus(text, isError) {
@@ -951,8 +1186,8 @@
   function ensureAudioContext() {
     if (audio.ctx) return audio.ctx;
     var Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) { state.useSynth = true; state.samplesLoaded = true; return null; }
-    var ctx = new Ctx();
+    var ctx = TP ? TP.ensureRunning() : (Ctx ? new Ctx() : null);
+    if (!ctx) { state.useSynth = true; state.samplesLoaded = true; return null; }
     audio.ctx = ctx;
     var master = ctx.createGain();
     master.gain.value = state.muted ? 0 : state.volume;
@@ -993,11 +1228,49 @@
     else audio.master.gain.setTargetAtTime(target, audio.ctx.currentTime, 0.025);
   }
 
+  function syncSharedSamples() {
+    if (!TP) return;
+    var ts = TP.getState();
+    audio.buffers = TP.buffers();
+    if (ts.samplesLoaded) {
+      state.samplesLoaded = true;
+      state.useSynth = ts.useSynth;
+    }
+  }
+
   function loadSamples() {
+    syncSharedSamples();
     if (state.samplesLoaded) return Promise.resolve();
     if (audio.loadingPromise) return audio.loadingPromise;
     var ctx = audio.ctx;
     if (!ctx) { state.useSynth = true; state.samplesLoaded = true; return Promise.resolve(); }
+    if (TP) {
+      var lastShown = -1;
+      audio.loadingPromise = TP.loadSamples(function (info) {
+        if (info.loaded === lastShown) return;
+        lastShown = info.loaded;
+        if (state.status === 'loading' || state.status === 'idle') {
+          setStatus('Loading piano samples… ' + info.loaded + ' / ' + info.total);
+        }
+      }).then(function (loadedCount) {
+        var ts = TP.getState();
+        audio.buffers = TP.buffers();
+        state.samplesLoaded = true;
+        state.useSynth = ts.useSynth;
+        audio.loadingPromise = null;
+        if (state.useSynth) {
+          setStatus('Piano samples unavailable — using a quiet synth fallback.', true);
+          return false;
+        }
+        if (loadedCount < SAMPLE_NOTES.length) {
+          setStatus('Piano loaded (' + loadedCount + ' / ' + SAMPLE_NOTES.length + ' samples; others use soft synth).', false);
+        } else {
+          setStatus('Piano samples ready.', false);
+        }
+        return true;
+      });
+      return audio.loadingPromise;
+    }
     var loaded = 0;
     function loadOne(s, attempt) {
       return fetch(BASE + 'samples/' + s.file, { cache: 'force-cache' })
@@ -1169,8 +1442,7 @@
     state.positionSec = END_SECONDS;
     clearInterval(state.schedulerTimer); state.schedulerTimer = 0;
     cancelAnimationFrame(state.rafId);
-    state.activeSet = {};
-    setActiveVisual(SCORE.meta.totalEighths, false);
+    stopAllSources();
     updateVisual(false);
     updateButtons();
     setStatus('Fin — the paper roll rests. Press Replay to wind it again.', false);
@@ -1183,9 +1455,7 @@
     clearInterval(state.schedulerTimer); state.schedulerTimer = 0;
     cancelAnimationFrame(state.rafId);
     state.resumePending = false;
-    if (audio.ctx && audio.ctx.state === 'running') {
-      try { audio.ctx.suspend(); state.resumePending = true; } catch (e) {}
-    }
+    stopAllSources();
     updateVisual(false);
     updateButtons();
     setStatus('Paused — the paper waits at bar ' + pad2(clamp(Math.floor(eighthAtTime(Math.min(state.positionSec, SCORE.meta.totalSeconds)) / 6) + 1, 1, 32)) + '.', false);
@@ -1194,13 +1464,13 @@
   async function playPlayback() {
     if (state.status === 'loading') return;
     if (state.status === 'playing') { pausePlayback(); return; }
-    if (!state.layoutReady) { try { renderTape(); } catch (e) {} }
+    if (!state.layoutReady) { try { ensureLayout(); } catch (e) {} }
     if (state.status === 'ended' || state.positionSec >= END_SECONDS - 0.03) {
       state.positionSec = 0;
     }
-    var resumingPause = state.status === 'paused' && state.resumePending;
     state.resumePending = false;
     state.started = true;
+    syncSharedSamples();
     ensureAudioContext();
     if (audio.ctx && audio.ctx.state === 'suspended') {
       try {
@@ -1219,14 +1489,11 @@
     if (audio.ctx) {
       try { if (audio.ctx.state === 'suspended') await audio.ctx.resume(); } catch (e) {}
     }
-    if (resumingPause && audio.ctx) {
-      // ctx.currentTime was frozen while suspended, so existing scheduled sources and
-      // playStartCtxTime already line up with positionSec without re-scheduling.
-    } else {
-      stopAllSources();
-      audio.playStartCtxTime = audio.ctx ? audio.ctx.currentTime - state.positionSec : 0;
-      scheduleFrom(state.positionSec);
-    }
+    // Always (re)schedule from the saved position. The shared AudioContext keeps
+    // running between scenes, so we never rely on a frozen context clock.
+    stopAllSources();
+    audio.playStartCtxTime = audio.ctx ? audio.ctx.currentTime - state.positionSec : 0;
+    scheduleFrom(state.positionSec);
     state.status = 'playing';
     updateButtons();
     setStatus(state.useSynth ? 'Playing with quiet synth fallback.' : 'The brass reader is moving — let the ribbon play.', false);
@@ -1255,7 +1522,9 @@
       if (audio.ctx) {
         audio.playStartCtxTime = audio.ctx.currentTime - sec;
         scheduleFrom(sec);
-        if (audio.ctx.state === 'suspended') { audio.ctx.resume().catch(function () {}); }
+        if (audio.ctx.state === 'suspended') {
+          try { var pr = audio.ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+        }
       } else {
         scheduleFrom(sec);
       }
@@ -1269,7 +1538,6 @@
       if (audio.ctx) {
         audio.playStartCtxTime = audio.ctx.currentTime - sec;
         scheduleFrom(sec);
-        if (audio.ctx.state === 'running') { try { audio.ctx.suspend(); } catch (e) {} }
       } else {
         scheduleFrom(sec);
       }
@@ -1287,7 +1555,11 @@
     stopAllSources();
     clearInterval(state.schedulerTimer); state.schedulerTimer = 0;
     cancelAnimationFrame(state.rafId);
+    syncSharedSamples();
     ensureAudioContext();
+    if (audio.ctx && audio.ctx.state === 'suspended') {
+      try { var rr = audio.ctx.resume(); if (rr && rr.catch) rr.catch(function () {}); } catch (e) {}
+    }
     if (!state.samplesLoaded && !state.useSynth) {
       state.status = 'loading'; updateButtons(); setStatus('Loading piano samples…', false);
       await loadSamples();
@@ -1297,6 +1569,7 @@
     if (audio.ctx && audio.ctx.state === 'suspended') { try { await audio.ctx.resume(); } catch (e) {} }
     state.positionSec = 0;
     state.status = 'playing';
+    stopAllSources();
     if (audio.ctx) audio.playStartCtxTime = audio.ctx.currentTime;
     scheduleFrom(0);
     updateButtons();
@@ -1437,24 +1710,115 @@
     return true;
   }
 
+  // Pre-render the paper roll while the visitor is still on the tree map so the
+  // first visit to chapter 06 is instant. Temporarily lays the hidden view out
+  // in-flow (invisible, same task) so the measured width matches the real view.
+  function measureRibbonViewport() {
+    if (state.viewport && state.viewport.clientWidth > 0) {
+      var vp = state.viewport.getBoundingClientRect();
+      var mc = state.machine.getBoundingClientRect();
+      return { vw: state.viewport.clientWidth, vpLeft: vp.left - mc.left };
+    }
+    var view = document.querySelector('.tou-view-ribbon');
+    if (!view) return null;
+    var wasHidden = view.hasAttribute('hidden');
+    var prevStyle = view.getAttribute('style') || '';
+    view.removeAttribute('hidden');
+    // In-flow but invisible for one synchronous layout so the width and scrollbar
+    // match what the real visible view will have.
+    view.style.cssText = 'display:block;visibility:hidden;pointer-events:none;';
+    var out = null;
+    try {
+      if (state.viewport && state.viewport.clientWidth > 0) {
+        var vpr = state.viewport.getBoundingClientRect();
+        var mcr = state.machine.getBoundingClientRect();
+        out = { vw: state.viewport.clientWidth, vpLeft: vpr.left - mcr.left };
+      }
+    } catch (e) { out = null; }
+    view.style.cssText = prevStyle;
+    if (wasHidden) view.setAttribute('hidden', '');
+    return out;
+  }
+
+  function warmLayout() {
+    if (document.body.getAttribute('data-active-page') !== 'christmas') return false;
+    if (!state.built) buildDOM();
+    if (state.layoutReady) {
+      refreshPhotoGarland();
+      return true;
+    }
+    var view = document.querySelector('.tou-view-ribbon');
+    if (!view) return false;
+    if (view.classList.contains('is-active')) return ensureLayout();
+    if (state.warmInProgress) return true;
+    var page = document.getElementById('page-christmas');
+    if (page && !page.classList.contains('active') && !page.classList.contains('visible')) return false;
+    if (!VF) return false;
+    var measured = measureRibbonViewport();
+    if (!measured || !measured.vw) return false;
+
+    state.warmInProgress = true;
+    var token = state.renderToken = (state.renderToken || 0) + 1;
+    var asm = createTapeAssembly(layoutConfig(measured.vw));
+
+    function step(deadline) {
+      if (token !== state.renderToken) { state.warmInProgress = false; return; }
+      var started = performance.now();
+      if (deadline && !deadline.didTimeout) {
+        var didOne = false;
+        while (asm.nextIndex < SCORE.measures.length && performance.now() - started < 9) {
+          if (didOne && deadline.timeRemaining && deadline.timeRemaining() < 3) break;
+          renderNextMeasure(asm);
+          didOne = true;
+        }
+      } else {
+        for (var n = 0; n < 2 && asm.nextIndex < SCORE.measures.length; n++) renderNextMeasure(asm);
+      }
+      asm.elapsedMs += performance.now() - started;
+      if (token !== state.renderToken) { state.warmInProgress = false; return; }
+      if (asm.nextIndex < SCORE.measures.length) {
+        if (window.requestIdleCallback) window.requestIdleCallback(step, { timeout: 140 });
+        else setTimeout(function () { step(null); }, 16);
+        return;
+      }
+      state.warmInProgress = false;
+      try {
+        finalizeTapeAssembly(asm, measured.vw, measured.vpLeft);
+      } catch (e) {
+        console.warn('Winter Ribbon warm render failed', e);
+      }
+    }
+
+    if (window.requestIdleCallback) window.requestIdleCallback(step, { timeout: 140 });
+    else setTimeout(function () { step(null); }, 16);
+    return true;
+  }
+
   window.WinterRibbon = {
     sceneName: 'The Winter Ribbon',
     init: function () { if (!state.built) buildDOM(); },
     ensureLayout: ensureLayout,
+    warm: warmLayout,
     pause: function () { pauseIfPlaying(); },
     isPlaying: function () { return state.status === 'playing'; },
     play: function () { return playPlayback(); },
     getState: function () {
+      var stats = state.garlandStats || { hangingPhotos: 0, hangingWishes: 0, flatWishes: 0 };
       return {
         status: state.status, positionSec: state.status === 'playing' ? getCurrentPosition() : state.positionSec, layoutReady: state.layoutReady,
         samplesLoaded: state.samplesLoaded, samplesBuffered: Object.keys(audio.buffers).length, sourcesActive: audio.sources.size, useSynth: state.useSynth,
         activeNote: (document.getElementById('wrCurrentNote') || {}).textContent,
         currentBar: (document.getElementById('wrBarNow') || {}).textContent,
         totalSeconds: SCORE.meta.totalSeconds, endSeconds: END_SECONDS,
-        photoOrnaments: state.photoGarland ? state.photoGarland.querySelectorAll('.wr-photo-orn').length : 0
+        photoOrnaments: state.photoGarland ? state.photoGarland.querySelectorAll('.wr-photo-orn').length : 0,
+        hangingPhotos: stats.hangingPhotos || 0,
+        hangingWishes: stats.hangingWishes || 0,
+        flatWishes: stats.flatWishes || 0,
+        wishSlips: state.photoGarland ? state.photoGarland.querySelectorAll('.wr-wish-slip').length : 0
       };
     },
     refreshPhotos: refreshPhotoGarland,
+    refreshContent: refreshPhotoGarland,
     seekToEighth: function (e) { seekToSeconds(timeAtEighth(e)); },
     _debug: state
   };

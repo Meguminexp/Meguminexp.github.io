@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+<defs>
+  <pattern id="l" width="8" height="8" patternUnits="userSpaceOnUse">
+    <path d="M0 0 H8 M0 0 V8" stroke="#EADFC8" stroke-width=".55" opacity=".46"/>
+    <path d="M4 4 H12 M4 4 V12" stroke="#EADFC8" stroke-width=".35" opacity=".24"/>
+  </pattern>
+</defs>
+<rect width="160" height="160" fill="url(#l)"/>
+</svg>

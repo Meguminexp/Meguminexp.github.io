@@ -1,7 +1,14 @@
 # The Tree of Us — Chapter Carols（第 01–05 章原创圣诞配乐）
 
-日期：2026-12-17 · 关联场景：`#page-christmas`（The Tree of Us）
-定位：为树的第 01–05 节各写一首原创圣诞小曲，第 06 节 The Winter Ribbon 保留为整套音乐的主旋律/大曲；点进各个章节或对应功能页面时自动播放该页面的音乐。
+日期：2026-12-17 · 更新：2026-12-19 · 关联场景：`#page-christmas`（The Tree of Us）
+定位：为树的第 01–05 节各写一首原创圣诞小曲，第 06 节 The Winter Ribbon 保留为整套音乐的主旋律/大曲；**所有音乐只属于 The Tree of Us**——点进 01–05 章时自动播放对应章节小曲，第 06 章保持自己的手动 Play 按钮，进入时不会自动播放。
+
+> **2026-12-19 行为更新（重要）**
+> - **日常功能页面不再自动播放音乐，也不再显示音乐浮条**：`home / photos / wishes / achievements / milktea / messages` 一律静音。
+> - 从 The Tree of Us 切到任何日常功能页时，章节小曲立即停止、第 06 章主旋律暂停、底部音乐浮条隐藏；`TOU_CUE_BY_PAGE` 页面映射已移除，`touSyncPageMusic(pageName)` 现在只负责停止并隐藏浮条。
+> - `setMusicCue()` 与 `updateMusicDock()` 增加了「当前必须是 `christmas` 页面」的保护；即使脚本直接调用 `touShowView()`，在其他页面也不会出声或显示浮条。
+> - Tree 内部行为保持不变：主树静音等待手势、进入 01–05 章节自动播放对应小曲、返回主树停止、第 06 章手动 Play、Tree 内浮条/顶栏 Music 开关照常工作。
+> - 本文档下方「播放规则」中涉及「进入对应功能页自动播放 / 切页接管 / 浮条在原功能页显示」的描述已被本更新取代；验收以更新后的 `tools/tree_carols_test.mjs` 为准（23 / 23 通过，日常页面静音项已验证）。
 
 ---
 
@@ -32,22 +39,17 @@
 
 ---
 
-## 2. 进入即播放的规则（“圣诞树点进去各个功能就会播放”）
+## 2. 播放规则（01–05 章与功能页进入即播放；06 章手动 Play）
 
-所有播放都由 **同一份全局音乐状态** 管理，页面加载时不自动出声（尊重浏览器自动播放策略），真实点击进入后开始：
+所有播放都由 **同一份全局音乐状态** 管理，页面加载时不自动出声（尊重浏览器自动播放策略），真实点击进入 01–05 章/功能页后开始，06 章需手动点击 Play：
 
 1. **从主树进入章节 01–05**（点击索引行、树上的挂饰/茶桌/信封/音乐盒等任何 `data-tou-goto` 入口）：对应章节的小曲立即开始（首次会先短暂加载采样）；切换章节自动淡出旧曲、播放新曲；返回主树 `main` 立即停止并隐藏底部音乐浮条。
-2. **进入第 06 章 The Winter Ribbon**：停止章节小曲、隐藏浮条；主旋律《A Ribbon of Winterlight》自动开始（带加载状态，页面加载完成后自动变为 playing；仍可随时用原有的 Pause / Restart / 进度条操作）。离开该章时暂停。
-3. **从章节进入对应的原功能页**（例如 The Wish Ribbons → “Manage all wishes” / “Enter the Wish Conservatory” 进入 `page-wishes`）：如果已经在播同一首，则无缝继续不重启；如果换到另一功能页，则切换到对应小曲。也支持从左侧导航直接进入原功能页（真实点击手势下）：
-   - `photos` → Snowglobe Waltz
-   - `achievements` → The Brass Nutcracker
-   - `wishes` → Ribbons of Starlight
-   - `milktea` → Cinnamon & Snow
-   - `messages` → A Letter by Candlelight
-4. **回到 home / 主树 / 其他页面**：停止并淡出章节小曲，隐藏浮条；第 06 章主旋律离开时暂停。
+2. **进入第 06 章 The Winter Ribbon**：停止章节小曲、隐藏浮条；**不自动播放**，场景保持 idle，等待访客点击场景内的 Play 按钮（《A Ribbon of Winterlight》）。进入圣诞树页面时已在点击手势内通过共享 `window.TouPiano.warm()` 预解码 17 个钢琴采样，并在空闲时分片预渲染第 06 章纸带，所以手动点击 Play 时通常不再有加载/渲染等待（仍可随时用 Pause / Restart / 进度条操作）。离开该章时暂停；再次进入仍保持暂停状态，不会自动续播。
+3. **从章节进入对应的原功能页**（例如 The Wish Ribbons → “Manage all wishes” / “Enter the Wish Conservatory” 进入 `page-wishes`）：现在不再继续或切换音乐——立即停止当前章节小曲、隐藏浮条，日常页面保持静音。
+4. **进入任意日常功能页 / 回到 home / 主树**：停止并淡出章节小曲，隐藏浮条；第 06 章主旋律离开时暂停；日常页面永远不会自动播放音乐或显示浮条。
 5. **主开关与浮条控制**：
-   - 主树顶栏按钮由 `Sound · Off` 改为 `Music · On`（默认开启；点击可切 `Music · Off` / `Music · On`）。关闭后进入任意章节/功能页不播放，浮条显示 `Music off · tap to play`。
-   - 章节/功能页底部中央出现 `♪ 曲名 / TAP TO MUTE` 音乐浮条（原生 button，带 `aria-pressed` 与 `aria-label`）。点击可静音/恢复；静音时浮条保留为关闭态，再点重新播放；静音状态下切换页面仍保持静音，直到重新开启。
+   - 主树顶栏按钮由 `Sound · Off` 改为 `Music · On`（默认开启；点击可切 `Music · Off` / `Music · On`）。关闭后进入树内任意章节不播放，浮条显示 `Music off · tap to play`。
+   - 章节底部中央出现 `♪ 曲名 / TAP TO MUTE` 音乐浮条（仅在 The Tree of Us 的章节视图内显示；原生 button，带 `aria-pressed` 与 `aria-label`）。点击可静音/恢复；静音时浮条保留为关闭态，再点重新播放；离开树页后浮条隐藏，日常页面不再提供音乐。
    - 第 06 章使用场景内自带的 Play / Pause / Restart / 进度条控制，不显示章节浮条。
 6. **尊重系统偏好与页面生命周期**：
    - 标签页隐藏时挂起音频时钟并暂停调度，可见后恢复；切出页面/返回主树时停止。
@@ -65,17 +67,18 @@
 |---|---|
 | `tools/build_tree_carols.py` | 五首原创小曲的乐谱生成器与校验（输出唯一数据文件） |
 | `assets/tree-of-us/music/tou-carols-score.js` | 生成的总谱数据 `window.TOU_CAROLS_SCORE`（5 首小曲 + 第 06 章主旋律元信息；含绝对时间事件、乐器、旋律/伴奏/和弦/踏板段） |
-| `assets/tree-of-us/music/tou-carols-engine.js` | 章节小曲播放引擎 `window.TouCarols`：共享本地 Salamander 采样、钟琴/pad/雪橇合成音色、循环前瞻调度、淡入淡出、隐藏页挂起、采样回退、`tou:musicchange` 事件 |
+| `assets/tree-of-us/music/tou-piano.js` | `window.TouPiano` 共享钢琴库：唯一 AudioContext + 17 个 Salamander 采样的并发加载/解码/缓存/重试，供 01–05 章小曲与第 06 章主曲共用，`warm()` 在进入圣诞树页面的点击手势内预解码 |
+| `assets/tree-of-us/music/tou-carols-engine.js` | 章节小曲播放引擎 `window.TouCarols`：读取 `TouPiano` 共享 AudioContext 与采样缓存、钟琴/pad/雪橇合成音色、循环前瞻调度、淡入淡出、隐藏页挂起、采样回退、`tou:musicchange` 事件 |
 | `assets/tree-of-us/music/tou-carols.css` | 音乐浮条样式、移动端适配、`prefers-reduced-motion` 支持 |
 | `assets/tree-of-us/music/README.md` | 音乐资产、许可与署名说明 |
-| `index.html` | 引入 CSS/脚本；主树 `Music · On` 开关；`#touMusicDock` 浮条；`touShowView` / `showPage` 映射与自动播放；离开页面暂停；`#touSoundBtn` 默认 On；移除旧“单纯 chime”切换逻辑 |
-| `assets/winter-ribbon/winter-ribbon-engine.js` | 新增 `WinterRibbon.play()` 公共方法与同步 `AudioContext.resume()`，供真实点击进入第 06 章时自动开始主旋律；其余逻辑未变 |
+| `index.html` | 引入 CSS/脚本；主树 `Music · On` 开关；`#touMusicDock` 浮条；`touShowView` / `showPage` 映射与 01–05 章/功能页自动播放（第 06 章只暂停/等待手动 Play）；`showPage('christmas')` 手势内 `TouPiano.warm()` + 空闲 `WinterRibbon.warm()`；离开页面暂停；`#touSoundBtn` 默认 On |
+| `assets/winter-ribbon/winter-ribbon-engine.js` | 接入共享 `TouPiano`（不再自建第二个 AudioContext / 重复解码采样）；暂停改为停止音源并保存位置，不再挂起共享 ctx；新增 `warm()` 分片预渲染纸带；`setMusicCue('ribbon')` 不调用 `play()`，由访客点击场景内 `#wrPlayBtn` 手动开始 |
 | `tools/tree_carols_test.mjs` | 真实 Chrome CDP + 真实鼠标事件专项验证（21 项检查） |
 | `docs/tree-of-us/carols-*.jpg`、`carols-report.json` | 验收截图与报告 |
 
 ### 共享采样与合成音色
 
-- 钢琴采样：**复用** `assets/winter-ribbon/samples/` 的 17 个本地 Salamander Grand Piano V3 mp3（C2–C6，最近音高变速移调），不新增/重复文件；首次进入任意章节时按需加载，浏览器缓存自动共享。
+- 钢琴采样：**复用** `assets/winter-ribbon/samples/` 的 17 个本地 Salamander Grand Piano V3 mp3（C2–C6，最近音高变速移调），不新增/重复文件；由 `window.TouPiano` 在首次进入圣诞树页面（`showPage('christmas')` 的用户手势内）统一预加载/解码进同一份内存缓存，01–05 章小曲与第 06 章主曲共享同一个 AudioContext 与解码结果，不再各自重复加载/解码。
 - 钟琴 bell：Web Audio 正弦泛音（1 / 2.756 / 5.404 / 8.933）+ 指数衰减，模拟音乐盒/钟琴的清脆金属感。
 - Pad：滤波柔和的低通正弦叠加（基频 + 八度 + 微失谐），慢起音、慢释放，作为茶桌章节的暖色铺底。
 - 雪橇 sleigh：高通/带通白噪声短促包络，极低音量，用于 01/02/03 的圣诞“jingle”层次。
@@ -121,8 +124,8 @@ node tools/winter_ribbon_test.mjs .refine-backup/wr http://127.0.0.1:8000/index.
 | 14 | 主树静音后进入页面：不播放；浮条以 `is-off` 显示 `Music off · tap to play`，`aria-pressed=false` | PASS |
 | 15 | 点击浮条恢复：立即播放当前章节小曲并更新文案 | PASS |
 | 16 | 浮条静音 / 恢复循环：停止→恢复→再停止→再恢复均正常 | PASS |
-| 17 | 第 06 章真实点击：停止小曲、隐藏浮条，`The Winter Ribbon` 主旋律自动加载并播放 | PASS |
-| 18 | 离开第 06 章：主旋律暂停，树恢复静音 | PASS |
+| 17 | 第 06 章真实点击：停止小曲、隐藏浮条，场景保持 idle 不自动播放；等待后仍为 idle；真实点击场景内 Play 后主旋律开始播放 | PASS |
+| 18 | 离开第 06 章：主旋律暂停，树恢复静音（再次进入保持暂停，不自动续播） | PASS |
 | 19 | 移动端 390 宽：真实点击章节自动播放；浮条完整位于视口内（不压住内容边界之外）、无横向溢出 | PASS |
 | 20 | 阻断采样请求后刷新：加法合成回退仍自动播放许愿曲（`useSynth:true`、0 采样、浮条显示 synth fallback） | PASS |
 | 21 | 无 JS 异常/非预期错误（仅测试环境阻断 Firestore 与采样产生的预期日志） | PASS |
@@ -145,7 +148,7 @@ node tools/winter_ribbon_test.mjs .refine-backup/wr http://127.0.0.1:8000/index.
 | 第 04 章 The Tea Hearth（Cinnamon & Snow） | [`docs/tree-of-us/carols-tea-desktop.jpg`](docs/tree-of-us/carols-tea-desktop.jpg) |
 | 第 05 章 The Letter Nook（A Letter by Candlelight） | [`docs/tree-of-us/carols-letter-desktop.jpg`](docs/tree-of-us/carols-letter-desktop.jpg) |
 | 原功能页 Wish Conservatory（自动播放许愿曲 + 浮条） | [`docs/tree-of-us/carols-wish-conservatory-desktop.jpg`](docs/tree-of-us/carols-wish-conservatory-desktop.jpg) |
-| 第 06 章 The Winter Ribbon（真实点击进入后主旋律自动播放） | [`docs/tree-of-us/carols-ribbon-autoplay-desktop.jpg`](docs/tree-of-us/carols-ribbon-autoplay-desktop.jpg) |
+| 第 06 章 The Winter Ribbon（进入保持 idle，点击场景内 Play 后播放） | [`docs/tree-of-us/carols-ribbon-autoplay-desktop.jpg`](docs/tree-of-us/carols-ribbon-autoplay-desktop.jpg) |
 | 移动端 390（第 01 章播放中 + 浮条） | [`docs/tree-of-us/carols-canopy-mobile.jpg`](docs/tree-of-us/carols-canopy-mobile.jpg) |
 | 机器可读验证报告 | [`docs/tree-of-us/carols-report.json`](docs/tree-of-us/carols-report.json) |
 
@@ -157,4 +160,4 @@ node tools/winter_ribbon_test.mjs .refine-backup/wr http://127.0.0.1:8000/index.
 2. 章节小曲线性循环直到离开页面/静音；没有单独的曲目音量滑杆（只有全局 On/Off；第 06 章保留原有 Volume 滑杆）。
 3. 自动播放需要一次真实点击手势（浏览器策略）；页面初次加载不自动发声。脚本化/无障碍 API 调用若没有用户手势会保持静音，但浮条会正常显示。
 4. 移动端主树顶栏仍隐藏 `Music · On` 文字按钮以保持排版；进入章节后可通过底部浮条随时静音/恢复，状态与桌面共享。
-5. 原功能页的音乐在真实点击导航时自动开始并切换；第 06 章进入后自动播放并暂停离开，如果用户此前手动暂停在第 3 小节，离开后再进入会从暂停位置继续（与原有播放器状态一致）。
+5. 原功能页的音乐在真实点击导航时自动开始并切换；第 06 章进入后不自动播放，离开时暂停；如果用户此前手动暂停在第 3 小节，离开后再进入会保持暂停在暂停位置，仍需手动点击 Play 才继续。

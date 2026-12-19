@@ -271,43 +271,34 @@ for (const [view, title] of Object.entries(expected)) {
   }
 }
 
-// 5) original feature pages: matching carol continues / switches; home stops
+// 5) daily feature pages stay silent — music belongs to The Tree of Us only
 await realClick('.tou-view.is-active .tou-back');
 await sleep(320);
 await realClick('.tou-index-item[data-tou-goto="wishes"]');
 await sleep(650);
 const wishBefore = await musicSnapshot();
 await realClick('.tou-view-wishes [data-tou-page="wishes"]');
-await sleep(1000);
+await sleep(950);
 const wishAfter = await musicSnapshot();
-check('Wish Ribbons → Wish Conservatory keeps the same wish carol playing seamlessly',
-  wishAfter.page === 'wishes' && wishAfter.carols.key === 'wishes' && wishAfter.carols.status === 'playing' &&
-  wishAfter.carols.title === 'Ribbons of Starlight' && wishAfter.carols.positionSec > wishBefore.carols.positionSec + 0.5 &&
-  wishAfter.dock.hidden === false && wishAfter.dock.playing === true,
-  { before: wishBefore.carols?.positionSec, after: wishAfter.carols, page: wishAfter.page });
+check('leaving The Tree of Us for the Wish Conservatory stops the carol and hides the dock',
+  wishBefore.activeView === 'wishes' && wishBefore.carols.status === 'playing' &&
+  wishAfter.page === 'wishes' && wishAfter.carols.status === 'idle' && wishAfter.carols.key === null &&
+  wishAfter.musicKey === null && wishAfter.dock.hidden === true,
+  { before: wishBefore.carols, after: wishAfter.carols, musicKey: wishAfter.musicKey, dock: wishAfter.dock, page: wishAfter.page });
 await cdp.evaluate(`window.__touCarolsApplySample && window.__touCarolsApplySample(); window.renderChristmasRoom && window.renderChristmasRoom(); if (window.loadWishes) window.loadWishes(); true`);
 await sleep(350);
-await cdp.screenshot(path.join(outDir, 'wishes-page-desktop-playing.png'));
+await cdp.screenshot(path.join(outDir, 'wishes-page-desktop-silent.png'));
 
-const pageMap = [
-  ['achievements', 'cabinet', 'The Brass Nutcracker'],
-  ['milktea', 'tea', 'Cinnamon & Snow'],
-  ['messages', 'letter', 'A Letter by Candlelight'],
-  ['photos', 'canopy', 'Snowglobe Waltz']
-];
-for (const [pg, key, title] of pageMap) {
+for (const pg of ['achievements', 'milktea', 'messages', 'photos', 'home']) {
   await realClick(`.nav-item[data-page="${pg}"]`);
-  await sleep(950);
+  await sleep(850);
   const snap = await musicSnapshot();
-  check(`original page ${pg}: plays matching "${title}"`,
-    snap.page === pg && snap.carols.key === key && snap.carols.status === 'playing' && snap.carols.title === title &&
-    snap.dock.hidden === false && snap.dock.playing === true && snap.dock.title === title,
+  const onTree = await cdp.evaluate(`document.body.getAttribute('data-active-page') === 'christmas'`);
+  check(`daily page ${pg}: never autoplays music and shows no dock`,
+    snap.page === pg && onTree === false && snap.carols.status === 'idle' && snap.carols.key === null &&
+    snap.carols.title === null && snap.musicKey === null && snap.dock.hidden === true,
     snap);
 }
-await realClick('.nav-item[data-page="home"]');
-await sleep(600);
-const homeSnap = await musicSnapshot();
-check('home page: music stops and dock hides', homeSnap.page === 'home' && homeSnap.carols.status === 'idle' && homeSnap.carols.key === null && homeSnap.dock.hidden === true, homeSnap);
 
 // 6) back to tree, mute → no autoplay → dock resume / mute
 await realClick('.nav-item[data-page="christmas"]');
@@ -345,18 +336,29 @@ check('dock mute / unmute cycles cleanly',
   !!onAgain && onAgainSnap.soundOn === true && onAgainSnap.carols.status === 'playing' && onAgainSnap.dock.playing === true,
   { offAgain: offAgain.carols, onAgain: onAgainSnap.carols });
 
-// 7) chapter 06 main theme autoplays on entering, pauses on leaving
+// 7) chapter 06 is manual: entering stays silent/idle, Play starts it, leaving pauses
 await realClick('.tou-view.is-active .tou-back');
 await sleep(350);
 await realClick('.tou-index-item[data-tou-goto="ribbon"]');
-const ribbonStarted = await waitFor(`window.WinterRibbon && window.WinterRibbon.getState().status === 'playing'`, 7000);
+const ribbonEntered = await waitFor(`window.WinterRibbon && document.querySelector('.tou-view-ribbon.is-active') && window.WinterRibbon.getState().layoutReady`, 5000);
 await sleep(700);
 const ribbonSnap = await musicSnapshot();
-check('chapter 06 click: The Winter Ribbon main theme autoplays, carols stop, dock hidden',
-  !!ribbonStarted && ribbonSnap.activeView === 'ribbon' && ribbonSnap.ribbon.status === 'playing' &&
+check('chapter 06 click: enters with The Winter Ribbon idle (manual Play only), carols stop, dock hidden',
+  !!ribbonEntered && ribbonSnap.activeView === 'ribbon' && ribbonSnap.ribbon.status === 'idle' &&
   ribbonSnap.carols.status === 'idle' && ribbonSnap.carols.key === null && ribbonSnap.dock.hidden === true && ribbonSnap.musicKey === 'ribbon',
   ribbonSnap);
-await cdp.screenshot(path.join(outDir, 'ribbon-desktop-autoplay.png'));
+await sleep(600);
+const ribbonStillIdle = await cdp.evaluate(`window.WinterRibbon.getState().status`);
+check('chapter 06 stays idle until the visitor presses Play', ribbonStillIdle === 'idle', { status: ribbonStillIdle });
+await realClick('#wrPlayBtn');
+const ribbonStarted = await waitFor(`window.WinterRibbon.getState().status === 'playing'`, 7000);
+await sleep(700);
+const ribbonPlaySnap = await musicSnapshot();
+check('chapter 06 manual Play: paper-roll theme starts with samples, carols stay stopped',
+  !!ribbonStarted && ribbonPlaySnap.activeView === 'ribbon' && ribbonPlaySnap.ribbon.status === 'playing' &&
+  ribbonPlaySnap.carols.status === 'idle' && ribbonPlaySnap.dock.hidden === true && ribbonPlaySnap.ribbon.positionSec > 0.3,
+  ribbonPlaySnap);
+await cdp.screenshot(path.join(outDir, 'ribbon-desktop-playing.png'));
 await realClick('.tou-view-ribbon .tou-back');
 await sleep(500);
 const ribbonLeft = await musicSnapshot();

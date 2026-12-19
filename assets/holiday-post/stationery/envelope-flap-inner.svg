@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 250">
+<defs>
+  <linearGradient id="lin" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#8C3E48"/><stop offset=".55" stop-color="#73303A"/><stop offset="1" stop-color="#5C232D"/>
+  </linearGradient>
+  <pattern id="linDots" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <path d="M11 4 L15 11 L11 18 L7 11 Z" fill="none" stroke="#E0C18A" stroke-width=".7" opacity=".42"/>
+    <circle cx="11" cy="11" r="1.15" fill="#E0C18A" opacity=".55"/>
+  </pattern></defs>
+
+  <path d="M0 0 H620 L310 246 Z" fill="url(#lin)"/>
+  <path d="M0 0 H620 L310 246 Z" fill="url(#linDots)"/>
+  <path d="M20 0 L310 222 L600 0" fill="none" stroke="#E2C38E" stroke-width="1.4" opacity=".65"/>
+  <path d="M42 0 L310 198 L578 0" fill="none" stroke="#E2C38E" stroke-width=".6" opacity=".42" stroke-dasharray="1.5 4"/>
+  <path d="M310 62 Q311.92 72.08 322 74 Q311.92 75.92 310 86 Q308.08 75.92 298 74 Q308.08 72.08 310 62 Z" fill="#E8CB96" opacity="0.72"/>
+  <path d="M252 91.4 Q252.74 95.26 256.6 96 Q252.74 96.74 252 100.6 Q251.26 96.74 247.4 96 Q251.26 95.26 252 91.4 Z" fill="#E8CB96" opacity="0.55"/>
+  <path d="M368 91.4 Q368.74 95.26 372.6 96 Q368.74 96.74 368 100.6 Q367.26 96.74 363.4 96 Q367.26 95.26 368 91.4 Z" fill="#E8CB96" opacity="0.55"/>
+
+</svg>

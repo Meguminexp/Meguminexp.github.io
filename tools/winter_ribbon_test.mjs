@@ -172,6 +172,54 @@ const photoRefresh = await cdp.evaluate(`(async () => {
 })()`);
 console.log('photoRefresh', JSON.stringify(photoRefresh));
 
+// wish material: hanging wish tags + flat wax-sealed slips (not all hung on the ribbon)
+const wishGarland = await cdp.evaluate(`(async () => {
+  const savedWishes = (window.appData && window.appData.wishes) || [];
+  window.appData = window.appData || {};
+  window.appData.wishes = [
+    { id: 'tw1', text: '一起看第一场雪', completed: false, author: 'her' },
+    { id: 'tw2', text: '去海边等一次日出', completed: true, author: 'his' },
+    { id: 'tw3', text: '养一只粘人的小猫', completed: false, author: 'her' },
+    { id: 'tw4', text: '喝遍街角的奶茶店', completed: true, author: 'his' },
+    { id: 'tw5', text: '在冬天拍一张合照', completed: false, author: 'her' }
+  ];
+  window.WinterRibbon.refreshPhotos();
+  await new Promise(r => setTimeout(r, 350));
+  const world = document.getElementById('wrTapeWorld');
+  const g = world.querySelector('.wr-photo-garland');
+  const orns = [...world.querySelectorAll('.wr-photo-orn')];
+  const tags = [...world.querySelectorAll('.wr-photo-orn--wish')];
+  const slips = [...world.querySelectorAll('.wr-wish-slip')];
+  const wr = world.getBoundingClientRect();
+  const bounds = orns.map(o => o.querySelector('.wr-photo-frame')).map(e => { const b = e.getBoundingClientRect(); return { top: b.top - wr.top, bottom: b.bottom - wr.top }; });
+  const slipRects = slips.map(s => { const b = s.getBoundingClientRect(); return { left: b.left - wr.left, right: b.right - wr.left, top: b.top - wr.top, bottom: b.bottom - wr.top }; }).sort((a, b) => a.left - b.left);
+  let slipOverlap = false;
+  for (let i = 1; i < slipRects.length; i++) if (slipRects[i].left < slipRects[i - 1].right - 1) slipOverlap = true;
+  const out = {
+    hangingPhotos: orns.filter(o => !o.classList.contains('wr-photo-orn--wish')).length,
+    hangingWishes: tags.length,
+    flatWishes: slips.length,
+    doneTags: tags.filter(t => t.classList.contains('is-done')).length,
+    doneSlips: slips.filter(s => s.classList.contains('is-done')).length,
+    tagTexts: tags.map(t => t.querySelector('.wr-wish-tag-text').textContent),
+    slipTexts: slips.map(s => s.querySelector('.wr-wish-slip-text').textContent),
+    maxBottom: Math.max(...bounds.map(b => b.bottom)),
+    minTop: Math.min(...bounds.map(b => b.top)),
+    slipMaxBottom: slipRects.length ? Math.max(...slipRects.map(b => b.bottom)) : 0,
+    slipMinTop: slipRects.length ? Math.min(...slipRects.map(b => b.top)) : 0,
+    slipOverlap,
+    slipMinCenterGap: slipRects.length > 1 ? Math.min(...slipRects.slice(1).map((b, i) => ((b.left + b.right) / 2) - ((slipRects[i].left + slipRects[i].right) / 2))) : 999,
+    garlandCopies: document.querySelectorAll('.wr-photo-garland').length,
+    state: window.WinterRibbon.getState()
+  };
+  window.appData.wishes = savedWishes;
+  window.WinterRibbon.refreshPhotos();
+  await new Promise(r => setTimeout(r, 250));
+  out.restoredNoWishes = document.querySelectorAll('.wr-photo-orn--wish').length === 0 && document.querySelectorAll('.wr-wish-slip').length === 0;
+  return out;
+})()`);
+console.log('wishGarland', JSON.stringify(wishGarland));
+
 // ---- functional playback checks ----
 const playRes = await cdp.evaluate(`(async () => {
   document.getElementById('wrPlayBtn').click();
@@ -423,6 +471,10 @@ console.log('logs', JSON.stringify(logs.slice(0, 20)));
 const extraFailures = [];
 if (!photosOk) extraFailures.push('photo garland initial');
 if (!(photoRefresh.before === 24 && photoRefresh.after === 9 && photoRefresh.restored === 24 && photoRefresh.restoredLoaded === 24 && photoRefresh.garlandCopies === 1)) extraFailures.push('photo garland refresh');
+if (!(wishGarland.hangingPhotos > 0 && wishGarland.hangingWishes >= 2 && wishGarland.flatWishes >= 2 && wishGarland.doneTags >= 1 && wishGarland.doneSlips >= 1 &&
+  wishGarland.tagTexts.every(t => t.length > 0) && wishGarland.slipTexts.every(t => t.length > 0) &&
+  wishGarland.maxBottom <= 76 && wishGarland.minTop >= 8 && wishGarland.slipMinTop >= 250 && wishGarland.slipMaxBottom <= 306 &&
+  !wishGarland.slipOverlap && wishGarland.slipMinCenterGap >= 140 && wishGarland.garlandCopies === 1 && wishGarland.restoredNoWishes)) extraFailures.push('wish garland forms');
 if (extraFailures.length) console.log('EXTRA FAILURES', JSON.stringify(extraFailures));
 cdp.ws.close(); chrome.kill();
 process.exit(0);

@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-17T16:03:59.032Z",
-  "passed": 21,
-  "total": 21,
+  "date": "2026-12-19T10:37:22.125Z",
+  "passed": 23,
+  "total": 23,
   "results": [
     {
       "name": "score: 5 original carols with data, titles and main theme metadata",
@@ -104,8 +104,8 @@
           "status": "idle",
           "positionSec": null,
           "loopIndex": null,
-          "samplesLoaded": false,
-          "samplesBuffered": 0,
+          "samplesLoaded": true,
+          "samplesBuffered": 17,
           "useSynth": false,
           "sourcesActive": 0,
           "ctxState": null,
@@ -114,16 +114,20 @@
         "ribbon": {
           "status": "idle",
           "positionSec": 0,
-          "layoutReady": false,
+          "layoutReady": true,
           "samplesLoaded": false,
-          "samplesBuffered": 0,
+          "samplesBuffered": 17,
           "sourcesActive": 0,
           "useSynth": false,
           "activeNote": "—",
-          "currentBar": "Bar 1 / 32",
+          "currentBar": "Bar 01 / 32",
           "totalSeconds": 63.3705,
           "endSeconds": 64.3785,
-          "photoOrnaments": 0
+          "photoOrnaments": 17,
+          "hangingPhotos": 10,
+          "hangingWishes": 7,
+          "flatWishes": 7,
+          "wishSlips": 7
         },
         "debug": {
           "ctxT": null,
@@ -170,32 +174,36 @@
           "key": "canopy",
           "title": "Snowglobe Waltz",
           "status": "playing",
-          "positionSec": 0.8746666666666667,
+          "positionSec": 0.912,
           "loopIndex": 0,
           "samplesLoaded": true,
           "samplesBuffered": 17,
           "useSynth": false,
-          "sourcesActive": 16,
+          "sourcesActive": 15,
           "ctxState": "running",
           "suspendedForHidden": false
         },
         "ribbon": {
           "status": "idle",
           "positionSec": 0,
-          "layoutReady": false,
+          "layoutReady": true,
           "samplesLoaded": false,
-          "samplesBuffered": 0,
+          "samplesBuffered": 17,
           "sourcesActive": 0,
           "useSynth": false,
           "activeNote": "—",
-          "currentBar": "Bar 1 / 32",
+          "currentBar": "Bar 01 / 32",
           "totalSeconds": 63.3705,
           "endSeconds": 64.3785,
-          "photoOrnaments": 0
+          "photoOrnaments": 17,
+          "hangingPhotos": 10,
+          "hangingWishes": 7,
+          "flatWishes": 7,
+          "wishSlips": 7
         },
         "debug": {
-          "ctxT": 1.104,
-          "start": 0.229
+          "ctxT": 0.992,
+          "start": 0.08
         },
         "dock": {
           "hidden": false,
@@ -252,20 +260,24 @@
           "ribbon": {
             "status": "idle",
             "positionSec": 0,
-            "layoutReady": false,
+            "layoutReady": true,
             "samplesLoaded": false,
-            "samplesBuffered": 0,
+            "samplesBuffered": 17,
             "sourcesActive": 0,
             "useSynth": false,
             "activeNote": "—",
-            "currentBar": "Bar 1 / 32",
+            "currentBar": "Bar 01 / 32",
             "totalSeconds": 63.3705,
             "endSeconds": 64.3785,
-            "photoOrnaments": 0
+            "photoOrnaments": 17,
+            "hangingPhotos": 10,
+            "hangingWishes": 7,
+            "flatWishes": 7,
+            "wishSlips": 7
           },
           "debug": {
-            "ctxT": 2.688,
-            "start": 1.995
+            "ctxT": 2.56,
+            "start": 1.867
           },
           "dock": {
             "hidden": false,
@@ -311,7 +323,7 @@
             "key": "wishes",
             "title": "Ribbons of Starlight",
             "status": "playing",
-            "positionSec": 0.6773333333333333,
+            "positionSec": 0.6746666666666665,
             "loopIndex": 0,
             "samplesLoaded": true,
             "samplesBuffered": 17,
@@ -323,20 +335,24 @@
           "ribbon": {
             "status": "idle",
             "positionSec": 0,
-            "layoutReady": false,
+            "layoutReady": true,
             "samplesLoaded": false,
-            "samplesBuffered": 0,
+            "samplesBuffered": 17,
             "sourcesActive": 0,
             "useSynth": false,
             "activeNote": "—",
-            "currentBar": "Bar 1 / 32",
+            "currentBar": "Bar 01 / 32",
             "totalSeconds": 63.3705,
             "endSeconds": 64.3785,
-            "photoOrnaments": 0
+            "photoOrnaments": 17,
+            "hangingPhotos": 10,
+            "hangingWishes": 7,
+            "flatWishes": 7,
+            "wishSlips": 7
           },
           "debug": {
-            "ctxT": 4.315,
-            "start": 3.637
+            "ctxT": 4.171,
+            "start": 3.496
           },
           "dock": {
             "hidden": false,
@@ -394,20 +410,24 @@
           "ribbon": {
             "status": "idle",
             "positionSec": 0,
-            "layoutReady": false,
+            "layoutReady": true,
             "samplesLoaded": false,
-            "samplesBuffered": 0,
+            "samplesBuffered": 17,
             "sourcesActive": 0,
             "useSynth": false,
             "activeNote": "—",
-            "currentBar": "Bar 1 / 32",
+            "currentBar": "Bar 01 / 32",
             "totalSeconds": 63.3705,
             "endSeconds": 64.3785,
-            "photoOrnaments": 0
+            "photoOrnaments": 17,
+            "hangingPhotos": 10,
+            "hangingWishes": 7,
+            "flatWishes": 7,
+            "wishSlips": 7
           },
           "debug": {
-            "ctxT": 5.84,
-            "start": 5.163
+            "ctxT": 5.872,
+            "start": 5.195
           },
           "dock": {
             "hidden": false,
@@ -453,7 +473,7 @@
             "key": "letter",
             "title": "A Letter by Candlelight",
             "status": "playing",
-            "positionSec": 0.6773333333333333,
+            "positionSec": 0.6720000000000006,
             "loopIndex": 0,
             "samplesLoaded": true,
             "samplesBuffered": 17,
@@ -465,20 +485,24 @@
           "ribbon": {
             "status": "idle",
             "positionSec": 0,
-            "layoutReady": false,
+            "layoutReady": true,
             "samplesLoaded": false,
-            "samplesBuffered": 0,
+            "samplesBuffered": 17,
             "sourcesActive": 0,
             "useSynth": false,
             "activeNote": "—",
-            "currentBar": "Bar 1 / 32",
+            "currentBar": "Bar 01 / 32",
             "totalSeconds": 63.3705,
             "endSeconds": 64.3785,
-            "photoOrnaments": 0
+            "photoOrnaments": 17,
+            "hangingPhotos": 10,
+            "hangingWishes": 7,
+            "flatWishes": 7,
+            "wishSlips": 7
           },
           "debug": {
-            "ctxT": 7.403,
-            "start": 6.725
+            "ctxT": 7.424,
+            "start": 6.752
           },
           "dock": {
             "hidden": false,
@@ -509,28 +533,56 @@
       }
     },
     {
-      "name": "Wish Ribbons → Wish Conservatory keeps the same wish carol playing seamlessly",
+      "name": "leaving The Tree of Us for the Wish Conservatory stops the carol and hides the dock",
       "pass": true,
       "detail": {
-        "before": 0.5733333333333324,
-        "after": {
+        "before": {
           "key": "wishes",
           "title": "Ribbons of Starlight",
           "status": "playing",
-          "positionSec": 1.6853333333333325,
+          "positionSec": 0.5760000000000005,
           "loopIndex": 0,
           "samplesLoaded": true,
           "samplesBuffered": 17,
           "useSynth": false,
-          "sourcesActive": 14,
+          "sourcesActive": 10,
           "ctxState": "running",
           "suspendedForHidden": false
+        },
+        "after": {
+          "key": null,
+          "title": null,
+          "status": "idle",
+          "positionSec": null,
+          "loopIndex": null,
+          "samplesLoaded": true,
+          "samplesBuffered": 17,
+          "useSynth": false,
+          "sourcesActive": 0,
+          "ctxState": "running",
+          "suspendedForHidden": false
+        },
+        "musicKey": null,
+        "dock": {
+          "hidden": true,
+          "playing": false,
+          "off": false,
+          "title": "Ribbons of Starlight",
+          "sub": "Tap to mute",
+          "rect": {
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "bottom": 0,
+            "width": 0
+          },
+          "pressed": "true"
         },
         "page": "wishes"
       }
     },
     {
-      "name": "original page achievements: plays matching \"The Brass Nutcracker\"",
+      "name": "daily page achievements: never autoplays music and shows no dock",
       "pass": true,
       "detail": {
         "view": "wishes",
@@ -538,50 +590,54 @@
         "activeView": "wishes",
         "soundOn": true,
         "musicUnlocked": true,
-        "musicKey": "cabinet",
+        "musicKey": null,
         "carols": {
-          "key": "cabinet",
-          "title": "The Brass Nutcracker",
-          "status": "playing",
-          "positionSec": 0.8746666666666663,
-          "loopIndex": 0,
+          "key": null,
+          "title": null,
+          "status": "idle",
+          "positionSec": null,
+          "loopIndex": null,
           "samplesLoaded": true,
           "samplesBuffered": 17,
           "useSynth": false,
-          "sourcesActive": 21,
+          "sourcesActive": 0,
           "ctxState": "running",
           "suspendedForHidden": false
         },
         "ribbon": {
           "status": "idle",
           "positionSec": 0,
-          "layoutReady": false,
+          "layoutReady": true,
           "samplesLoaded": false,
-          "samplesBuffered": 0,
+          "samplesBuffered": 17,
           "sourcesActive": 0,
           "useSynth": false,
           "activeNote": "—",
-          "currentBar": "Bar 1 / 32",
+          "currentBar": "Bar 01 / 32",
           "totalSeconds": 63.3705,
           "endSeconds": 64.3785,
-          "photoOrnaments": 0
+          "photoOrnaments": 17,
+          "hangingPhotos": 10,
+          "hangingWishes": 7,
+          "flatWishes": 7,
+          "wishSlips": 7
         },
         "debug": {
-          "ctxT": 11.483,
-          "start": 10.608
+          "ctxT": 11.707,
+          "start": 8.587
         },
         "dock": {
-          "hidden": false,
-          "playing": true,
+          "hidden": true,
+          "playing": false,
           "off": false,
-          "title": "The Brass Nutcracker",
+          "title": "Ribbons of Starlight",
           "sub": "Tap to mute",
           "rect": {
-            "left": 576,
-            "right": 864,
-            "top": 834,
-            "bottom": 882,
-            "width": 287
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "bottom": 0,
+            "width": 0
           },
           "pressed": "true"
         },
@@ -598,7 +654,7 @@
       }
     },
     {
-      "name": "original page milktea: plays matching \"Cinnamon & Snow\"",
+      "name": "daily page milktea: never autoplays music and shows no dock",
       "pass": true,
       "detail": {
         "view": "wishes",
@@ -606,50 +662,54 @@
         "activeView": "wishes",
         "soundOn": true,
         "musicUnlocked": true,
-        "musicKey": "tea",
+        "musicKey": null,
         "carols": {
-          "key": "tea",
-          "title": "Cinnamon & Snow",
-          "status": "playing",
-          "positionSec": 0.879999999999999,
-          "loopIndex": 0,
+          "key": null,
+          "title": null,
+          "status": "idle",
+          "positionSec": null,
+          "loopIndex": null,
           "samplesLoaded": true,
           "samplesBuffered": 17,
           "useSynth": false,
-          "sourcesActive": 19,
+          "sourcesActive": 0,
           "ctxState": "running",
           "suspendedForHidden": false
         },
         "ribbon": {
           "status": "idle",
           "positionSec": 0,
-          "layoutReady": false,
+          "layoutReady": true,
           "samplesLoaded": false,
-          "samplesBuffered": 0,
+          "samplesBuffered": 17,
           "sourcesActive": 0,
           "useSynth": false,
           "activeNote": "—",
-          "currentBar": "Bar 1 / 32",
+          "currentBar": "Bar 01 / 32",
           "totalSeconds": 63.3705,
           "endSeconds": 64.3785,
-          "photoOrnaments": 0
+          "photoOrnaments": 17,
+          "hangingPhotos": 10,
+          "hangingWishes": 7,
+          "flatWishes": 7,
+          "wishSlips": 7
         },
         "debug": {
-          "ctxT": 12.539,
-          "start": 11.659
+          "ctxT": 12.661,
+          "start": 8.587
         },
         "dock": {
-          "hidden": false,
-          "playing": true,
+          "hidden": true,
+          "playing": false,
           "off": false,
-          "title": "Cinnamon & Snow",
+          "title": "Ribbons of Starlight",
           "sub": "Tap to mute",
           "rect": {
-            "left": 592,
-            "right": 848,
-            "top": 834,
-            "bottom": 882,
-            "width": 257
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "bottom": 0,
+            "width": 0
           },
           "pressed": "true"
         },
@@ -666,7 +726,7 @@
       }
     },
     {
-      "name": "original page messages: plays matching \"A Letter by Candlelight\"",
+      "name": "daily page messages: never autoplays music and shows no dock",
       "pass": true,
       "detail": {
         "view": "wishes",
@@ -674,50 +734,54 @@
         "activeView": "wishes",
         "soundOn": true,
         "musicUnlocked": true,
-        "musicKey": "letter",
+        "musicKey": null,
         "carols": {
-          "key": "letter",
-          "title": "A Letter by Candlelight",
-          "status": "playing",
-          "positionSec": 0.8746666666666663,
-          "loopIndex": 0,
+          "key": null,
+          "title": null,
+          "status": "idle",
+          "positionSec": null,
+          "loopIndex": null,
           "samplesLoaded": true,
           "samplesBuffered": 17,
           "useSynth": false,
-          "sourcesActive": 5,
+          "sourcesActive": 0,
           "ctxState": "running",
           "suspendedForHidden": false
         },
         "ribbon": {
           "status": "idle",
           "positionSec": 0,
-          "layoutReady": false,
+          "layoutReady": true,
           "samplesLoaded": false,
-          "samplesBuffered": 0,
+          "samplesBuffered": 17,
           "sourcesActive": 0,
           "useSynth": false,
           "activeNote": "—",
-          "currentBar": "Bar 1 / 32",
+          "currentBar": "Bar 01 / 32",
           "totalSeconds": 63.3705,
           "endSeconds": 64.3785,
-          "photoOrnaments": 0
+          "photoOrnaments": 17,
+          "hangingPhotos": 10,
+          "hangingWishes": 7,
+          "flatWishes": 7,
+          "wishSlips": 7
         },
         "debug": {
-          "ctxT": 13.6,
-          "start": 12.725
+          "ctxT": 13.627,
+          "start": 8.587
         },
         "dock": {
-          "hidden": false,
-          "playing": true,
+          "hidden": true,
+          "playing": false,
           "off": false,
-          "title": "A Letter by Candlelight",
+          "title": "Ribbons of Starlight",
           "sub": "Tap to mute",
           "rect": {
-            "left": 570,
-            "right": 870,
-            "top": 834,
-            "bottom": 882,
-            "width": 300
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "bottom": 0,
+            "width": 0
           },
           "pressed": "true"
         },
@@ -729,12 +793,12 @@
         "milks": 5,
         "samplePhotos": true,
         "overflowX": true,
-        "scrollW": 1671,
+        "scrollW": 1656,
         "innerW": 1440
       }
     },
     {
-      "name": "original page photos: plays matching \"Snowglobe Waltz\"",
+      "name": "daily page photos: never autoplays music and shows no dock",
       "pass": true,
       "detail": {
         "view": "wishes",
@@ -742,50 +806,54 @@
         "activeView": "wishes",
         "soundOn": true,
         "musicUnlocked": true,
-        "musicKey": "canopy",
+        "musicKey": null,
         "carols": {
-          "key": "canopy",
-          "title": "Snowglobe Waltz",
-          "status": "playing",
-          "positionSec": 0.874666666666668,
-          "loopIndex": 0,
+          "key": null,
+          "title": null,
+          "status": "idle",
+          "positionSec": null,
+          "loopIndex": null,
           "samplesLoaded": true,
           "samplesBuffered": 17,
           "useSynth": false,
-          "sourcesActive": 16,
+          "sourcesActive": 0,
           "ctxState": "running",
           "suspendedForHidden": false
         },
         "ribbon": {
           "status": "idle",
           "positionSec": 0,
-          "layoutReady": false,
+          "layoutReady": true,
           "samplesLoaded": false,
-          "samplesBuffered": 0,
+          "samplesBuffered": 17,
           "sourcesActive": 0,
           "useSynth": false,
           "activeNote": "—",
-          "currentBar": "Bar 1 / 32",
+          "currentBar": "Bar 01 / 32",
           "totalSeconds": 63.3705,
           "endSeconds": 64.3785,
-          "photoOrnaments": 0
+          "photoOrnaments": 17,
+          "hangingPhotos": 10,
+          "hangingWishes": 7,
+          "flatWishes": 7,
+          "wishSlips": 7
         },
         "debug": {
-          "ctxT": 14.672,
-          "start": 13.797
+          "ctxT": 14.597,
+          "start": 8.587
         },
         "dock": {
-          "hidden": false,
-          "playing": true,
+          "hidden": true,
+          "playing": false,
           "off": false,
-          "title": "Snowglobe Waltz",
+          "title": "Ribbons of Starlight",
           "sub": "Tap to mute",
           "rect": {
-            "left": 597,
-            "right": 843,
-            "top": 834,
-            "bottom": 882,
-            "width": 247
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "bottom": 0,
+            "width": 0
           },
           "pressed": "true"
         },
@@ -797,12 +865,12 @@
         "milks": 5,
         "samplePhotos": true,
         "overflowX": true,
-        "scrollW": 1659,
+        "scrollW": 1693,
         "innerW": 1440
       }
     },
     {
-      "name": "home page: music stops and dock hides",
+      "name": "daily page home: never autoplays music and shows no dock",
       "pass": true,
       "detail": {
         "view": "wishes",
@@ -827,26 +895,30 @@
         "ribbon": {
           "status": "idle",
           "positionSec": 0,
-          "layoutReady": false,
+          "layoutReady": true,
           "samplesLoaded": false,
-          "samplesBuffered": 0,
+          "samplesBuffered": 17,
           "sourcesActive": 0,
           "useSynth": false,
           "activeNote": "—",
-          "currentBar": "Bar 1 / 32",
+          "currentBar": "Bar 01 / 32",
           "totalSeconds": 63.3705,
           "endSeconds": 64.3785,
-          "photoOrnaments": 0
+          "photoOrnaments": 17,
+          "hangingPhotos": 10,
+          "hangingWishes": 7,
+          "flatWishes": 7,
+          "wishSlips": 7
         },
         "debug": {
-          "ctxT": 15.381,
-          "start": 13.797
+          "ctxT": 15.557,
+          "start": 8.587
         },
         "dock": {
           "hidden": true,
           "playing": false,
           "off": false,
-          "title": "Snowglobe Waltz",
+          "title": "Ribbons of Starlight",
           "sub": "Tap to mute",
           "rect": {
             "left": 0,
@@ -865,7 +937,7 @@
         "milks": 5,
         "samplePhotos": true,
         "overflowX": true,
-        "scrollW": 1467,
+        "scrollW": 1743,
         "innerW": 1440
       }
     },
@@ -901,20 +973,24 @@
           "ribbon": {
             "status": "idle",
             "positionSec": 0,
-            "layoutReady": false,
+            "layoutReady": true,
             "samplesLoaded": false,
-            "samplesBuffered": 0,
+            "samplesBuffered": 17,
             "sourcesActive": 0,
             "useSynth": false,
             "activeNote": "—",
-            "currentBar": "Bar 1 / 32",
+            "currentBar": "Bar 01 / 32",
             "totalSeconds": 63.3705,
             "endSeconds": 64.3785,
-            "photoOrnaments": 0
+            "photoOrnaments": 17,
+            "hangingPhotos": 10,
+            "hangingWishes": 7,
+            "flatWishes": 7,
+            "wishSlips": 7
           },
           "debug": {
-            "ctxT": 17.051,
-            "start": 13.797
+            "ctxT": 17.221,
+            "start": 8.587
           },
           "dock": {
             "hidden": false,
@@ -958,7 +1034,7 @@
           "key": "wishes",
           "title": "Ribbons of Starlight",
           "status": "playing",
-          "positionSec": 0.4266666666666694,
+          "positionSec": 0.43200000000000216,
           "loopIndex": 0,
           "samplesLoaded": true,
           "samplesBuffered": 17,
@@ -970,20 +1046,24 @@
         "ribbon": {
           "status": "idle",
           "positionSec": 0,
-          "layoutReady": false,
+          "layoutReady": true,
           "samplesLoaded": false,
-          "samplesBuffered": 0,
+          "samplesBuffered": 17,
           "sourcesActive": 0,
           "useSynth": false,
           "activeNote": "—",
-          "currentBar": "Bar 1 / 32",
+          "currentBar": "Bar 01 / 32",
           "totalSeconds": 63.3705,
           "endSeconds": 64.3785,
-          "photoOrnaments": 0
+          "photoOrnaments": 17,
+          "hangingPhotos": 10,
+          "hangingWishes": 7,
+          "flatWishes": 7,
+          "wishSlips": 7
         },
         "debug": {
-          "ctxT": 17.675,
-          "start": 17.248
+          "ctxT": 17.84,
+          "start": 17.408
         },
         "dock": {
           "hidden": false,
@@ -1033,7 +1113,7 @@
           "key": "wishes",
           "title": "Ribbons of Starlight",
           "status": "playing",
-          "positionSec": 0.32533333333333303,
+          "positionSec": 0.32800000000000296,
           "loopIndex": 0,
           "samplesLoaded": true,
           "samplesBuffered": 17,
@@ -1045,7 +1125,86 @@
       }
     },
     {
-      "name": "chapter 06 click: The Winter Ribbon main theme autoplays, carols stop, dock hidden",
+      "name": "chapter 06 click: enters with The Winter Ribbon idle (manual Play only), carols stop, dock hidden",
+      "pass": true,
+      "detail": {
+        "view": "ribbon",
+        "page": "christmas",
+        "activeView": "ribbon",
+        "soundOn": true,
+        "musicUnlocked": true,
+        "musicKey": "ribbon",
+        "carols": {
+          "key": null,
+          "title": null,
+          "status": "idle",
+          "positionSec": null,
+          "loopIndex": null,
+          "samplesLoaded": true,
+          "samplesBuffered": 17,
+          "useSynth": false,
+          "sourcesActive": 0,
+          "ctxState": "running",
+          "suspendedForHidden": false
+        },
+        "ribbon": {
+          "status": "idle",
+          "positionSec": 0,
+          "layoutReady": true,
+          "samplesLoaded": false,
+          "samplesBuffered": 17,
+          "sourcesActive": 0,
+          "useSynth": false,
+          "activeNote": "—",
+          "currentBar": "Bar 01 / 32",
+          "totalSeconds": 63.3705,
+          "endSeconds": 64.3785,
+          "photoOrnaments": 17,
+          "hangingPhotos": 10,
+          "hangingWishes": 7,
+          "flatWishes": 7,
+          "wishSlips": 7
+        },
+        "debug": {
+          "ctxT": 20.165,
+          "start": 18.501
+        },
+        "dock": {
+          "hidden": true,
+          "playing": false,
+          "off": false,
+          "title": "Ribbons of Starlight",
+          "sub": "Tap to mute",
+          "rect": {
+            "left": 0,
+            "right": 0,
+            "top": 0,
+            "bottom": 0,
+            "width": 0
+          },
+          "pressed": "true"
+        },
+        "soundBtn": {
+          "text": "Music · On",
+          "pressed": "true"
+        },
+        "photos": 6,
+        "milks": 5,
+        "samplePhotos": true,
+        "overflowX": false,
+        "scrollW": 1440,
+        "innerW": 1440
+      }
+    },
+    {
+      "name": "chapter 06 stays idle until the visitor presses Play",
+      "pass": true,
+      "detail": {
+        "status": "idle"
+      }
+    },
+    {
+      "name": "chapter 06 manual Play: paper-roll theme starts with samples, carols stay stopped",
       "pass": true,
       "detail": {
         "view": "ribbon",
@@ -1069,7 +1228,7 @@
         },
         "ribbon": {
           "status": "playing",
-          "positionSec": 0.7466666666666666,
+          "positionSec": 0.7360000000000007,
           "layoutReady": true,
           "samplesLoaded": true,
           "samplesBuffered": 17,
@@ -1079,11 +1238,15 @@
           "currentBar": "Bar 01 / 32",
           "totalSeconds": 63.3705,
           "endSeconds": 64.3785,
-          "photoOrnaments": 24
+          "photoOrnaments": 17,
+          "hangingPhotos": 10,
+          "hangingWishes": 7,
+          "flatWishes": 7,
+          "wishSlips": 7
         },
         "debug": {
-          "ctxT": 20.24,
-          "start": 18.328
+          "ctxT": 21.616,
+          "start": 18.501
         },
         "dock": {
           "hidden": true,
@@ -1137,21 +1300,25 @@
         },
         "ribbon": {
           "status": "paused",
-          "positionSec": 1.2266666666666668,
+          "positionSec": 1.2959999999999994,
           "layoutReady": true,
           "samplesLoaded": true,
           "samplesBuffered": 17,
-          "sourcesActive": 9,
+          "sourcesActive": 0,
           "useSynth": false,
           "activeNote": "G5 · Sol",
           "currentBar": "Bar 01 / 32",
           "totalSeconds": 63.3705,
           "endSeconds": 64.3785,
-          "photoOrnaments": 24
+          "photoOrnaments": 17,
+          "hangingPhotos": 10,
+          "hangingWishes": 7,
+          "flatWishes": 7,
+          "wishSlips": 7
         },
         "debug": {
-          "ctxT": 21.232,
-          "start": 18.328
+          "ctxT": 22.693,
+          "start": 18.501
         },
         "dock": {
           "hidden": true,
@@ -1194,7 +1361,7 @@
           "key": "canopy",
           "title": "Snowglobe Waltz",
           "status": "playing",
-          "positionSec": 0.5760000000000041,
+          "positionSec": 0.5813333333333368,
           "loopIndex": 0,
           "samplesLoaded": true,
           "samplesBuffered": 17,
@@ -1205,21 +1372,25 @@
         },
         "ribbon": {
           "status": "paused",
-          "positionSec": 1.2266666666666668,
+          "positionSec": 1.2959999999999994,
           "layoutReady": true,
           "samplesLoaded": true,
           "samplesBuffered": 17,
-          "sourcesActive": 9,
+          "sourcesActive": 0,
           "useSynth": false,
           "activeNote": "G5 · Sol",
           "currentBar": "Bar 01 / 32",
           "totalSeconds": 63.3705,
           "endSeconds": 64.3785,
-          "photoOrnaments": 24
+          "photoOrnaments": 17,
+          "hangingPhotos": 10,
+          "hangingWishes": 7,
+          "flatWishes": 7,
+          "wishSlips": 7
         },
         "debug": {
-          "ctxT": 22.469,
-          "start": 21.893
+          "ctxT": 24.027,
+          "start": 23.445
         },
         "dock": {
           "hidden": false,
@@ -1274,16 +1445,20 @@
         "ribbon": {
           "status": "idle",
           "positionSec": 0,
-          "layoutReady": false,
+          "layoutReady": true,
           "samplesLoaded": false,
           "samplesBuffered": 0,
           "sourcesActive": 0,
           "useSynth": false,
           "activeNote": "—",
-          "currentBar": "Bar 1 / 32",
+          "currentBar": "Bar 01 / 32",
           "totalSeconds": 63.3705,
           "endSeconds": 64.3785,
-          "photoOrnaments": 0
+          "photoOrnaments": 0,
+          "hangingPhotos": 0,
+          "hangingWishes": 0,
+          "flatWishes": 0,
+          "wishSlips": 0
         },
         "debug": {
           "ctxT": 1.888,
@@ -1323,13 +1498,13 @@
     }
   ],
   "logs": [
-    "warning: [2026-12-17T16:03:19.153Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Listen' stream 0x2a64d556 transport errored: Qd",
-    "error: [2026-12-17T16:03:19.154Z]  @firebase/firestore: Firestore (10.8.0): Could not reach Cloud Firestore backend. Connection failed 1 times. Most recent error: FirebaseError: [code=unavailable]: The operation could not be completed\nThis typically indicates that your device does not have a healthy Intern",
-    "warning: [2026-12-17T16:03:19.181Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Write' stream 0x2a64d557 transport errored: Qd",
-    "warning: [2026-12-17T16:03:19.182Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Listen' stream 0x2a64d558 transport errored: Qd",
-    "warning: [2026-12-17T16:03:19.185Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Write' stream 0x2a64d559 transport errored: Qd",
-    "warning: [2026-12-17T16:03:19.803Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Write' stream 0x2a64d55a transport errored: Qd",
-    "warning: [2026-12-17T16:03:20.337Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Listen' stream 0x2a64d55b transport errored: Qd",
-    "warning: [2026-12-17T16:03:21.684Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Write' stream 0x2a64d55c transport errored: Qd"
+    "warning: [2026-12-19T10:36:38.770Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Listen' stream 0x70bf0a29 transport errored: Qd",
+    "error: [2026-12-19T10:36:38.773Z]  @firebase/firestore: Firestore (10.8.0): Could not reach Cloud Firestore backend. Connection failed 1 times. Most recent error: FirebaseError: [code=unavailable]: The operation could not be completed\nThis typically indicates that your device does not have a healthy Intern",
+    "warning: [2026-12-19T10:36:38.798Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Write' stream 0x70bf0a2a transport errored: Qd",
+    "warning: [2026-12-19T10:36:38.799Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Listen' stream 0x70bf0a2b transport errored: Qd",
+    "warning: [2026-12-19T10:36:38.803Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Write' stream 0x70bf0a2c transport errored: Qd",
+    "warning: [2026-12-19T10:36:39.481Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Write' stream 0x70bf0a2d transport errored: Qd",
+    "warning: [2026-12-19T10:36:39.909Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Listen' stream 0x70bf0a2e transport errored: Qd",
+    "warning: [2026-12-19T10:36:41.063Z]  @firebase/firestore: Firestore (10.8.0): WebChannelConnection RPC 'Write' stream 0x70bf0a2f transport errored: Qd"
   ]
 }

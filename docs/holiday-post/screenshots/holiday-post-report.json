@@ -1,0 +1,508 @@
+{
+  "generatedAt": "2026-12-19T10:41:01.689Z",
+  "base": "http://127.0.0.1:8000/index.html",
+  "checks": [
+    {
+      "name": "module, config and overlay root are present",
+      "ok": true
+    },
+    {
+      "name": "nav entry is hidden before the recipient logs in",
+      "ok": true
+    },
+    {
+      "name": "first identity state is null before login",
+      "ok": true
+    },
+    {
+      "name": "logging in as the recipient reveals the quiet nav entry",
+      "ok": true
+    },
+    {
+      "name": "nav entry starts as 节日邮局 without a large task badge",
+      "ok": true
+    },
+    {
+      "name": "blocked Firestore falls back to per-device persistence",
+      "ok": true
+    },
+    {
+      "name": "snapshot starts with zero seals and no coupon",
+      "ok": true
+    },
+    {
+      "name": "nav keyboard Enter opens the Holiday Passport",
+      "ok": true
+    },
+    {
+      "name": "passport shows title, subtitle and five quiet slots",
+      "ok": true
+    },
+    {
+      "name": "empty passport shows 0 / 5 and withholds the post office button",
+      "ok": true
+    },
+    {
+      "name": "offline sync is disclosed honestly inside the passport",
+      "ok": true
+    },
+    {
+      "name": "printing is never possible before the certificate exists",
+      "ok": true
+    },
+    {
+      "name": "Tab stays trapped inside the open dialog",
+      "ok": true
+    },
+    {
+      "name": "Escape closes the passport, unlocks scroll and returns focus to the nav entry",
+      "ok": true
+    },
+    {
+      "name": "opening an existing photo reveals the Memory seal to collect",
+      "ok": true
+    },
+    {
+      "name": "seal counts only after an explicit Enter press; no overlay or page jump interrupts",
+      "ok": true
+    },
+    {
+      "name": "Memory seal settles as collected and is marked aria-disabled",
+      "ok": true
+    },
+    {
+      "name": "clicking an already collected seal never adds a second count",
+      "ok": true
+    },
+    {
+      "name": "existing wishes reveal the Wish seal fully inside the cover card",
+      "ok": true
+    },
+    {
+      "name": "Wish seal collects once and nav reads 2 / 5",
+      "ok": true
+    },
+    {
+      "name": "with no existing wishes the Wish seal stays quietly away",
+      "ok": true
+    },
+    {
+      "name": "restoring wishes brings the collected seal back without recounting",
+      "ok": true
+    },
+    {
+      "name": "wish records are byte-for-byte untouched",
+      "ok": true
+    },
+    {
+      "name": "opening a milk-tea record shows the Ritual seal inside the tasting note",
+      "ok": true
+    },
+    {
+      "name": "Ritual seal collects once, nav reads 3 / 5, and the tasting note stays open",
+      "ok": true
+    },
+    {
+      "name": "3 / 5 passport shows three collected slots and three star lines",
+      "ok": true
+    },
+    {
+      "name": "3 / 5 passport does not offer the post office yet",
+      "ok": true
+    },
+    {
+      "name": "browsing achievements reveals the Keepsake seal on the atlas cover",
+      "ok": true
+    },
+    {
+      "name": "Keepsake seal collects once and nav reads 4 / 5 without any popup",
+      "ok": true
+    },
+    {
+      "name": "achievement count, completion states and data are untouched",
+      "ok": true
+    },
+    {
+      "name": "The Tree of Us opens normally and the Melody seal is discoverable on the page",
+      "ok": true
+    },
+    {
+      "name": "entering The Winter Ribbon shows the Melody seal and starts no music",
+      "ok": true
+    },
+    {
+      "name": "fifth seal completes the set without opening anything automatically",
+      "ok": true
+    },
+    {
+      "name": "nav becomes 有一封新信 with a gold sealed-envelope mark",
+      "ok": true
+    },
+    {
+      "name": "the inline seal reflects completion quietly and the music stays stopped",
+      "ok": true
+    },
+    {
+      "name": "clicking the 有一封新信 entry opens the post office directly",
+      "ok": true
+    },
+    {
+      "name": "5 / 5 passport fills every slot and completes the five-line star",
+      "ok": true
+    },
+    {
+      "name": "completion line reads exactly: Your little collection is complete.",
+      "ok": true
+    },
+    {
+      "name": "complete passport offers the post office button",
+      "ok": true
+    },
+    {
+      "name": "unopened envelope shows A Special Delivery, For someone special., and the recipient address",
+      "ok": true
+    },
+    {
+      "name": "envelope stays sealed with Open your letter until the user acts; no coupon issued yet",
+      "ok": true
+    },
+    {
+      "name": "clicking Open your letter starts the seal-and-flap reveal and issues exactly one reference",
+      "ok": true
+    },
+    {
+      "name": "envelope reveal lands on the certificate front",
+      "ok": true
+    },
+    {
+      "name": "certificate front carries all required headings and labels",
+      "ok": true
+    },
+    {
+      "name": "recipient, sender and the hidden Little Christmas Tree hint are rendered correctly",
+      "ok": true
+    },
+    {
+      "name": "reference number is generated once and matches the state everywhere on the front",
+      "ok": true
+    },
+    {
+      "name": "no blank placeholders or invented amounts appear on the certificate",
+      "ok": true
+    },
+    {
+      "name": "controls expose View front, View redemption details and Print / Save as PDF",
+      "ok": true
+    },
+    {
+      "name": "nav reflects issued (not new-mail) state and coupon status is issued, not redeemed",
+      "ok": true
+    },
+    {
+      "name": "desktop certificate front text fits inside the paper",
+      "ok": true
+    },
+    {
+      "name": "certificate front presents a real focusable scratch-off card with a painted foil canvas",
+      "ok": true
+    },
+    {
+      "name": "the hint is fully painted underneath the foil but hidden from assistive tech until scratched",
+      "ok": true
+    },
+    {
+      "name": "foil offers a coin cursor, native touch-action none and the pre-reveal instruction",
+      "ok": true
+    },
+    {
+      "name": "a real pointer drag scratches the foil only along the stroke path (still veiled, below reveal threshold)",
+      "ok": true
+    },
+    {
+      "name": "scratched foil leaves crumbs and a per-coupon partial snapshot for the session",
+      "ok": true
+    },
+    {
+      "name": "scratching past the reveal threshold automatically finishes the card",
+      "ok": true
+    },
+    {
+      "name": "completed scratch reveals Little Christmas Tree / 小圣诞树 and swaps the caption",
+      "ok": true
+    },
+    {
+      "name": "revealed card is disabled, removes the foil and persists scratchRevealed without changing the coupon",
+      "ok": true
+    },
+    {
+      "name": "revealed certificate front still fits inside the paper",
+      "ok": true
+    },
+    {
+      "name": "See redemption details flips the card to the back and inerts the front",
+      "ok": true
+    },
+    {
+      "name": "back shows A Little Note, recipient/sender, and the default redemption instructions",
+      "ok": true
+    },
+    {
+      "name": "back states no expiration and an issued-but-not-redeemed status",
+      "ok": true
+    },
+    {
+      "name": "segmented control switches to View redemption details and Back to front is present",
+      "ok": true
+    },
+    {
+      "name": "desktop certificate back text fits inside the paper",
+      "ok": true
+    },
+    {
+      "name": "Back to front returns to the front, keeps the revealed hint, and hands focus to the toolbar",
+      "ok": true
+    },
+    {
+      "name": "View redemption details control switches to the back",
+      "ok": true
+    },
+    {
+      "name": "View front control returns to the front",
+      "ok": true
+    },
+    {
+      "name": "Print / Save as PDF calls window.print with the print-ready certificate flag",
+      "ok": true
+    },
+    {
+      "name": "print media hides site chrome, backdrop, topbar and controls; only the front face with revealed hint remains",
+      "ok": true
+    },
+    {
+      "name": "printed front PDF is exactly one page",
+      "ok": true
+    },
+    {
+      "name": "print media shows only the back face when redemption details are on screen",
+      "ok": true
+    },
+    {
+      "name": "printed back PDF is exactly one page",
+      "ok": true
+    },
+    {
+      "name": "after reload the recipient session, five seals and the same reference persist",
+      "ok": true
+    },
+    {
+      "name": "after reload the nav shows the issued letter, not a fresh new-mail badge",
+      "ok": true
+    },
+    {
+      "name": "after reload the issued letter waits at the sealed envelope with the same reference",
+      "ok": true
+    },
+    {
+      "name": "reopening the letter keeps the original reference and status (no re-issuing)",
+      "ok": true
+    },
+    {
+      "name": "after reload the scratched hint stays revealed and no fresh foil is laid over it",
+      "ok": true
+    },
+    {
+      "name": "after reload the photo seal is still collected and disabled",
+      "ok": true
+    },
+    {
+      "name": "clicking a persisted seal still does not recount",
+      "ok": true
+    },
+    {
+      "name": "logging out hides the nav entry, clears every seal mount and leaves no overlay behind",
+      "ok": true
+    },
+    {
+      "name": "the sender sees no nav entry, no seals and no access to the recipient state",
+      "ok": true
+    },
+    {
+      "name": "the recipient's stored stamps and reference remain untouched under her own key",
+      "ok": true
+    },
+    {
+      "name": "none of the seal mounts render for the sender on photo or wish pages",
+      "ok": true
+    },
+    {
+      "name": "programmatic open cannot bypass the recipient check",
+      "ok": true
+    },
+    {
+      "name": "a forged click as the sender cannot add seals to the recipient or create sender state",
+      "ok": true
+    },
+    {
+      "name": "logging back in as the recipient restores all five seals and the same issued reference",
+      "ok": true
+    },
+    {
+      "name": "gift hint stays Little Christmas Tree / 小圣诞树 (no gift config needed); edition name updates above the certificate",
+      "ok": true
+    },
+    {
+      "name": "custom redemption instructions, expiry text and issue date render verbatim",
+      "ok": true
+    },
+    {
+      "name": "changing copy never regenerates the persisted reference",
+      "ok": true
+    },
+    {
+      "name": "enabled: false quietly removes the nav entry, mounts and closes the overlay",
+      "ok": true
+    },
+    {
+      "name": "no unexpected console errors or warnings during the desktop pass",
+      "ok": true
+    },
+    {
+      "name": "no uncaught JavaScript exceptions during the desktop pass",
+      "ok": true
+    },
+    {
+      "name": "with a reachable adapter the passport reports online sync (not local-only)",
+      "ok": true
+    },
+    {
+      "name": "fresh recipient has an empty cloud collection, zero seals and no coupon",
+      "ok": true
+    },
+    {
+      "name": "collecting a seal writes one idempotent stamp document keyed by recipient + stampId",
+      "ok": true
+    },
+    {
+      "name": "all five seals exist as separate cloud stamp docs and no coupon exists before opening the letter",
+      "ok": true
+    },
+    {
+      "name": "opening the letter issues one coupon locally and commits the same coupon through the transaction",
+      "ok": true
+    },
+    {
+      "name": "keyboard Enter auto-scratches the foil to reveal Little Christmas Tree and syncs scratchRevealed on the same coupon",
+      "ok": true
+    },
+    {
+      "name": "a canonical cloud coupon wins once: state, storage and the visible certificate adopt it without re-issuing or losing the scratched hint",
+      "ok": true
+    },
+    {
+      "name": "a cleared device starts empty before the cloud adapter is reachable",
+      "ok": true
+    },
+    {
+      "name": "a second device restores all five seals, the same issued coupon and the scratched hint from the cloud",
+      "ok": true
+    },
+    {
+      "name": "the restored device reveals the certificate with the canonical reference, the already-scratched hint and no second coupon or fresh foil",
+      "ok": true
+    },
+    {
+      "name": "no unexpected console errors or warnings during the cloud adapter simulation",
+      "ok": true
+    },
+    {
+      "name": "no uncaught JavaScript exceptions during the cloud adapter simulation",
+      "ok": true
+    },
+    {
+      "name": "mobile nav entry fits the 390px viewport without horizontal overflow",
+      "ok": true
+    },
+    {
+      "name": "mobile Wish seal stays inside its cover card and never widens the page",
+      "ok": true
+    },
+    {
+      "name": "mobile photo modal shows the Memory seal inside the panel without horizontal overflow",
+      "ok": true
+    },
+    {
+      "name": "mobile milk-tea tasting note keeps the Ritual seal fully visible and tappable",
+      "ok": true
+    },
+    {
+      "name": "mobile 3 / 5 passport stacks into a single-page book with no horizontal overflow",
+      "ok": true
+    },
+    {
+      "name": "mobile ribbon view shows the Melody seal within the viewport and keeps playback manual",
+      "ok": true
+    },
+    {
+      "name": "mobile nav switches to 有一封新信 after the fifth seal without opening anything",
+      "ok": true
+    },
+    {
+      "name": "mobile envelope fits the viewport with an accessible Open your letter button",
+      "ok": true
+    },
+    {
+      "name": "mobile certificate switches to the portrait layout with a horizontal stub",
+      "ok": true
+    },
+    {
+      "name": "mobile portrait certificate shows the unscratched foil card entirely inside the paper",
+      "ok": true
+    },
+    {
+      "name": "mobile certificate front (with foil card) fits inside the paper without clipping",
+      "ok": true
+    },
+    {
+      "name": "real touch dragging scratches the foil progressively without jumping to the end",
+      "ok": true
+    },
+    {
+      "name": "finishing the touch scratch on mobile reveals Little Christmas Tree / 小圣诞树 and persists scratchRevealed",
+      "ok": true
+    },
+    {
+      "name": "mobile certificate front (hint revealed) fits inside the paper without clipping",
+      "ok": true
+    },
+    {
+      "name": "mobile View redemption details flips the card and shows complete back content",
+      "ok": true
+    },
+    {
+      "name": "mobile controls keep tappable heights (≥ 42px) and stay inside the viewport",
+      "ok": true
+    },
+    {
+      "name": "mobile certificate back text fits inside the paper without clipping",
+      "ok": true
+    },
+    {
+      "name": "prefers-reduced-motion shortens the envelope reveal to a quick fade",
+      "ok": true
+    },
+    {
+      "name": "reduced-motion reveal still lands on the front with the same reference and already-revealed hint",
+      "ok": true
+    },
+    {
+      "name": "no unexpected console errors or warnings during the mobile pass",
+      "ok": true
+    },
+    {
+      "name": "no uncaught JavaScript exceptions during the mobile pass",
+      "ok": true
+    }
+  ],
+  "passed": 125,
+  "failed": 0
+}

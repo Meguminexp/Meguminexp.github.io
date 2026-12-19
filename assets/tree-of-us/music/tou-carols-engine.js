@@ -12,7 +12,8 @@
   if (!SCORE) return;
 
   var BASE = 'assets/winter-ribbon/samples/';
-  var SAMPLE_NOTES = [
+  var TP = window.TouPiano || null;
+  var SAMPLE_NOTES = (TP && TP.SAMPLE_NOTES) || [
     { midi: 36, file: 'C2.mp3' }, { midi: 39, file: 'Ds2.mp3' }, { midi: 42, file: 'Fs2.mp3' },
     { midi: 45, file: 'A2.mp3' }, { midi: 48, file: 'C3.mp3' }, { midi: 51, file: 'Ds3.mp3' },
     { midi: 54, file: 'Fs3.mp3' }, { midi: 57, file: 'A3.mp3' }, { midi: 60, file: 'C4.mp3' },
@@ -25,7 +26,7 @@
     ctx: null,
     master: null,
     convolver: null,
-    buffers: {},
+    buffers: TP ? TP.buffers() : {},
     samplesLoaded: false,
     useSynth: false,
     loadingPromise: null,
@@ -75,8 +76,8 @@
   function ensureContext() {
     if (audio.ctx) return audio.ctx;
     var Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return null;
-    var ctx = new Ctx();
+    var ctx = TP ? TP.ensureRunning() : (Ctx ? new Ctx() : null);
+    if (!ctx) return null;
     var master = ctx.createGain();
     master.gain.value = 1;
     var comp = ctx.createDynamicsCompressor();
@@ -114,9 +115,34 @@
   // ------------------------------------------------------------------
   // Sample loading (same local Salamander subset used by Winter Ribbon)
   // ------------------------------------------------------------------
+  function syncSharedSamples() {
+    if (!TP) return;
+    var ts = TP.getState();
+    audio.buffers = TP.buffers();
+    if (ts.samplesLoaded) {
+      audio.samplesLoaded = true;
+      audio.useSynth = ts.useSynth;
+    }
+  }
+
   function loadSamples() {
+    syncSharedSamples();
     if (audio.samplesLoaded) return Promise.resolve();
     if (audio.loadingPromise) return audio.loadingPromise;
+    if (TP) {
+      audio.loadingPromise = TP.loadSamples(function () {
+        audio.buffers = TP.buffers();
+        emit();
+      }).then(function () {
+        var ts = TP.getState();
+        audio.buffers = TP.buffers();
+        audio.samplesLoaded = true;
+        audio.useSynth = ts.useSynth;
+        audio.loadingPromise = null;
+        emit();
+      });
+      return audio.loadingPromise;
+    }
     var ctx = audio.ctx;
     if (!ctx) {
       audio.samplesLoaded = true;
@@ -458,6 +484,7 @@
     state.status = 'loading';
     state.token++;
     var token = state.token;
+    syncSharedSamples();
     ensureContext();
     if (audio.ctx) {
       try {
@@ -500,15 +527,16 @@
       loopIndex = Math.floor(elapsed / loopLen);
       pos = elapsed - loopIndex * loopLen;
     }
+    var shared = TP ? TP.getState() : null;
     return {
       key: state.key,
       title: cue ? cue.title : null,
       status: state.status,
       positionSec: pos,
       loopIndex: loopIndex,
-      samplesLoaded: audio.samplesLoaded,
-      samplesBuffered: Object.keys(audio.buffers).length,
-      useSynth: audio.useSynth,
+      samplesLoaded: audio.samplesLoaded || !!(shared && shared.samplesLoaded),
+      samplesBuffered: shared ? shared.samplesBuffered : Object.keys(audio.buffers).length,
+      useSynth: audio.useSynth || !!(shared && shared.useSynth),
       sourcesActive: state.session ? state.session.sources.size : 0,
       ctxState: audio.ctx ? audio.ctx.state : null,
       suspendedForHidden: state.suspendedForHidden

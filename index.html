@@ -4274,6 +4274,7 @@
     </script>
     <link rel="stylesheet" href="assets/winter-ribbon/winter-ribbon.css">
     <link rel="stylesheet" href="assets/tree-of-us/music/tou-carols.css">
+    <link rel="stylesheet" href="assets/holiday-post/holiday-post.css">
 </head>
 <body data-active-page="home">
 
@@ -4315,6 +4316,15 @@
             <button class="nav-item" data-page="messages">便签角落</button>
             <button class="nav-item" data-page="milktea">🧋 奶茶日志</button>
             <button class="nav-item nav-item-xmas" data-page="christmas">🎄 The Tree of Us</button>
+            <button class="nav-item hp-nav-item" type="button" id="hpNavEntry" hidden aria-haspopup="dialog" aria-controls="hpOverlay">
+                <span class="hp-nav-ico" aria-hidden="true">
+                    <svg class="hp-nav-ico__idle" viewBox="0 0 20 20" fill="none" focusable="false"><rect x="2.2" y="5" width="15.6" height="10.4" rx="1.4" stroke="currentColor" stroke-width="1.25"/><path d="M2.8 6.2 10 11.2l7.2-5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 2.1l.5 1.2 1.3.1-1 .8.3 1.3-1.1-.7-1.1.7.3-1.3-1-.8 1.3-.1z" fill="#D9B97F"/></svg>
+                    <svg class="hp-nav-ico__sealed" viewBox="0 0 20 20" fill="none" focusable="false"><rect x="2.2" y="5" width="15.6" height="10.4" rx="1.4" fill="#E9D3A6" stroke="#C3A164" stroke-width="1.1"/><path d="M2.8 6.2 10 11.2l7.2-5" stroke="#8E6C3C" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="11.2" r="2.5" fill="#8A3440" stroke="#E2C38B" stroke-width=".6"/><circle cx="9.4" cy="10.6" r=".6" fill="#F3D2BE" opacity=".7"/></svg>
+                </span>
+                <span class="hp-nav-label">节日邮局</span>
+                <span class="hp-nav-count" id="hpNavCount" hidden></span>
+                <span class="hp-nav-dot" aria-hidden="true"></span>
+            </button>
 
         </div>
     </nav>
@@ -4398,7 +4408,7 @@
     <div class="photo-modal" id="photoModal">
         <div class="pm-content">
             <span class="pm-close" onclick="window.closePhotoModal()">×</span>
-            <div class="pm-left"><img id="pmImg" src=""></div>
+            <div class="pm-left"><img id="pmImg" src=""><div class="hp-mount hp-mount--photo" id="hpPhotoMount"></div></div>
             
             <div class="pm-right">
                 <div id="pmViewMode">
@@ -4484,7 +4494,7 @@
                     <div><b id="wishBloom">—</b><span>已开花</span></div>
                 </div>
             </div>
-            <div class="wish-cover-art"><img src="assets/illustrations/wishes/greenhouse.svg?v=9" alt=""><span class="wish-cover-plate">Wish Conservatory · 种子与压花</span></div>
+            <div class="wish-cover-art"><img src="assets/illustrations/wishes/greenhouse.svg?v=9" alt=""><span class="wish-cover-plate">Wish Conservatory · 种子与压花</span><div class="hp-mount hp-mount--wish" id="hpWishMount"></div></div>
         </section>
 
         <div class="wish-scene">
@@ -4572,6 +4582,7 @@
             </div>
             <div class="atlas-cover-art">
                 <img src="assets/illustrations/atlas/ch-together.svg?v=9" alt="">
+                <div class="hp-mount hp-mount--keepsake" id="hpKeepsakeMount"></div>
             </div>
         </section>
         <div class="atlas-chapters" id="atlasChapters"></div>
@@ -5107,6 +5118,7 @@
                     <div class="mt-modal-lbl">日期</div>
                     <div class="mt-modal-val" id="mmDate">—</div>
                 </div>
+                <div class="hp-mount hp-mount--ritual" id="hpMilkTeaMount"></div>
             </div>
             <div class="mt-modal-footer">
                 <button class="mt-modal-del-btn" onclick="window.deleteMilkTeaFromModal()">删除这条记录</button>
@@ -5258,7 +5270,7 @@
     <!-- ================= Firebase 核心逻辑集成 ================= -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, doc, onSnapshot, setDoc, collection, addDoc, deleteDoc, updateDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, doc, onSnapshot, setDoc, collection, addDoc, deleteDoc, updateDoc, query, orderBy, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDLpEbrAf2QB6p22I1qrYNIZN_3wHkjOAM",
@@ -5271,6 +5283,9 @@
 
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
+        // Shared Firestore adapter for the independent holiday-post module (same database, new collections only).
+        window.LoveDiaryCloud = { db, collection, doc, onSnapshot, setDoc, runTransaction };
+        window.dispatchEvent(new CustomEvent('love:cloud-ready'));
 // ================= Cloudinary 上传配置 =================
         const CLOUDINARY_UPLOAD_URL = "https://api.cloudinary.com/v1_1/dr3eavuuu/image/upload";
         const CLOUDINARY_UPLOAD_PRESET = "unsigned_photos";
@@ -5457,6 +5472,7 @@
                 sessionStorage.setItem('love_diary_identity', JSON.stringify(window._currentIdentity));
                 document.getElementById('loginOverlay').classList.add('hidden');
                 document.getElementById('loginError').textContent = '';
+                window.dispatchEvent(new CustomEvent('love:identity'));
                 // 初次进入检查成就触发
                 setTimeout(() => checkAchievementTriggers(), 600);
             } else {
@@ -5477,6 +5493,7 @@
             document.getElementById('loginCardHer').classList.remove('selected');
             document.getElementById('loginCardHis').classList.remove('selected');
             window._selectedLoginId = null;
+            window.dispatchEvent(new CustomEvent('love:identity'));
             window.showPage('home');
         };
 
@@ -5763,6 +5780,7 @@
             } else {
                 el.innerHTML = '';
             }
+            window.dispatchEvent(new CustomEvent('love:identity'));
         }
 
         function initNavigation() {
@@ -5785,6 +5803,21 @@
             if (pageName === 'christmas') {
                 if (window.touShowView) window.touShowView('main', { instant: true, noFocus: true, keepScroll: true });
                 if (window.renderChristmasRoom) setTimeout(window.renderChristmasRoom, 80);
+                // Inside the nav click: unlock + pre-decode the shared piano bank in the background.
+                if (window.TouPiano && window.TouPiano.warm) {
+                    try { window.TouPiano.warm(); } catch (e) {}
+                }
+                // Once the tree page is on screen, warm the paper-roll layout offscreen at idle.
+                setTimeout(function () {
+                    if (document.body.getAttribute('data-active-page') !== 'christmas') return;
+                    var run = function () {
+                        if (window.WinterRibbon && window.WinterRibbon.warm) {
+                            try { window.WinterRibbon.warm(); } catch (e) {}
+                        }
+                    };
+                    if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 900 });
+                    else setTimeout(run, 60);
+                }, 700);
             } else {
                 if (window.WinterRibbon && window.WinterRibbon.pause) {
                     try { window.WinterRibbon.pause(); } catch (e) {}
@@ -5803,6 +5836,7 @@
                 setTimeout(function(){ try { loadAchievements(); } catch (e) {} }, 60);
             }
             trackPageVisit(pageName);
+            window.dispatchEvent(new CustomEvent('love:page', { detail: { page: pageName } }));
             // 猫猫换页回应（不在首次加载时触发）
             if (window._pageSwitchCount) {
                 window.showCatBubble('page', 1800);
@@ -6584,20 +6618,24 @@
                 setMusicCue(name);
             };
 
-            // Called from showPage() so the original feature pages (photos, wishes,
-            // achievements, milktea journal, notes) continue or start their matching carol.
+            // Music belongs to The Tree of Us only. Leaving the tree for any daily
+            // feature page (home, photos, wishes, achievements, milktea, messages)
+            // always stops the carols, pauses the ribbon if it was playing, and hides the dock.
             window.touSyncPageMusic = function (pageName) {
-                if (pageName === 'christmas') return; // touShowView('main') already synced
-                if (touUserGestureActive()) state.musicUnlocked = true;
-                setMusicCue(TOU_CUE_BY_PAGE[pageName] || null);
+                if (pageName === 'christmas') return; // touShowView('main') syncs the tree entry
+                state.musicKey = null;
+                if (window.TouCarols) { try { window.TouCarols.stop(); } catch (e) {} }
+                if (window.WinterRibbon && window.WinterRibbon.pause) {
+                    try { window.WinterRibbon.pause(); } catch (e) {}
+                }
+                updateMusicDock();
             };
 
             // ---------- chapter carols + gentle chimes ----------
-            // Original chapter cues start on entering a chapter / matching feature page
-            // through a real user gesture; page load itself stays silent. A persistent
-            // dock (and the top-bar Music button) lets the listener mute or resume.
+            // Original chapter cues start on entering a tree chapter through a real
+            // user gesture; daily feature pages stay silent. A persistent dock (and the
+            // tree top-bar Music button) lets the listener mute or resume inside the tree.
             const TOU_CUE_BY_VIEW = { canopy: 'canopy', cabinet: 'cabinet', wishes: 'wishes', tea: 'tea', letter: 'letter', ribbon: 'ribbon' };
-            const TOU_CUE_BY_PAGE = { photos: 'canopy', achievements: 'cabinet', wishes: 'wishes', milktea: 'tea', messages: 'letter' };
 
             function touUserGestureActive() {
                 try {
@@ -6652,7 +6690,8 @@
                 const dock = document.getElementById('touMusicDock');
                 if (!dock) return;
                 const cue = cueMeta(state.musicKey);
-                const show = !!(cue && state.musicUnlocked);
+                const onTreePage = document.body.getAttribute('data-active-page') === 'christmas';
+                const show = !!(onTreePage && cue && state.musicUnlocked);
                 dock.hidden = !show;
                 if (!show) { dock.classList.remove('is-playing', 'is-off'); return; }
                 const titleEl = document.getElementById('touMusicTitle');
@@ -6675,14 +6714,19 @@
                 dock.classList.toggle('is-off', !state.soundOn);
             }
             function setMusicCue(key) {
-                const cueKey = TOU_CUE_BY_VIEW[key] || TOU_CUE_BY_PAGE[key] || key || null;
+                // Chapter carols exist only inside The Tree of Us. On any other page the
+                // music stays completely silent (no autoplay, no dock).
+                const onTreePage = document.body.getAttribute('data-active-page') === 'christmas';
+                const cueKey = onTreePage ? (TOU_CUE_BY_VIEW[key] || key || null) : null;
                 state.musicKey = cueKey;
                 if (cueKey === 'ribbon') {
                     if (window.TouCarols) { try { window.TouCarols.stop(); } catch (e) {} }
-                    updateMusicDock();
-                    if (state.soundOn && state.musicUnlocked && window.WinterRibbon && window.WinterRibbon.play) {
-                        try { window.WinterRibbon.play(); } catch (e) {}
+                    // Chapter 06 is intentionally manual: entering stops the chapter carol
+                    // and waits for the visitor to press Play inside the scene.
+                    if (window.WinterRibbon && window.WinterRibbon.pause) {
+                        try { window.WinterRibbon.pause(); } catch (e) {}
                     }
+                    updateMusicDock();
                     return;
                 }
                 if (window.WinterRibbon && window.WinterRibbon.pause) {
@@ -6912,6 +6956,7 @@
             document.getElementById('pmTitle').innerText = photo.caption || '无标题记忆'; document.getElementById('pmDate').innerText = photo.date || 'Somewhere in time...'; document.getElementById('pmLocation').innerText = photo.location || 'Unknown beautiful place...'; document.getElementById('pmNote').innerText = photo.note || 'No words needed.';
             document.getElementById('pmEditTitle').value = photo.caption || ''; document.getElementById('pmEditDate').value = photo.date || ''; document.getElementById('pmEditLocation').value = photo.location || ''; document.getElementById('pmEditNote').value = photo.note || '';
             window.togglePmEdit(autoEdit); document.getElementById('photoModal').classList.add('show');
+            window.dispatchEvent(new CustomEvent('love:photo-open', { detail: { index } }));
         }
         window.closePhotoModal = function() { document.getElementById('photoModal').classList.remove('show'); currentPhotoIndex = -1; }
         window.togglePmEdit = function(isEdit) { document.getElementById('pmViewMode').style.display = isEdit ? 'none' : 'block'; document.getElementById('pmEditMode').style.display = isEdit ? 'block' : 'none'; }
@@ -7790,6 +7835,7 @@
             const modal = document.getElementById('mtModal');
             modal.style.display = 'flex';
             requestAnimationFrame(() => modal.classList.add('show'));
+            window.dispatchEvent(new CustomEvent('love:milktea-open', { detail: { index } }));
         };
 
         window.closeMtModal = function() {
@@ -7977,6 +8023,10 @@
     <span class="tou-music-dock-bars" aria-hidden="true"><i></i><i></i><i></i></span>
   </button>
 </div>
+<div id="holidayPostRoot"></div>
+<script src="assets/holiday-post/holiday-gift.config.js"></script>
+<script type="module" src="assets/holiday-post/holiday-post.js"></script>
+<script src="assets/tree-of-us/music/tou-piano.js"></script>
 <script src="assets/tree-of-us/music/tou-carols-score.js"></script>
 <script src="assets/tree-of-us/music/tou-carols-engine.js"></script>
 <script src="assets/winter-ribbon/vendor/vexflow-bravura.js"></script>
